@@ -401,7 +401,7 @@
             <p class="text-[11px] text-slate-400">Supports Hindi, Sanskrit, English, Math, Science &amp; any MCQ format</p>
           </div>
 
-          <!-- Bulk Copy-Paste Importer (All Scripts Supported) -->
+          <!-- Bulk Copy-Paste Importer -->
           <div class="pt-2 border-t border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-emerald-300">Or Paste Questions Directly (All Languages):</span>
@@ -533,15 +533,15 @@
             Active Subject Tests
           </button>
           <button onclick="switchStudentTab('leaderboard')" id="studentTab-leaderboard" class="student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
-            Live Class Leaderboard
+            Live Leaderboard
           </button>
         </div>
       </div>
 
       <div id="studentPanel-exams" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <!-- ACTIVE EXAM RUNNER -->
-      <div id="examRunnerBox" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+      <!-- ACTIVE EXAM RUNNER (ONE QUESTION AT A TIME WITH NEXT / PREVIOUS) -->
+      <div id="examRunnerBox" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-5 max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
           <div>
             <span id="runnerSubjectBadge" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300"></span>
@@ -557,7 +557,24 @@
           </div>
         </div>
 
-        <div id="runnerQuestionsContainer" class="space-y-4"></div>
+        <!-- Question Progress Bar & Quick Navigator -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="questionCounterLabel" class="text-xs font-bold text-indigo-300">Question 1 of 10</span>
+          <div id="questionPalettePills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Single Question Container -->
+        <div id="runnerQuestionsContainer"></div>
+
+        <!-- Previous / Next Navigation Buttons -->
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <button type="button" id="prevQuestionBtn" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-200 transition">
+            &larr; Previous
+          </button>
+          <button type="button" id="nextQuestionBtn" onclick="navigateQuestion(1)" class="px-5 py-2.5 rounded-xl btn-primary text-xs font-bold text-white shadow-lg">
+            Next Question &rarr;
+          </button>
+        </div>
       </div>
 
       <!-- POST-SUBMISSION SCORECARD & PDF DOWNLOAD -->
@@ -609,15 +626,12 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 2: LIVE CLASS LEADERBOARD -->
+      <!-- STUDENT TAB 2: LIVE LEADERBOARD -->
       <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-lg font-extrabold text-white">Live Class Leaderboard</h3>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Real-Time Ranks</span>
-            </div>
-            <p class="text-xs text-slate-400 mt-0.5">Ranked by Score & Speed &bull; Student Login IDs are hidden for privacy</p>
+          <div class="flex items-center gap-2">
+            <h3 class="text-lg font-extrabold text-white">Live Leaderboard</h3>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Real-Time Ranks</span>
           </div>
           <select id="leaderboardTestFilter" onchange="renderStudentLeaderboard()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
             <option value="ALL">All Tests Combined</option>
@@ -766,6 +780,7 @@
     let auditLogsList = [];
     let draftQuestions = [];
     let activeExam = null;
+    let currentQuestionIndex = 0;
     let examAnswers = {};
     let examTimerInterval = null;
     let examSecondsLeft = 0;
@@ -994,7 +1009,7 @@
       await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`);
     };
 
-    // ==================== TEACHER TEST BUILDER & UNIVERSAL PARSER ====================
+    // ==================== TEACHER TEST BUILDER & DEVANAGARI-SAFE PARSER ====================
     window.switchTeacherTab = function(tab) {
       ['create', 'students', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
@@ -1026,7 +1041,21 @@
       renderDraftQuestions();
     };
 
-    // Smart Line-Reconstructing PDF Extractor (Handles Hindi, Sanskrit, Math, English & Tables)
+    // Fix broken Devanagari characters & spacing from PDF.js text chunks
+    function cleanDevanagariSpacing(str) {
+      let s = str.normalize('NFC');
+      // Remove spaces inserted before Devanagari matras, halant, nukta, chandrabindu, anusvara, visarga
+      s = s.replace(/([\u0900-\u097F])\s+([\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963])/g, '$1$2');
+      // Join conjuncts after halant (्)
+      s = s.replace(/(\u094D)\s+([\u0915-\u0939\u0958-\u095F])/g, '$1$2');
+      // Join single-syllable broken Devanagari words (e.g., "ब रा ब र" -> "बराबर", "न म् न ल ख त" -> "निम्नलिखित")
+      for (let i = 0; i < 4; i++) {
+        s = s.replace(/(^|\s)([\u0904-\u0939\u0958-\u0961][\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963]*)\s+([\u0904-\u0939\u0958-\u0961][\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963]*)(?=\s|$|[।,?!])/g, '$1$2$3');
+      }
+      return s;
+    }
+
+    // Smart X-gap + Y-line PDF Extractor (Prevents splitting Devanagari words)
     window.handleFileUpload = async function(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1039,21 +1068,40 @@
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
             const content = await page.getTextContent();
-            // Group text items by vertical Y position so lines stay intact
             const linesMap = {};
             content.items.forEach(item => {
               const y = Math.round(item.transform[5] / 4) * 4;
               if (!linesMap[y]) linesMap[y] = [];
-              linesMap[y].push({ x: item.transform[4], str: item.str });
+              linesMap[y].push({
+                x: item.transform[4],
+                w: item.width || 0,
+                str: item.str
+              });
             });
             const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
             sortedYs.forEach(y => {
-              const lineStr = linesMap[y].sort((a, b) => a.x - b.x).map(it => it.str).join(" ");
-              text += lineStr + "\n";
+              const items = linesMap[y].sort((a, b) => a.x - b.x);
+              let lineStr = "";
+              for (let k = 0; k < items.length; k++) {
+                const curr = items[k];
+                if (k === 0) {
+                  lineStr += curr.str;
+                } else {
+                  const prev = items[k - 1];
+                  const gap = curr.x - (prev.x + prev.w);
+                  // Only add space if horizontal gap is real word space (> 2.5px)
+                  if (gap > 2.5 && !lineStr.endsWith(" ") && !curr.str.startsWith(" ")) {
+                    lineStr += " " + curr.str;
+                  } else {
+                    lineStr += curr.str;
+                  }
+                }
+              }
+              text += cleanDevanagariSpacing(lineStr) + "\n";
             });
           }
         } else {
-          text = await file.text();
+          text = cleanDevanagariSpacing(await file.text());
         }
         parseQuestionsFromText(text);
       } catch (err) {
@@ -1069,23 +1117,27 @@
         alert("Please paste some questions first.");
         return;
       }
-      parseQuestionsFromText(raw);
+      parseQuestionsFromText(cleanDevanagariSpacing(raw));
     };
 
-    // Normalize Devanagari digits & Hindi option markers (क, ख, ग, घ -> A, B, C, D)
     function normalizeMultiScriptText(str) {
       const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
       let out = str.replace(/[०-९]/g, d => devDigits[d] || d);
-      // Normalize question prefixes like "प्रश्न 1.", "प्र. 1", "Q. 1", "(1)" -> "\nQ1. "
+
+      // Normalize question prefixes
       out = out.replace(/(?:^|\n)\s*(?:प्रश्न|प्र\.?|Ques\.?|Question|Q\.?)\s*(\d+)\s*[\.\)\:\-]/gi, '\nQ$1. ');
       out = out.replace(/(?:^|\n)\s*\(?(\d+)\s*[\.\)]\s+/g, '\nQ$1. ');
-      // Normalize Hindi option markers (क), (ख), (ग), (घ) or क., क) -> A), B), C), D)
-      out = out.replace(/(?:^|\s|\n)\(?क\s*[\.\)]\s*/g, '\nA) ');
-      out = out.replace(/(?:^|\s|\n)\(?ख\s*[\.\)]\s*/g, '\nB) ');
-      out = out.replace(/(?:^|\s|\n)\(?ग\s*[\.\)]\s*/g, '\nC) ');
-      out = out.replace(/(?:^|\s|\n)\(?घ\s*[\.\)]\s*/g, '\nD) ');
-      // Normalize English option markers (A), [A], A., a) -> A), B), C), D)
-      out = out.replace(/(?:^|\s|\n)[\(\[]?([A-Da-d])\s*[\)\]\.]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
+
+      // Normalize Hindi option markers (क), (ख), (ग), (घ)
+      out = out.replace(/(?:^|\n)\s*\(?क\s*[\.\)]\s*/g, '\nA) ');
+      out = out.replace(/(?:^|\n)\s*\(?ख\s*[\.\)]\s*/g, '\nB) ');
+      out = out.replace(/(?:^|\n)\s*\(?ग\s*[\.\)]\s*/g, '\nC) ');
+      out = out.replace(/(?:^|\n)\s*\(?घ\s*[\.\)]\s*/g, '\nD) ');
+
+      // Normalize English option markers ONLY at line start or after clear whitespace (NOT inside expressions like "sin(90° - A)")
+      out = out.replace(/(?:^|\n)\s*[\(\[]?([A-Da-d])\s*[\)\]\.]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
+      out = out.replace(/\s{2,}[\(\[]?([A-Da-d])\s*[\)\]\.]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
+
       return out;
     }
 
@@ -1095,7 +1147,6 @@
       let questionSection = normalized;
       let answerKeyMap = {};
 
-      // Detect bottom Answer Key / उत्तरमाला / उत्तर कुंजी
       const keySplitRegex = /(?:^|\n)\s*(?:Answer\s*Key|Answers|Answer\s*Sheet|उत्तरमाला|उत्तर\s*कुंजी|उत्तर)\s*[:\-]?\s*(?=\n|$|Q?1\b)/i;
       const keyMatch = normalized.match(keySplitRegex);
       if (keyMatch && keyMatch.index !== undefined) {
@@ -1139,12 +1190,12 @@
           }
 
           draftQuestions.push({
-            q: qMatch[1].replace(/\s+/g, ' ').trim(),
+            q: cleanDevanagariSpacing(qMatch[1].replace(/\s+/g, ' ').trim()),
             options: [
-              aMatch[1].replace(/\s+/g, ' ').trim(),
-              bMatch[1].replace(/\s+/g, ' ').trim(),
-              cMatch[1].replace(/\s+/g, ' ').trim(),
-              dMatch[1].replace(/\s+/g, ' ').trim()
+              cleanDevanagariSpacing(aMatch[1].replace(/\s+/g, ' ').trim()),
+              cleanDevanagariSpacing(bMatch[1].replace(/\s+/g, ' ').trim()),
+              cleanDevanagariSpacing(cMatch[1].replace(/\s+/g, ' ').trim()),
+              cleanDevanagariSpacing(dMatch[1].replace(/\s+/g, ' ').trim())
             ],
             ans: ansIdx
           });
@@ -1238,7 +1289,7 @@
       await writeAuditLog(actor, "Test Deleted", `Deleted Test: ${title}`);
     };
 
-    // ==================== STUDENT EXAM FLOW & PDF REPORT ====================
+    // ==================== STUDENT EXAM FLOW (ONE-BY-ONE QUESTION NAVIGATION) ====================
     window.switchStudentTab = function(tab) {
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('examResultBox').classList.add('hidden');
@@ -1258,6 +1309,7 @@
       const test = testsList.find(t => t.id === testId);
       if (!test) return;
       activeExam = test;
+      currentQuestionIndex = 0;
       examAnswers = {};
       examSecondsLeft = (test.duration || 15) * 60;
       examStartTimestamp = Date.now();
@@ -1269,20 +1321,7 @@
       document.getElementById('runnerSubjectBadge').textContent = `${test.subject} • By ${test.teacherName}`;
       document.getElementById('runnerTestTitle').textContent = test.title;
 
-      const qContainer = document.getElementById('runnerQuestionsContainer');
-      qContainer.innerHTML = test.questions.map((qItem, idx) => `
-        <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
-          <div class="text-sm font-bold text-white leading-relaxed">Q${idx + 1}. ${qItem.q}</div>
-          <div class="grid sm:grid-cols-2 gap-2">
-            ${qItem.options.map((opt, oIdx) => `
-              <button type="button" id="ansBtn-${idx}-${oIdx}" onclick="selectStudentOption(${idx}, ${oIdx})"
-                class="opt-btn-${idx} text-left px-3.5 py-2.5 rounded-xl text-xs border border-slate-700 bg-slate-800/60 text-slate-200 hover:border-indigo-400 transition">
-                <span class="font-bold mr-1.5">${['A', 'B', 'C', 'D'][oIdx]}.</span> ${opt}
-              </button>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
+      renderCurrentQuestion();
 
       updateTimerDisplay();
       if (examTimerInterval) clearInterval(examTimerInterval);
@@ -1296,13 +1335,84 @@
       }, 1000);
     };
 
+    function renderCurrentQuestion() {
+      if (!activeExam) return;
+      const total = activeExam.questions.length;
+      const idx = currentQuestionIndex;
+      const qItem = activeExam.questions[idx];
+      const chosen = examAnswers[idx];
+
+      document.getElementById('questionCounterLabel').textContent = `Question ${idx + 1} of ${total}`;
+
+      // Render quick question number pills
+      document.getElementById('questionPalettePills').innerHTML = activeExam.questions.map((_, i) => {
+        const isCurrent = i === idx;
+        const isAnswered = examAnswers[i] !== undefined;
+        let cls = "w-7 h-7 rounded-lg text-[11px] font-bold transition border ";
+        if (isCurrent) {
+          cls += "bg-indigo-600 border-indigo-400 text-white shadow";
+        } else if (isAnswered) {
+          cls += "bg-emerald-500/20 border-emerald-500/50 text-emerald-300";
+        } else {
+          cls += "bg-slate-800/80 border-slate-700 text-slate-400 hover:text-white";
+        }
+        return `<button type="button" onclick="jumpToQuestion(${i})" class="${cls}">${i + 1}</button>`;
+      }).join('');
+
+      // Render only the active question
+      document.getElementById('runnerQuestionsContainer').innerHTML = `
+        <div class="p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3.5">
+          <div class="text-base font-bold text-white leading-relaxed">Q${idx + 1}. ${cleanDevanagariSpacing(qItem.q)}</div>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            ${qItem.options.map((opt, oIdx) => {
+              const isSelected = chosen === oIdx;
+              return `
+                <button type="button" onclick="selectStudentOption(${idx}, ${oIdx})"
+                  class="text-left px-4 py-3 rounded-xl text-xs border transition ${isSelected
+                    ? 'border-indigo-400 bg-indigo-600/30 text-white font-semibold shadow-md'
+                    : 'border-slate-700 bg-slate-800/60 text-slate-200 hover:border-indigo-400'}">
+                  <span class="font-bold mr-1.5">${['A', 'B', 'C', 'D'][oIdx]}.</span> ${cleanDevanagariSpacing(opt)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      // Update Prev / Next buttons
+      const prevBtn = document.getElementById('prevQuestionBtn');
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      prevBtn.disabled = idx === 0;
+
+      if (idx === total - 1) {
+        nextBtn.textContent = "Finish & Submit Test ✓";
+        nextBtn.className = "px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg transition";
+        nextBtn.onclick = () => submitActiveExam(false);
+      } else {
+        nextBtn.innerHTML = "Next Question &rarr;";
+        nextBtn.className = "px-5 py-2.5 rounded-xl btn-primary text-xs font-bold text-white shadow-lg transition";
+        nextBtn.onclick = () => navigateQuestion(1);
+      }
+    }
+
+    window.navigateQuestion = function(step) {
+      if (!activeExam) return;
+      const nextIdx = currentQuestionIndex + step;
+      if (nextIdx >= 0 && nextIdx < activeExam.questions.length) {
+        currentQuestionIndex = nextIdx;
+        renderCurrentQuestion();
+      }
+    };
+
+    window.jumpToQuestion = function(idx) {
+      if (!activeExam) return;
+      currentQuestionIndex = idx;
+      renderCurrentQuestion();
+    };
+
     window.selectStudentOption = function(qIdx, oIdx) {
       examAnswers[qIdx] = oIdx;
-      document.querySelectorAll(`.opt-btn-${qIdx}`).forEach((btn, idx) => {
-        btn.className = idx === oIdx
-          ? `opt-btn-${qIdx} text-left px-3.5 py-2.5 rounded-xl text-xs border border-indigo-400 bg-indigo-600/30 text-white font-semibold`
-          : `opt-btn-${qIdx} text-left px-3.5 py-2.5 rounded-xl text-xs border border-slate-700 bg-slate-800/60 text-slate-200`;
-      });
+      renderCurrentQuestion();
     };
 
     function updateTimerDisplay() {
@@ -1322,8 +1432,8 @@
         const isCorrect = chosen === qItem.ans;
         if (isCorrect) correctCount++;
         return {
-          q: qItem.q,
-          options: qItem.options,
+          q: cleanDevanagariSpacing(qItem.q),
+          options: qItem.options.map(cleanDevanagariSpacing),
           correctIdx: qItem.ans,
           chosenIdx: chosen,
           isCorrect
