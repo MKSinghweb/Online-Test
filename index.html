@@ -406,7 +406,7 @@
             <button type="button" onclick="document.getElementById('pdfUploadInput').click()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-indigo-300 border border-slate-700">
               Upload PDF or TXT Question File
             </button>
-            <p class="text-[11px] text-slate-400 mt-1.5">Auto-extracts MCQs formatted as Q1., A), B), C), D), Ans: A</p>
+            <p class="text-[11px] text-slate-400 mt-1.5">Supports inline (Ans: A) OR bottom Answer Key (1. A, 2. B...)</p>
           </div>
 
           <!-- Manual Question Adder -->
@@ -1058,19 +1058,48 @@
     };
 
     function parseQuestionsFromText(raw) {
-      const blocks = raw.split(/(?=\bQ?\d+[\.\)])/g);
+      const mapAns = { A: 0, B: 1, C: 2, D: 3 };
+      let questionSection = raw;
+      let answerKeyMap = {};
+
+      // Check if there is an Answer Key section at the bottom (e.g., "Answer Key", "Answers:", "उत्तरमाला")
+      const keySplitRegex = /(?:^|\n|\s)(?:Answer\s*Key|Answers|उत्तरमाला|उत्तर\s*कुंजी)\s*[:\-]?/i;
+      const keyMatch = raw.match(keySplitRegex);
+      if (keyMatch && keyMatch.index !== undefined) {
+        questionSection = raw.slice(0, keyMatch.index);
+        const answerSection = raw.slice(keyMatch.index + keyMatch[0].length);
+        // Extract pairs like "1. B", "1) B", "Q1: B", "Q1-B", "1 - B", "1 B"
+        const pairRegex = /\bQ?(\d+)\s*[\.\)\:\-]?\s*\(?([A-D])\)?\b/gi;
+        let m;
+        while ((m = pairRegex.exec(answerSection)) !== null) {
+          const qNum = parseInt(m[1], 10);
+          const ansChar = m[2].toUpperCase();
+          if (mapAns[ansChar] !== undefined) {
+            answerKeyMap[qNum] = mapAns[ansChar];
+          }
+        }
+      }
+
+      const blocks = questionSection.split(/(?=\bQ?\d+[\.\)])/g);
       let added = 0;
-      blocks.forEach(block => {
+      blocks.forEach((block) => {
+        const numMatch = block.match(/^\s*Q?(\d+)[\.\)]/i);
+        const qNum = numMatch ? parseInt(numMatch[1], 10) : (added + 1);
         const qMatch = block.match(/(?:Q?\d+[\.\)]\s*)([\s\S]*?)(?=\bA[\.\)])/i);
         const aMatch = block.match(/\bA[\.\)]\s*([\s\S]*?)(?=\bB[\.\)])/i);
         const bMatch = block.match(/\bB[\.\)]\s*([\s\S]*?)(?=\bC[\.\)])/i);
         const cMatch = block.match(/\bC[\.\)]\s*([\s\S]*?)(?=\bD[\.\)])/i);
         const dMatch = block.match(/\bD[\.\)]\s*([\s\S]*?)(?=(?:Ans|Answer|$))/i);
-        const ansMatch = block.match(/(?:Ans|Answer)\s*[:\-]?\s*([A-D])/i);
+        const inlineAnsMatch = block.match(/(?:Ans|Answer)\s*[:\-]?\s*\(?([A-D])\)?/i);
 
         if (qMatch && aMatch && bMatch && cMatch && dMatch) {
-          const mapAns = { A: 0, B: 1, C: 2, D: 3 };
-          const ansIdx = ansMatch ? (mapAns[ansMatch[1].toUpperCase()] ?? 0) : 0;
+          let ansIdx = 0;
+          if (inlineAnsMatch && mapAns[inlineAnsMatch[1].toUpperCase()] !== undefined) {
+            ansIdx = mapAns[inlineAnsMatch[1].toUpperCase()];
+          } else if (answerKeyMap[qNum] !== undefined) {
+            ansIdx = answerKeyMap[qNum];
+          }
+
           draftQuestions.push({
             q: qMatch[1].trim(),
             options: [aMatch[1].trim(), bMatch[1].trim(), cMatch[1].trim(), dMatch[1].trim()],
@@ -1079,8 +1108,9 @@
           added++;
         }
       });
+
       if (added === 0) {
-        alert("Could not auto-detect MCQs. Ensure format uses Q1., A), B), C), D), Ans: A");
+        alert("Could not auto-detect MCQs. Ensure format uses Q1., A), B), C), D) with inline Ans: A or an Answer Key at the bottom.");
       }
       renderDraftQuestions();
     }
