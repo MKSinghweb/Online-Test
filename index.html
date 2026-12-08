@@ -9,9 +9,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
       background: radial-gradient(circle at top right, #1e1b4b, #0f172a 55%, #020617);
       color: #f8fafc;
       min-height: 100vh;
@@ -26,6 +26,7 @@
       background: rgba(30, 41, 59, 0.75);
       border: 1px solid rgba(148, 163, 184, 0.25);
       color: #f8fafc;
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
       transition: all 0.2s;
     }
     .input-dark:focus {
@@ -41,11 +42,10 @@
       opacity: 0.94;
       transform: translateY(-1px);
     }
-    /* Clean Print-Friendly PDF Report Styling */
     #pdfReportTemplate {
       background: #ffffff;
       color: #0f172a;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
     }
   </style>
 </head>
@@ -69,13 +69,9 @@
                 <stop offset="100%" stop-color="#818CF8"/>
               </linearGradient>
             </defs>
-            <!-- Outer Precision Target Ring (Open top-right for arrow) -->
             <path d="M51 28.5C51.6 30.8 52 33.3 52 36C52 47.0457 43.0457 56 32 56C20.9543 56 12 47.0457 12 36C12 24.9543 20.9543 16 32 16C34.7 16 37.2 16.5 39.5 17.5" stroke="url(#proGold1)" stroke-width="4.2" stroke-linecap="round"/>
-            <!-- Inner Focus Ring -->
             <circle cx="32" cy="36" r="11" stroke="url(#proCyan1)" stroke-width="2.5" stroke-opacity="0.85"/>
-            <!-- Bold Geometric 'L' Monogram -->
             <path d="M27 25V41H40" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Precision Bullseye Arrow Striking Center -->
             <path d="M35 33L53 15" stroke="url(#proGold1)" stroke-width="4" stroke-linecap="round"/>
             <path d="M44 14H54V24" stroke="url(#proGold1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -85,7 +81,6 @@
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Lakshya Coaching Classes Online Test</h1>
             <span id="roleBadge" class="hidden text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30"></span>
           </div>
-          
         </div>
       </div>
 
@@ -172,7 +167,6 @@
           </button>
         </form>
 
-        <!-- Self Password / ID Change via Mobile OTP Verification -->
         <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
           <span class="text-slate-400">Teacher or Student?</span>
           <button type="button" onclick="openOtpModal()" class="text-indigo-400 hover:text-indigo-300 font-semibold underline underline-offset-2">
@@ -184,7 +178,6 @@
 
     <!-- ==================== 2. MASTER ADMIN DASHBOARD ==================== -->
     <section id="adminView" class="hidden space-y-6">
-      <!-- Top KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="glass-card rounded-2xl p-4">
           <div class="text-xs text-slate-400 font-medium">Total Teachers</div>
@@ -204,7 +197,6 @@
         </div>
       </div>
 
-      <!-- Admin Navigation Tabs -->
       <div class="flex flex-wrap gap-2">
         <button onclick="switchAdminTab('teachers')" id="adminTab-teachers" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
           1. Manage Teachers
@@ -328,7 +320,7 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 4: AUDIT & SECURITY LOGS (EXCLUSIVE TO MASTER ADMIN) -->
+      <!-- ADMIN TAB 4: AUDIT & SECURITY LOGS -->
       <div id="adminPanel-logs" class="hidden glass-card rounded-2xl p-5 overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
@@ -400,18 +392,30 @@
             </div>
           </div>
 
-          <!-- Upload PDF/TXT -->
-          <div class="p-3.5 rounded-xl border border-dashed border-slate-700 bg-slate-900/40 text-center">
+          <!-- Smart Universal Upload PDF/TXT -->
+          <div class="p-3.5 rounded-xl border border-dashed border-indigo-500/40 bg-slate-900/50 text-center space-y-1.5">
             <input type="file" id="pdfUploadInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" class="hidden" />
-            <button type="button" onclick="document.getElementById('pdfUploadInput').click()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-indigo-300 border border-slate-700">
+            <button type="button" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
               Upload PDF or TXT Question File
             </button>
-            <p class="text-[11px] text-slate-400 mt-1.5">Supports inline (Ans: A) OR bottom Answer Key (1. A, 2. B...)</p>
+            <p class="text-[11px] text-slate-400">Supports Hindi, Sanskrit, English, Math, Science &amp; any MCQ format</p>
+          </div>
+
+          <!-- Bulk Copy-Paste Importer (All Scripts Supported) -->
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-300">Or Paste Questions Directly (All Languages):</span>
+              <button type="button" onclick="document.getElementById('bulkPasteInput').value=''" class="text-[11px] text-slate-400 hover:text-white">Clear Box</button>
+            </div>
+            <textarea id="bulkPasteInput" rows="3" placeholder="Paste questions here (e.g. Q1. / 1. / प्रश्न 1. with A), (A), क) & Answer Key)..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+            <button type="button" onclick="handleBulkPaste()" class="w-full py-2 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 text-xs font-bold transition">
+              Auto-Extract from Pasted Text &rarr;
+            </button>
           </div>
 
           <!-- Manual Question Adder -->
           <div class="pt-2 border-t border-slate-800 space-y-2.5">
-            <div class="text-xs font-bold text-slate-300">Or Add Question Manually:</div>
+            <div class="text-xs font-bold text-slate-300">Or Add Single Question Manually:</div>
             <textarea id="manualQText" rows="2" placeholder="Enter question text..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
             <div class="grid grid-cols-2 gap-2">
               <input type="text" id="manualOptA" placeholder="Option A" class="px-2.5 py-1.5 rounded-lg input-dark text-xs" />
@@ -448,12 +452,12 @@
                 </button>
               </div>
             </div>
-            <div id="draftQuestionsList" class="mt-4 space-y-3 max-h-[460px] overflow-y-auto pr-1"></div>
+            <div id="draftQuestionsList" class="mt-4 space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
 
-      <!-- TEACHER TAB 2: MANAGE STUDENTS (SILENTLY LOGGED TO MASTER ADMIN) -->
+      <!-- TEACHER TAB 2: MANAGE STUDENTS -->
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-5">
           <h3 class="text-base font-bold text-white mb-1">Add Verified Student</h3>
@@ -534,7 +538,6 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 1: AVAILABLE TESTS LIST -->
       <div id="studentPanel-exams" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
       <!-- ACTIVE EXAM RUNNER -->
@@ -557,7 +560,7 @@
         <div id="runnerQuestionsContainer" class="space-y-4"></div>
       </div>
 
-      <!-- POST-SUBMISSION SCORECARD, DETAILED ANSWER KEY & PDF DOWNLOAD -->
+      <!-- POST-SUBMISSION SCORECARD & PDF DOWNLOAD -->
       <div id="examResultBox" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-6 text-center max-w-2xl mx-auto">
           <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3 border border-emerald-500/30">
@@ -599,7 +602,6 @@
           </div>
         </div>
 
-        <!-- Detailed Question-by-Question Answer Review -->
         <div class="glass-card rounded-2xl p-5 sm:p-6">
           <h3 class="text-base font-bold text-white mb-1">Detailed Answer Sheet & Solution Review</h3>
           <p class="text-xs text-slate-400 mb-4">Review your selected responses against the verified correct answers.</p>
@@ -607,7 +609,7 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 2: LIVE CLASS LEADERBOARD (OTHER STUDENTS' LOGIN IDs HIDDEN) -->
+      <!-- STUDENT TAB 2: LIVE CLASS LEADERBOARD -->
       <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -642,7 +644,7 @@
 
   </main>
 
-  <!-- ==================== MOBILE OTP SELF-SERVICE PASSWORD/ID MODAL ==================== -->
+  <!-- ==================== MOBILE OTP MODAL ==================== -->
   <div id="otpModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -650,7 +652,6 @@
         <button onclick="closeOtpModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
 
-      <!-- Step 1: Verify Registered Mobile -->
       <div id="otpStep1" class="space-y-3">
         <div>
           <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Account Type</label>
@@ -669,7 +670,6 @@
         </button>
       </div>
 
-      <!-- Step 2: Enter OTP & Set New Credentials -->
       <div id="otpStep2" class="hidden space-y-3">
         <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200">
           Mobile Verified (<span id="otpMatchedUser" class="font-bold"></span>).<br/>
@@ -739,14 +739,13 @@
     </div>
   </div>
 
-  <!-- FIREBASE & APPLICATION LOGIC -->
+  <!-- FIREBASE & UNIVERSAL MULTI-SCRIPT APPLICATION LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot, query, orderBy
+      getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Your Firebase Project Configuration
     const firebaseConfig = {
       projectId: "online-test-f23e0",
       appId: "1:1076253576293:web:online-test",
@@ -757,7 +756,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // State
     let selectedRole = 'student';
     window.currentUser = null;
     let masterConfig = { loginId: 'Mksir', password: 'MKSir@2026' };
@@ -775,7 +773,6 @@
     let lastSubmissionData = null;
     let pendingOtpData = null;
 
-    // Initialize Master Credentials & Real-Time Listeners
     async function initPortal() {
       try {
         const masterRef = doc(db, "portal_settings", "master_admin");
@@ -818,7 +815,6 @@
             .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
           renderAllDashboards();
         });
-
       } catch (err) {
         console.error("Sync warning:", err);
         document.getElementById('syncStatus').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Offline / Check Rules</span>`;
@@ -827,7 +823,6 @@
 
     initPortal();
 
-    // Helper: Write Audit Log (Visible Only to Master Admin)
     async function writeAuditLog(actor, actionType, details) {
       const now = new Date();
       const dateStr = now.toLocaleDateString('en-IN') + ' ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
@@ -840,21 +835,17 @@
       });
     }
 
-    // Role Tabs on Login
     window.selectLoginRole = function(role) {
       selectedRole = role;
       ['student', 'teacher', 'admin'].forEach(r => {
         const el = document.getElementById('tab-' + r);
-        if (r === role) {
-          el.className = "role-tab py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white shadow transition";
-        } else {
-          el.className = "role-tab py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition";
-        }
+        el.className = r === role
+          ? "role-tab py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white shadow transition"
+          : "role-tab py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition";
       });
       document.getElementById('loginError').classList.add('hidden');
     };
 
-    // Handle Login
     window.handleLogin = function(e) {
       e.preventDefault();
       const idVal = document.getElementById('loginIdInput').value.trim();
@@ -972,7 +963,6 @@
       alert("Master Admin Login ID & Password updated successfully!");
     };
 
-    // ==================== SHARED STUDENT ADD / DELETE (TEACHER OR ADMIN) ====================
     window.addStudentRecord = async function(e, addedByLabel) {
       e.preventDefault();
       const isAdmin = addedByLabel === 'Master Admin';
@@ -993,7 +983,6 @@
         name, studentClass, mobile, loginId, password, addedBy: addedByLabel
       });
 
-      // Silently log to Master Admin Audit Log
       await writeAuditLog(addedByLabel, "Student Added", `Student: ${name} (${studentClass}) | Mobile: ${mobile} | ID: ${loginId} | Pass: ${password}`);
       e.target.reset();
     };
@@ -1002,11 +991,10 @@
       if (!confirm(`Delete student ${name}?`)) return;
       const actor = window.currentUser.role === 'admin' ? 'Master Admin' : `${window.currentUser.name} (Teacher)`;
       await deleteDoc(doc(db, "portal_students", id));
-      // Silently log deletion to Master Admin Audit Log
       await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`);
     };
 
-    // ==================== TEACHER TEST BUILDER ====================
+    // ==================== TEACHER TEST BUILDER & UNIVERSAL PARSER ====================
     window.switchTeacherTab = function(tab) {
       ['create', 'students', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
@@ -1038,71 +1026,126 @@
       renderDraftQuestions();
     };
 
+    // Smart Line-Reconstructing PDF Extractor (Handles Hindi, Sanskrit, Math, English & Tables)
     window.handleFileUpload = async function(e) {
       const file = e.target.files[0];
       if (!file) return;
       let text = "";
-      if (file.name.toLowerCase().endsWith('.pdf')) {
-        const buffer = await file.arrayBuffer();
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          text += content.items.map(it => it.str).join(" ") + "\n";
+      try {
+        if (file.name.toLowerCase().endsWith('.pdf')) {
+          const buffer = await file.arrayBuffer();
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            // Group text items by vertical Y position so lines stay intact
+            const linesMap = {};
+            content.items.forEach(item => {
+              const y = Math.round(item.transform[5] / 4) * 4;
+              if (!linesMap[y]) linesMap[y] = [];
+              linesMap[y].push({ x: item.transform[4], str: item.str });
+            });
+            const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+            sortedYs.forEach(y => {
+              const lineStr = linesMap[y].sort((a, b) => a.x - b.x).map(it => it.str).join(" ");
+              text += lineStr + "\n";
+            });
+          }
+        } else {
+          text = await file.text();
         }
-      } else {
-        text = await file.text();
+        parseQuestionsFromText(text);
+      } catch (err) {
+        console.error(err);
+        alert("Error reading file. Please try pasting the text in the Paste Box below.");
       }
-      parseQuestionsFromText(text);
+      e.target.value = "";
     };
 
+    window.handleBulkPaste = function() {
+      const raw = document.getElementById('bulkPasteInput').value;
+      if (!raw.trim()) {
+        alert("Please paste some questions first.");
+        return;
+      }
+      parseQuestionsFromText(raw);
+    };
+
+    // Normalize Devanagari digits & Hindi option markers (क, ख, ग, घ -> A, B, C, D)
+    function normalizeMultiScriptText(str) {
+      const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
+      let out = str.replace(/[०-९]/g, d => devDigits[d] || d);
+      // Normalize question prefixes like "प्रश्न 1.", "प्र. 1", "Q. 1", "(1)" -> "\nQ1. "
+      out = out.replace(/(?:^|\n)\s*(?:प्रश्न|प्र\.?|Ques\.?|Question|Q\.?)\s*(\d+)\s*[\.\)\:\-]/gi, '\nQ$1. ');
+      out = out.replace(/(?:^|\n)\s*\(?(\d+)\s*[\.\)]\s+/g, '\nQ$1. ');
+      // Normalize Hindi option markers (क), (ख), (ग), (घ) or क., क) -> A), B), C), D)
+      out = out.replace(/(?:^|\s|\n)\(?क\s*[\.\)]\s*/g, '\nA) ');
+      out = out.replace(/(?:^|\s|\n)\(?ख\s*[\.\)]\s*/g, '\nB) ');
+      out = out.replace(/(?:^|\s|\n)\(?ग\s*[\.\)]\s*/g, '\nC) ');
+      out = out.replace(/(?:^|\s|\n)\(?घ\s*[\.\)]\s*/g, '\nD) ');
+      // Normalize English option markers (A), [A], A., a) -> A), B), C), D)
+      out = out.replace(/(?:^|\s|\n)[\(\[]?([A-Da-d])\s*[\)\]\.]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
+      return out;
+    }
+
     function parseQuestionsFromText(raw) {
-      const mapAns = { A: 0, B: 1, C: 2, D: 3 };
-      let questionSection = raw;
+      const normalized = normalizeMultiScriptText(raw);
+      const mapAns = { A: 0, B: 1, C: 2, D: 3, 'क': 0, 'ख': 1, 'ग': 2, 'घ': 3 };
+      let questionSection = normalized;
       let answerKeyMap = {};
 
-      // Check if there is an Answer Key section at the bottom (e.g., "Answer Key", "Answers:", "उत्तरमाला")
-      const keySplitRegex = /(?:^|\n|\s)(?:Answer\s*Key|Answers|उत्तरमाला|उत्तर\s*कुंजी)\s*[:\-]?/i;
-      const keyMatch = raw.match(keySplitRegex);
+      // Detect bottom Answer Key / उत्तरमाला / उत्तर कुंजी
+      const keySplitRegex = /(?:^|\n)\s*(?:Answer\s*Key|Answers|Answer\s*Sheet|उत्तरमाला|उत्तर\s*कुंजी|उत्तर)\s*[:\-]?\s*(?=\n|$|Q?1\b)/i;
+      const keyMatch = normalized.match(keySplitRegex);
       if (keyMatch && keyMatch.index !== undefined) {
-        questionSection = raw.slice(0, keyMatch.index);
-        const answerSection = raw.slice(keyMatch.index + keyMatch[0].length);
-        // Extract pairs like "1. B", "1) B", "Q1: B", "Q1-B", "1 - B", "1 B"
-        const pairRegex = /\bQ?(\d+)\s*[\.\)\:\-]?\s*\(?([A-D])\)?\b/gi;
+        questionSection = normalized.slice(0, keyMatch.index);
+        const answerSection = normalized.slice(keyMatch.index + keyMatch[0].length);
+        const pairRegex = /Q?(\d+)\s*[\.\)\:\-]?\s*[\(\[]?([A-Da-dकखगघ])[\)\]]?/g;
         let m;
         while ((m = pairRegex.exec(answerSection)) !== null) {
           const qNum = parseInt(m[1], 10);
-          const ansChar = m[2].toUpperCase();
-          if (mapAns[ansChar] !== undefined) {
-            answerKeyMap[qNum] = mapAns[ansChar];
+          const keyChar = m[2].toUpperCase();
+          if (mapAns[keyChar] !== undefined) {
+            answerKeyMap[qNum] = mapAns[keyChar];
           }
         }
       }
 
-      const blocks = questionSection.split(/(?=\bQ?\d+[\.\)])/g);
+      const blocks = questionSection.split(/(?=\n?Q\d+\.\s)/g);
       let added = 0;
+
       blocks.forEach((block) => {
-        const numMatch = block.match(/^\s*Q?(\d+)[\.\)]/i);
+        const trimmed = block.trim();
+        if (!trimmed) return;
+
+        const numMatch = trimmed.match(/^Q(\d+)\.\s*/i);
         const qNum = numMatch ? parseInt(numMatch[1], 10) : (added + 1);
-        const qMatch = block.match(/(?:Q?\d+[\.\)]\s*)([\s\S]*?)(?=\bA[\.\)])/i);
-        const aMatch = block.match(/\bA[\.\)]\s*([\s\S]*?)(?=\bB[\.\)])/i);
-        const bMatch = block.match(/\bB[\.\)]\s*([\s\S]*?)(?=\bC[\.\)])/i);
-        const cMatch = block.match(/\bC[\.\)]\s*([\s\S]*?)(?=\bD[\.\)])/i);
-        const dMatch = block.match(/\bD[\.\)]\s*([\s\S]*?)(?=(?:Ans|Answer|$))/i);
-        const inlineAnsMatch = block.match(/(?:Ans|Answer)\s*[:\-]?\s*\(?([A-D])\)?/i);
+
+        const qMatch = trimmed.match(/^Q\d+\.\s*([\s\S]*?)(?=\nA\)\s)/i);
+        const aMatch = trimmed.match(/\nA\)\s*([\s\S]*?)(?=\nB\)\s)/i);
+        const bMatch = trimmed.match(/\nB\)\s*([\s\S]*?)(?=\nC\)\s)/i);
+        const cMatch = trimmed.match(/\nC\)\s*([\s\S]*?)(?=\nD\)\s)/i);
+        const dMatch = trimmed.match(/\nD\)\s*([\s\S]*?)(?=(?:\n(?:Ans|Answer|उत्तर)\s*[:\-]|$))/i);
+        const inlineAnsMatch = trimmed.match(/(?:Ans|Answer|उत्तर)\s*[:\-]?\s*[\(\[]?([A-Da-dकखगघ])[\)\]]?/i);
 
         if (qMatch && aMatch && bMatch && cMatch && dMatch) {
           let ansIdx = 0;
-          if (inlineAnsMatch && mapAns[inlineAnsMatch[1].toUpperCase()] !== undefined) {
-            ansIdx = mapAns[inlineAnsMatch[1].toUpperCase()];
+          if (inlineAnsMatch) {
+            const k = inlineAnsMatch[1].toUpperCase();
+            if (mapAns[k] !== undefined) ansIdx = mapAns[k];
           } else if (answerKeyMap[qNum] !== undefined) {
             ansIdx = answerKeyMap[qNum];
           }
 
           draftQuestions.push({
-            q: qMatch[1].trim(),
-            options: [aMatch[1].trim(), bMatch[1].trim(), cMatch[1].trim(), dMatch[1].trim()],
+            q: qMatch[1].replace(/\s+/g, ' ').trim(),
+            options: [
+              aMatch[1].replace(/\s+/g, ' ').trim(),
+              bMatch[1].replace(/\s+/g, ' ').trim(),
+              cMatch[1].replace(/\s+/g, ' ').trim(),
+              dMatch[1].replace(/\s+/g, ' ').trim()
+            ],
             ans: ansIdx
           });
           added++;
@@ -1110,7 +1153,9 @@
       });
 
       if (added === 0) {
-        alert("Could not auto-detect MCQs. Ensure format uses Q1., A), B), C), D) with inline Ans: A or an Answer Key at the bottom.");
+        alert("Could not auto-detect MCQs from this file. Please ensure each question has 4 options (A, B, C, D or क, ख, ग, घ), or copy-paste the text into the Paste Box.");
+      } else {
+        document.getElementById('bulkPasteInput').value = '';
       }
       renderDraftQuestions();
     }
@@ -1119,14 +1164,14 @@
       document.getElementById('draftCount').textContent = draftQuestions.length;
       const box = document.getElementById('draftQuestionsList');
       if (draftQuestions.length === 0) {
-        box.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">No questions in draft yet. Upload a file or add questions manually.</div>`;
+        box.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">No questions in draft yet. Upload a PDF/TXT, paste text, or add questions manually.</div>`;
         return;
       }
       box.innerHTML = draftQuestions.map((item, idx) => `
         <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
           <div class="flex justify-between items-start gap-2">
-            <div class="text-xs font-bold text-white">Q${idx + 1}. ${item.q}</div>
-            <button onclick="removeDraftQuestion(${idx})" class="text-rose-400 hover:text-rose-300 text-xs font-bold">Delete</button>
+            <div class="text-xs font-bold text-white leading-relaxed">Q${idx + 1}. ${item.q}</div>
+            <button onclick="removeDraftQuestion(${idx})" class="text-rose-400 hover:text-rose-300 text-xs font-bold shrink-0">Delete</button>
           </div>
           <div class="grid sm:grid-cols-2 gap-1.5">
             ${item.options.map((opt, oIdx) => `
@@ -1227,7 +1272,7 @@
       const qContainer = document.getElementById('runnerQuestionsContainer');
       qContainer.innerHTML = test.questions.map((qItem, idx) => `
         <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
-          <div class="text-sm font-bold text-white">Q${idx + 1}. ${qItem.q}</div>
+          <div class="text-sm font-bold text-white leading-relaxed">Q${idx + 1}. ${qItem.q}</div>
           <div class="grid sm:grid-cols-2 gap-2">
             ${qItem.options.map((opt, oIdx) => `
               <button type="button" id="ansBtn-${idx}-${oIdx}" onclick="selectStudentOption(${idx}, ${oIdx})"
@@ -1254,11 +1299,9 @@
     window.selectStudentOption = function(qIdx, oIdx) {
       examAnswers[qIdx] = oIdx;
       document.querySelectorAll(`.opt-btn-${qIdx}`).forEach((btn, idx) => {
-        if (idx === oIdx) {
-          btn.className = `opt-btn-${qIdx} text-left px-3.5 py-2.5 rounded-xl text-xs border border-indigo-400 bg-indigo-600/30 text-white font-semibold`;
-        } else {
-          btn.className = `opt-btn-${qIdx} text-left px-3.5 py-2.5 rounded-xl text-xs border border-slate-700 bg-slate-800/60 text-slate-200`;
-        }
+        btn.className = idx === oIdx
+          ? `opt-btn-${qIdx} text-left px-3.5 py-2.5 rounded-xl text-xs border border-indigo-400 bg-indigo-600/30 text-white font-semibold`
+          : `opt-btn-${qIdx} text-left px-3.5 py-2.5 rounded-xl text-xs border border-slate-700 bg-slate-800/60 text-slate-200`;
       });
     };
 
@@ -1312,7 +1355,6 @@
       await addDoc(collection(db, "portal_results"), submissionPayload);
       lastSubmissionData = { ...submissionPayload, reviewItems };
 
-      // Calculate Live Rank for this test
       const sameTestSubs = [...resultsList.filter(r => r.testId === activeExam.id), submissionPayload]
         .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
       const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId && r.submittedAt === submissionPayload.submittedAt) + 1;
@@ -1324,7 +1366,6 @@
       document.getElementById('resAccuracy').textContent = `${accuracy}%`;
       document.getElementById('resRank').textContent = `#${myRank || 1}`;
 
-      // Render Detailed Answer Key Review
       const reviewContainer = document.getElementById('detailedAnswerReviewList');
       reviewContainer.innerHTML = reviewItems.map((item, idx) => {
         const userAnsText = item.chosenIdx >= 0 ? `${['A', 'B', 'C', 'D'][item.chosenIdx]}. ${item.options[item.chosenIdx]}` : "Not Attempted";
@@ -1332,8 +1373,8 @@
         return `
           <div class="p-4 rounded-xl border ${item.isCorrect ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-rose-950/30 border-rose-500/40'}">
             <div class="flex items-start justify-between gap-2">
-              <div class="text-xs font-bold text-white">Q${idx + 1}. ${item.q}</div>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${item.isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+              <div class="text-xs font-bold text-white leading-relaxed">Q${idx + 1}. ${item.q}</div>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded shrink-0 ${item.isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
                 ${item.isCorrect ? 'Correct' : 'Incorrect'}
               </span>
             </div>
@@ -1346,7 +1387,6 @@
       }).join('');
     };
 
-    // Download Clean PDF Report Card
     window.downloadResultPdf = function() {
       if (!lastSubmissionData) return;
       const d = lastSubmissionData;
@@ -1380,7 +1420,7 @@
       }).from(element).save();
     };
 
-    // ==================== SELF-SERVICE MOBILE OTP PASSWORD/ID CHANGE ====================
+    // ==================== MOBILE OTP CREDENTIAL RESET ====================
     window.openOtpModal = function() {
       document.getElementById('otpStep1').classList.remove('hidden');
       document.getElementById('otpStep2').classList.add('hidden');
@@ -1443,7 +1483,6 @@
         password: newPass
       });
 
-      // Log exact old & new credentials to Master Admin Audit Log
       await writeAuditLog(
         `${pendingOtpData.user.name} (${pendingOtpData.role.toUpperCase()})`,
         "OTP Credential Reset",
@@ -1454,15 +1493,13 @@
       closeOtpModal();
     };
 
-    // ==================== RENDER ALL TABLES & DASHBOARDS ====================
+    // ==================== RENDER DASHBOARDS ====================
     function renderAllDashboards() {
-      // Admin KPIs
       document.getElementById('adminStatTeachers').textContent = teachersList.length;
       document.getElementById('adminStatStudents').textContent = studentsList.length;
       document.getElementById('adminStatTests').textContent = testsList.length;
       document.getElementById('adminStatSubs').textContent = resultsList.length;
 
-      // Admin Teachers Table
       document.getElementById('adminTeachersTable').innerHTML = teachersList.map(t => `
         <tr>
           <td class="py-2.5 px-2 font-bold text-white">${t.name}</td>
@@ -1476,7 +1513,6 @@
         </tr>
       `).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No teachers added yet.</td></tr>`;
 
-      // Admin Students Table
       document.getElementById('adminStudentsTable').innerHTML = studentsList.map(s => `
         <tr>
           <td class="py-2.5 px-2 font-bold text-white">${s.name}</td>
@@ -1491,7 +1527,6 @@
         </tr>
       `).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No verified students yet.</td></tr>`;
 
-      // Admin All Tests Table
       document.getElementById('adminTestsTable').innerHTML = testsList.map(test => `
         <tr>
           <td class="py-2.5 px-2 font-bold text-white">${test.title}</td>
@@ -1505,7 +1540,6 @@
         </tr>
       `).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No tests published yet.</td></tr>`;
 
-      // Admin Results Table
       document.getElementById('adminResultsTable').innerHTML = resultsList.map(r => `
         <tr>
           <td class="py-2.5 px-2 font-bold text-white">${r.studentName}</td>
@@ -1518,7 +1552,6 @@
         </tr>
       `).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No submissions yet.</td></tr>`;
 
-      // Admin Audit Logs Table
       document.getElementById('adminLogsTable').innerHTML = auditLogsList.map(log => `
         <tr>
           <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${log.dateStr}</td>
@@ -1528,7 +1561,6 @@
         </tr>
       `).join('') || `<tr><td colspan="4" class="py-4 text-center text-slate-500">No activity recorded yet.</td></tr>`;
 
-      // Teacher Views (if logged in as teacher)
       if (window.currentUser && window.currentUser.role === 'teacher') {
         document.getElementById('teacherStudentsTable').innerHTML = studentsList.map(s => `
           <tr>
@@ -1567,7 +1599,6 @@
         `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">No student submissions on your tests yet.</td></tr>`;
       }
 
-      // Student Views
       if (window.currentUser && window.currentUser.role === 'student') {
         const examsGrid = document.getElementById('studentPanel-exams');
         examsGrid.innerHTML = testsList.map(test => `
@@ -1586,7 +1617,6 @@
           </div>
         `).join('') || `<div class="col-span-full text-center py-10 text-xs text-slate-400">No active tests published yet.</div>`;
 
-        // Populate Test Filter on Leaderboard
         const filterSel = document.getElementById('leaderboardTestFilter');
         const currentFilter = filterSel.value;
         filterSel.innerHTML = `<option value="ALL">All Tests Combined</option>` +
@@ -1596,7 +1626,6 @@
       }
     }
 
-    // Student Leaderboard (Other Students' Login IDs Strictly Hidden)
     window.renderStudentLeaderboard = function() {
       const filterId = document.getElementById('leaderboardTestFilter').value;
       let filtered = filterId === 'ALL' ? [...resultsList] : resultsList.filter(r => r.testId === filterId);
