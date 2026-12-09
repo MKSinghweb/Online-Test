@@ -53,7 +53,7 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-500 selection:text-white pb-24">
+<body class="antialiased selection:bg-indigo-500 selection:text-white pb-12">
 
   <!-- ==================== SLIDE-OUT MENU DRAWER ==================== -->
   <div id="sideMenuBackdrop" onclick="closeSideMenu()" style="z-index: 100000;" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm transition-opacity"></div>
@@ -114,9 +114,9 @@
     </div>
   </aside>
 
-  <!-- TOP NAVBAR -->
+  <!-- STICKY TOP HEADER + INTEGRATED TAB BAR (NEVER HIDES ON ANY DEVICE OR REFRESH) -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_65%)]"></div>
@@ -156,10 +156,15 @@
         </button>
       </div>
     </div>
+
+    <!-- INTEGRATED TOP NAVIGATION BAR (ALWAYS VISIBLE WHEN LOGGED IN) -->
+    <nav id="mobileBottomNav" style="display: none; background: rgba(2, 6, 23, 0.85); border-top: 1px solid rgba(51, 65, 85, 0.65); padding: 6px 12px;">
+      <div id="bottomNavItems" class="max-w-2xl mx-auto flex items-center justify-around gap-1"></div>
+    </nav>
   </header>
 
   <!-- MAIN CONTAINER -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 overflow-x-hidden">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7 overflow-x-hidden">
 
     <!-- ==================== 1. LOGIN VIEW ==================== -->
     <section id="loginView" class="max-w-md mx-auto mt-4 sm:mt-8">
@@ -678,11 +683,6 @@
 
   </main>
 
-  <!-- ==================== FIXED BOTTOM NAVIGATION BAR (INLINE STYLE IMMUNE TO TAILWIND) ==================== -->
-  <nav id="mobileBottomNav" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 99999; background: rgba(2, 6, 23, 0.96); backdrop-filter: blur(12px); border-top: 1px solid rgba(51, 65, 85, 0.8); padding: 8px 12px; box-shadow: 0 -10px 25px rgba(0,0,0,0.5);">
-    <div id="bottomNavItems" style="max-width: 600px; margin: 0 auto; display: flex; align-items: center; justify-content: space-around; width: 100%;"></div>
-  </nav>
-
   <!-- ==================== RESTRICTED ADMIN ACCESS MODAL ==================== -->
   <div id="adminLoginModal" style="z-index: 100002;" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4">
@@ -826,8 +826,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const SESSION_STORAGE_KEY = "lakshya_portal_session_v3";
-    const TAB_STORAGE_KEY = "lakshya_portal_active_tab_v3";
+    const SESSION_STORAGE_KEY = "lakshya_portal_session_v4";
+    const TAB_STORAGE_KEY = "lakshya_portal_active_tab_v4";
     const INACTIVITY_LIMIT_MS = 7 * 24 * 60 * 60 * 1000;
 
     let selectedRole = 'student';
@@ -851,7 +851,7 @@
 
     function showBottomNav() {
       const nav = document.getElementById('mobileBottomNav');
-      if (nav) nav.style.display = 'flex';
+      if (nav) nav.style.display = 'block';
     }
 
     function hideBottomNav() {
@@ -959,7 +959,7 @@
       }
     }
 
-    // ==================== SIDE DRAWER & BOTTOM NAV CONTROLLER ====================
+    // ==================== SIDE DRAWER & STICKY NAV CONTROLLER ====================
     window.openSideMenu = function() {
       if (!window.currentUser) return;
       document.getElementById('sideMenuBackdrop').classList.remove('hidden');
@@ -1055,13 +1055,13 @@
         const isActive = item.id === activeTabKey;
         return `
           <button type="button" onclick="${item.action}"
-            class="flex flex-col items-center justify-center py-1 px-3 rounded-xl transition ${isActive
-              ? 'text-indigo-400 font-bold'
-              : 'text-slate-400 hover:text-slate-200 font-medium'}">
-            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="${isActive ? '2.4' : '1.9'}" viewBox="0 0 24 24">
+            class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl text-xs transition ${isActive
+              ? 'bg-indigo-600 text-white font-bold shadow'
+              : 'text-slate-300 hover:bg-slate-800/80 hover:text-white font-semibold'}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}" />
             </svg>
-            <span class="text-[10px] tracking-tight">${item.label}</span>
+            <span>${item.label}</span>
           </button>
         `;
       }).join('');
