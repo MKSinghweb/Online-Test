@@ -48,7 +48,6 @@
       color: #0f172a;
       font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
     }
-    /* Smooth Side Drawer Transition */
     #sideMenuDrawer {
       transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -95,9 +94,15 @@
       <nav id="drawerMenuLinks" class="p-3 mt-2 space-y-1.5"></nav>
     </div>
 
-    <!-- Drawer Footer Logout -->
-    <div class="p-4 border-t border-slate-800/90">
-      <button onclick="closeSideMenu(); logout();" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
+    <!-- Drawer Footer Actions (Change Password + Logout) -->
+    <div class="p-4 border-t border-slate-800/90 space-y-2">
+      <button id="drawerChangePassBtn" type="button" onclick="closeSideMenu(); openInAppPasswordModal();" class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+        </svg>
+        Change ID / Password
+      </button>
+      <button type="button" onclick="closeSideMenu(); logout();" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
         </svg>
@@ -108,18 +113,18 @@
 
   <!-- TOP NAVBAR -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <!-- Hamburger Menu Toggle Button (Shown After Login) -->
-        <button id="menuToggleBtn" onclick="openSideMenu()" aria-label="Open Menu" class="hidden p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 shrink-0 transition">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Hamburger Menu Toggle Button -->
+        <button id="menuToggleBtn" onclick="openSideMenu()" aria-label="Open Menu" class="hidden p-2 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-slate-200 border border-slate-700/80 shrink-0 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
 
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_65%)]"></div>
-          <svg class="w-6 h-6 sm:w-7 sm:h-7 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="w-6 h-6 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="proGold1" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#FEF08A"/>
@@ -140,9 +145,9 @@
         </div>
 
         <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">Lakshya Coaching Classes Online Test</h1>
-            <span id="roleBadge" class="hidden text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30"></span>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight text-white truncate">Lakshya Coaching Classes Online Test</h1>
+            <span id="roleBadge" class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0"></span>
           </div>
         </div>
       </div>
@@ -161,15 +166,11 @@
           </svg>
         </button>
 
-        <div id="userHeaderInfo" class="hidden items-center gap-3">
-          <div class="text-right hidden sm:block">
-            <div id="headerUserName" class="text-xs font-bold text-white"></div>
-            <div id="headerUserSub" class="text-[11px] text-slate-400"></div>
-          </div>
-          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
-            Logout
-          </button>
-        </div>
+        <!-- Compact User Profile Chip (Opens Side Menu on Tap) -->
+        <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0">
+          <span id="headerAvatarInitial" class="w-7 h-7 rounded-full bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center">U</span>
+          <span id="headerUserName" class="text-xs font-bold text-white max-w-[110px] sm:max-w-[160px] truncate"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -263,25 +264,6 @@
           <div class="text-xs text-slate-400 font-medium">Total Submissions</div>
           <div id="adminStatSubs" class="text-2xl font-extrabold text-amber-400 mt-1">0</div>
         </div>
-      </div>
-
-      <!-- Desktop Top Tabs (Hidden on small screens where Bottom Nav & Drawer are active) -->
-      <div class="hidden sm:flex flex-wrap gap-2">
-        <button onclick="switchAdminTab('teachers')" id="adminTab-teachers" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
-          1. Manage Teachers
-        </button>
-        <button onclick="switchAdminTab('students')" id="adminTab-students" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
-          2. Manage Students
-        </button>
-        <button onclick="switchAdminTab('tests')" id="adminTab-tests" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
-          3. All Tests & Results
-        </button>
-        <button onclick="switchAdminTab('logs')" id="adminTab-logs" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
-          4. Audit & Password Logs
-        </button>
-        <button onclick="switchAdminTab('settings')" id="adminTab-settings" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
-          5. Master Credentials
-        </button>
       </div>
 
       <!-- ADMIN TAB 1: MANAGE TEACHERS -->
@@ -433,18 +415,6 @@
 
     <!-- ==================== 3. SUBJECT TEACHER DASHBOARD ==================== -->
     <section id="teacherView" class="hidden space-y-6">
-      <div class="hidden sm:flex flex-wrap gap-2">
-        <button onclick="switchTeacherTab('create')" id="teacherTab-create" class="teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
-          1. Create & Publish Test
-        </button>
-        <button onclick="switchTeacherTab('students')" id="teacherTab-students" class="teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
-          2. Manage Students
-        </button>
-        <button onclick="switchTeacherTab('results')" id="teacherTab-results" class="teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
-          3. My Tests & Leaderboard
-        </button>
-      </div>
-
       <!-- TEACHER TAB 1: CREATE TEST -->
       <div id="teacherPanel-create" class="grid lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
@@ -605,17 +575,6 @@
 
     <!-- ==================== 4. STUDENT DASHBOARD ==================== -->
     <section id="studentView" class="hidden space-y-6">
-      <div class="hidden sm:flex flex-wrap items-center justify-between gap-3">
-        <div class="flex gap-2">
-          <button onclick="switchStudentTab('exams')" id="studentTab-exams" class="student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
-            Active Subject Tests
-          </button>
-          <button onclick="switchStudentTab('leaderboard')" id="studentTab-leaderboard" class="student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
-            Live Leaderboard
-          </button>
-        </div>
-      </div>
-
       <div id="studentPanel-exams" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
       <!-- ACTIVE EXAM RUNNER -->
@@ -678,18 +637,18 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap justify-center gap-3">
-            <button id="downloadPdfBtn" onclick="downloadResultPdf()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="grid sm:grid-cols-3 gap-2.5">
+            <button id="downloadPdfBtn" onclick="downloadResultPdf()" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              Download PDF Report Card
+              <span>Download PDF</span>
             </button>
-            <button onclick="switchStudentTab('leaderboard')" class="px-5 py-2.5 rounded-xl btn-primary text-xs font-bold text-white">
-              View Full Leaderboard
+            <button onclick="switchStudentTab('leaderboard')" class="py-2.5 px-4 rounded-xl btn-primary text-xs font-bold text-white flex items-center justify-center">
+              <span>Live Leaderboard</span>
             </button>
-            <button onclick="switchStudentTab('exams')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:text-white">
-              Back to Tests
+            <button onclick="switchStudentTab('exams')" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center">
+              <span>Back to Tests</span>
             </button>
           </div>
         </div>
@@ -733,9 +692,9 @@
 
   </main>
 
-  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
-  <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-2 py-1.5 sm:hidden">
-    <div id="bottomNavItems" class="flex items-center justify-around"></div>
+  <!-- ==================== APP BOTTOM NAVIGATION BAR ==================== -->
+  <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-2 py-1.5">
+    <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
 
   <!-- ==================== RESTRICTED ADMIN ACCESS MODAL ==================== -->
@@ -754,7 +713,29 @@
     </div>
   </div>
 
-  <!-- ==================== MOBILE OTP MODAL (BACKGROUND AUTO-ROLE) ==================== -->
+  <!-- ==================== IN-APP CREDENTIAL UPDATE MODAL (FROM DRAWER) ==================== -->
+  <div id="inAppPassModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white">Update My Login ID / Password</h3>
+        <button onclick="closeInAppPasswordModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <form onsubmit="handleInAppCredentialSave(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">New Login ID</label>
+          <input type="text" id="inAppNewId" required class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">New Password</label>
+          <input type="text" id="inAppNewPass" required placeholder="Enter new password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+        </div>
+        <div id="inAppPassError" class="hidden text-xs text-rose-400"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE OTP MODAL (LOGIN PAGE RECOVERY) ==================== -->
   <div id="otpModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -877,7 +858,6 @@
     let lastSubmissionData = null;
     let pendingOtpData = null;
     let isHandlingBack = false;
-    let currentActiveTab = '';
 
     // ==================== SIDE DRAWER & BOTTOM NAV CONTROLLER ====================
     window.openSideMenu = function() {
@@ -894,16 +874,20 @@
 
     function renderRoleNavigationMenu(activeTabKey) {
       if (!window.currentUser) return;
-      currentActiveTab = activeTabKey;
 
       const u = window.currentUser;
-      document.getElementById('drawerAvatarInitial').textContent = (u.name || 'U').charAt(0).toUpperCase();
+      const initial = (u.name || 'U').charAt(0).toUpperCase();
+      document.getElementById('drawerAvatarInitial').textContent = initial;
+      document.getElementById('headerAvatarInitial').textContent = initial;
       document.getElementById('drawerUserName').textContent = u.name || 'User';
       document.getElementById('drawerUserSub').textContent = u.role === 'admin'
         ? 'Master Control'
         : u.role === 'teacher'
           ? (u.subject || 'Subject Teacher')
           : (u.studentClass || 'Verified Student');
+
+      // Show Change Password button inside drawer for Student & Teacher
+      document.getElementById('drawerChangePassBtn').classList.toggle('hidden', u.role === 'admin');
 
       let menuItems = [];
       let bottomItems = [];
@@ -966,7 +950,7 @@
         const isActive = item.id === activeTabKey;
         return `
           <button type="button" onclick="${item.action}"
-            class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition ${isActive
+            class="flex flex-col items-center justify-center py-1 px-3 rounded-xl transition ${isActive
               ? 'text-indigo-400 font-bold'
               : 'text-slate-400 hover:text-slate-200 font-medium'}">
             <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="${isActive ? '2.4' : '1.9'}" viewBox="0 0 24 24">
@@ -991,9 +975,12 @@
     window.addEventListener('popstate', () => {
       isHandlingBack = true;
       try {
-        // Close side menu drawer first if open
         if (!document.getElementById('sideMenuDrawer').classList.contains('-translate-x-full')) {
           closeSideMenu();
+          return;
+        }
+        if (!document.getElementById('inAppPassModal').classList.contains('hidden')) {
+          closeInAppPasswordModal();
           return;
         }
         if (!document.getElementById('otpModal').classList.contains('hidden')) {
@@ -1191,8 +1178,10 @@
       document.getElementById('secretAdminBtn').classList.add('hidden');
       document.getElementById('menuToggleBtn').classList.remove('hidden');
       document.getElementById('mobileBottomNav').classList.remove('hidden');
-      document.getElementById('userHeaderInfo').classList.remove('hidden');
-      document.getElementById('userHeaderInfo').classList.add('flex');
+
+      const chip = document.getElementById('userProfileChip');
+      chip.classList.remove('hidden');
+      chip.classList.add('flex');
 
       const badge = document.getElementById('roleBadge');
       badge.classList.remove('hidden');
@@ -1201,20 +1190,17 @@
 
       if (window.currentUser.role === 'admin') {
         badge.textContent = "MASTER ADMIN";
-        document.getElementById('headerUserName').textContent = "Master Control";
-        document.getElementById('headerUserSub').textContent = "Full Oversight";
+        document.getElementById('headerUserName').textContent = "Master Admin";
         document.getElementById('adminView').classList.remove('hidden');
         switchAdminTab('teachers', true);
       } else if (window.currentUser.role === 'teacher') {
         badge.textContent = "SUBJECT TEACHER";
         document.getElementById('headerUserName').textContent = window.currentUser.name;
-        document.getElementById('headerUserSub').textContent = window.currentUser.subject;
         document.getElementById('teacherView').classList.remove('hidden');
         switchTeacherTab('create', true);
       } else {
         badge.textContent = "VERIFIED STUDENT";
         document.getElementById('headerUserName').textContent = window.currentUser.name;
-        document.getElementById('headerUserSub').textContent = window.currentUser.studentClass || "Student";
         document.getElementById('studentView').classList.remove('hidden');
         switchStudentTab('exams', true);
       }
@@ -1229,7 +1215,7 @@
       document.getElementById('adminView').classList.add('hidden');
       document.getElementById('teacherView').classList.add('hidden');
       document.getElementById('studentView').classList.add('hidden');
-      document.getElementById('userHeaderInfo').classList.add('hidden');
+      document.getElementById('userProfileChip').classList.add('hidden');
       document.getElementById('roleBadge').classList.add('hidden');
       document.getElementById('menuToggleBtn').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.add('hidden');
@@ -1240,16 +1226,55 @@
       pushNavState({ screen: 'login' });
     };
 
+    // ==================== IN-APP PASSWORD UPDATE (FROM SIDE MENU) ====================
+    window.openInAppPasswordModal = function() {
+      if (!window.currentUser || window.currentUser.role === 'admin') return;
+      document.getElementById('inAppNewId').value = window.currentUser.loginId;
+      document.getElementById('inAppNewPass').value = '';
+      document.getElementById('inAppPassError').classList.add('hidden');
+      document.getElementById('inAppPassModal').classList.remove('hidden');
+      pushNavState({ screen: 'modal_inapp_pass' });
+    };
+
+    window.closeInAppPasswordModal = function() {
+      document.getElementById('inAppPassModal').classList.add('hidden');
+    };
+
+    window.handleInAppCredentialSave = async function(e) {
+      e.preventDefault();
+      if (!window.currentUser) return;
+      const newId = document.getElementById('inAppNewId').value.trim();
+      const newPass = document.getElementById('inAppNewPass').value.trim();
+      const err = document.getElementById('inAppPassError');
+
+      if (!newId || !newPass) {
+        err.textContent = "Please fill both New Login ID and New Password.";
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const collName = window.currentUser.role === 'teacher' ? 'portal_teachers' : 'portal_students';
+      await updateDoc(doc(db, collName, window.currentUser.id), {
+        loginId: newId,
+        password: newPass
+      });
+
+      await writeAuditLog(
+        `${window.currentUser.name} (${window.currentUser.role.toUpperCase()})`,
+        "In-App Credential Update",
+        `Old ID: ${window.currentUser.loginId} -> New ID: ${newId} | New Password: ${newPass}`
+      );
+
+      window.currentUser.loginId = newId;
+      window.currentUser.password = newPass;
+      closeInAppPasswordModal();
+      alert("Your Login ID and Password have been updated!");
+    };
+
     // ==================== ADMIN ACTIONS ====================
     window.switchAdminTab = function(tab, skipHistory) {
       ['teachers', 'students', 'tests', 'logs', 'settings'].forEach(t => {
         document.getElementById('adminPanel-' + t).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('adminTab-' + t);
-        if (btn) {
-          btn.className = t === tab
-            ? "admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
-            : "admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
-        }
       });
       renderRoleNavigationMenu(tab);
       if (!skipHistory && tab !== 'teachers') {
@@ -1325,12 +1350,6 @@
     window.switchTeacherTab = function(tab, skipHistory) {
       ['create', 'students', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('teacherTab-' + t);
-        if (btn) {
-          btn.className = t === tab
-            ? "teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
-            : "teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
-        }
       });
       renderRoleNavigationMenu(tab);
       if (!skipHistory && tab !== 'create') {
@@ -1608,14 +1627,6 @@
       document.getElementById('studentPanel-exams').classList.toggle('hidden', tab !== 'exams');
       document.getElementById('studentPanel-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
 
-      ['exams', 'leaderboard'].forEach(t => {
-        const btn = document.getElementById('studentTab-' + t);
-        if (btn) {
-          btn.className = t === tab
-            ? "student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
-            : "student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
-        }
-      });
       renderRoleNavigationMenu(tab);
       if (tab === 'leaderboard') {
         renderStudentLeaderboard();
