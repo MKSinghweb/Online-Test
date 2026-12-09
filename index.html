@@ -48,17 +48,78 @@
       color: #0f172a;
       font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
     }
+    /* Smooth Side Drawer Transition */
+    #sideMenuDrawer {
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+<body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
+
+  <!-- ==================== SLIDE-OUT MENU DRAWER ==================== -->
+  <div id="sideMenuBackdrop" onclick="closeSideMenu()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm transition-opacity"></div>
+  <aside id="sideMenuDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-slate-950/95 border-r border-slate-800 shadow-2xl transform -translate-x-full flex flex-col justify-between">
+    <div>
+      <!-- Drawer Brand Header -->
+      <div class="p-5 border-b border-slate-800/90 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 border border-amber-400/60 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M51 28.5C51.6 30.8 52 33.3 52 36C52 47.0457 43.0457 56 32 56C20.9543 56 12 47.0457 12 36C12 24.9543 20.9543 16 32 16C34.7 16 37.2 16.5 39.5 17.5" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M27 25V41H40" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M35 33L53 15M44 14H54V24" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-white leading-tight">Lakshya Coaching</div>
+            <div class="text-[10px] text-amber-400 font-semibold">Online Test Menu</div>
+          </div>
+        </div>
+        <button onclick="closeSideMenu()" class="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+
+      <!-- User Profile Card inside Drawer -->
+      <div class="p-4 mx-3 mt-4 rounded-2xl bg-gradient-to-br from-indigo-950/70 to-slate-900 border border-indigo-500/25">
+        <div class="flex items-center gap-3">
+          <div id="drawerAvatarInitial" class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow">
+            U
+          </div>
+          <div class="min-w-0">
+            <div id="drawerUserName" class="text-sm font-bold text-white truncate">User Name</div>
+            <div id="drawerUserSub" class="text-[11px] text-indigo-300 truncate">Role / Class</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Role Menu Links -->
+      <nav id="drawerMenuLinks" class="p-3 mt-2 space-y-1.5"></nav>
+    </div>
+
+    <!-- Drawer Footer Logout -->
+    <div class="p-4 border-t border-slate-800/90">
+      <button onclick="closeSideMenu(); logout();" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        Logout from Portal
+      </button>
+    </div>
+  </aside>
 
   <!-- TOP NAVBAR -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <!-- Hamburger Menu Toggle Button (Shown After Login) -->
+        <button id="menuToggleBtn" onclick="openSideMenu()" aria-label="Open Menu" class="hidden p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 shrink-0 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_65%)]"></div>
-          <svg class="w-7 h-7 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="proGold1" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#FEF08A"/>
@@ -77,6 +138,7 @@
             <path d="M44 14H54V24" stroke="url(#proGold1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
+
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">Lakshya Coaching Classes Online Test</h1>
@@ -145,7 +207,7 @@
           <p class="text-xs text-slate-400 mt-1">Sign in with your verified credentials</p>
         </div>
 
-        <!-- 2-Tier Role Switcher (Student & Teacher Only) -->
+        <!-- 2-Tier Role Switcher -->
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-6">
           <button type="button" onclick="selectLoginRole('student')" id="tab-student" class="role-tab py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white shadow transition">
             Student
@@ -203,7 +265,8 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-2">
+      <!-- Desktop Top Tabs (Hidden on small screens where Bottom Nav & Drawer are active) -->
+      <div class="hidden sm:flex flex-wrap gap-2">
         <button onclick="switchAdminTab('teachers')" id="adminTab-teachers" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
           1. Manage Teachers
         </button>
@@ -370,7 +433,7 @@
 
     <!-- ==================== 3. SUBJECT TEACHER DASHBOARD ==================== -->
     <section id="teacherView" class="hidden space-y-6">
-      <div class="flex flex-wrap gap-2">
+      <div class="hidden sm:flex flex-wrap gap-2">
         <button onclick="switchTeacherTab('create')" id="teacherTab-create" class="teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
           1. Create & Publish Test
         </button>
@@ -384,7 +447,6 @@
 
       <!-- TEACHER TAB 1: CREATE TEST -->
       <div id="teacherPanel-create" class="grid lg:grid-cols-12 gap-6">
-        <!-- Left Builder -->
         <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
           <h3 class="text-base font-bold text-white">Build Subject Test</h3>
           <div class="space-y-3">
@@ -412,7 +474,6 @@
             </div>
           </div>
 
-          <!-- Smart Universal Upload PDF/TXT with Hindi/Sanskrit OCR -->
           <div class="p-3.5 rounded-xl border border-dashed border-indigo-500/40 bg-slate-900/50 text-center space-y-1.5">
             <input type="file" id="pdfUploadInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" class="hidden" />
             <button type="button" id="uploadFileBtn" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
@@ -421,7 +482,6 @@
             <p id="ocrStatusText" class="text-[11px] text-slate-400">Auto-uses Hindi/Sanskrit OCR if Devanagari PDF is uploaded</p>
           </div>
 
-          <!-- Bulk Copy-Paste Importer -->
           <div class="pt-2 border-t border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-emerald-300">Or Paste Questions Directly (100% Exact Text):</span>
@@ -433,7 +493,6 @@
             </button>
           </div>
 
-          <!-- Manual Question Adder -->
           <div class="pt-2 border-t border-slate-800 space-y-2.5">
             <div class="text-xs font-bold text-slate-300">Or Add Single Question Manually:</div>
             <textarea id="manualQText" rows="2" placeholder="Enter question text..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
@@ -457,7 +516,6 @@
           </div>
         </div>
 
-        <!-- Right Draft Preview -->
         <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
@@ -547,7 +605,7 @@
 
     <!-- ==================== 4. STUDENT DASHBOARD ==================== -->
     <section id="studentView" class="hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="hidden sm:flex flex-wrap items-center justify-between gap-3">
         <div class="flex gap-2">
           <button onclick="switchStudentTab('exams')" id="studentTab-exams" class="student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
             Active Subject Tests
@@ -560,7 +618,7 @@
 
       <div id="studentPanel-exams" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <!-- ACTIVE EXAM RUNNER (ONE QUESTION AT A TIME WITH NEXT / PREVIOUS) -->
+      <!-- ACTIVE EXAM RUNNER -->
       <div id="examRunnerBox" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-5 max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
           <div>
@@ -675,6 +733,11 @@
 
   </main>
 
+  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+  <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-2 py-1.5 sm:hidden">
+    <div id="bottomNavItems" class="flex items-center justify-around"></div>
+  </nav>
+
   <!-- ==================== RESTRICTED ADMIN ACCESS MODAL ==================== -->
   <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4">
@@ -779,7 +842,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE & SPA BACK-BUTTON HISTORY LOGIC -->
+  <!-- FIREBASE & APPLICATION LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -814,6 +877,106 @@
     let lastSubmissionData = null;
     let pendingOtpData = null;
     let isHandlingBack = false;
+    let currentActiveTab = '';
+
+    // ==================== SIDE DRAWER & BOTTOM NAV CONTROLLER ====================
+    window.openSideMenu = function() {
+      if (!window.currentUser) return;
+      document.getElementById('sideMenuBackdrop').classList.remove('hidden');
+      document.getElementById('sideMenuDrawer').classList.remove('-translate-x-full');
+      pushNavState({ screen: 'side_menu' });
+    };
+
+    window.closeSideMenu = function() {
+      document.getElementById('sideMenuBackdrop').classList.add('hidden');
+      document.getElementById('sideMenuDrawer').classList.add('-translate-x-full');
+    };
+
+    function renderRoleNavigationMenu(activeTabKey) {
+      if (!window.currentUser) return;
+      currentActiveTab = activeTabKey;
+
+      const u = window.currentUser;
+      document.getElementById('drawerAvatarInitial').textContent = (u.name || 'U').charAt(0).toUpperCase();
+      document.getElementById('drawerUserName').textContent = u.name || 'User';
+      document.getElementById('drawerUserSub').textContent = u.role === 'admin'
+        ? 'Master Control'
+        : u.role === 'teacher'
+          ? (u.subject || 'Subject Teacher')
+          : (u.studentClass || 'Verified Student');
+
+      let menuItems = [];
+      let bottomItems = [];
+
+      if (u.role === 'student') {
+        menuItems = [
+          { id: 'exams', label: 'Active Subject Tests', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2', action: `switchStudentTab('exams')` },
+          { id: 'leaderboard', label: 'Live Leaderboard', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', action: `switchStudentTab('leaderboard')` }
+        ];
+        bottomItems = [
+          { id: 'exams', label: 'Tests', icon: menuItems[0].icon, action: `switchStudentTab('exams')` },
+          { id: 'leaderboard', label: 'Leaderboard', icon: menuItems[1].icon, action: `switchStudentTab('leaderboard')` },
+          { id: 'menu', label: 'Menu', icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
+        ];
+      } else if (u.role === 'teacher') {
+        menuItems = [
+          { id: 'create', label: 'Create & Publish Test', icon: 'M12 4v16m8-8H4', action: `switchTeacherTab('create')` },
+          { id: 'students', label: 'Manage Students', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchTeacherTab('students')` },
+          { id: 'results', label: 'My Tests & Results', icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', action: `switchTeacherTab('results')` }
+        ];
+        bottomItems = [
+          { id: 'create', label: 'Create Test', icon: menuItems[0].icon, action: `switchTeacherTab('create')` },
+          { id: 'students', label: 'Students', icon: menuItems[1].icon, action: `switchTeacherTab('students')` },
+          { id: 'results', label: 'Results', icon: menuItems[2].icon, action: `switchTeacherTab('results')` },
+          { id: 'menu', label: 'Menu', icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
+        ];
+      } else if (u.role === 'admin') {
+        menuItems = [
+          { id: 'teachers', label: '1. Manage Teachers', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z', action: `switchAdminTab('teachers')` },
+          { id: 'students', label: '2. Manage Students', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchAdminTab('students')` },
+          { id: 'tests', label: '3. All Tests & Results', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2', action: `switchAdminTab('tests')` },
+          { id: 'logs', label: '4. Audit & Security Logs', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', action: `switchAdminTab('logs')` },
+          { id: 'settings', label: '5. Master Credentials', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', action: `switchAdminTab('settings')` }
+        ];
+        bottomItems = [
+          { id: 'teachers', label: 'Teachers', icon: menuItems[0].icon, action: `switchAdminTab('teachers')` },
+          { id: 'students', label: 'Students', icon: menuItems[1].icon, action: `switchAdminTab('students')` },
+          { id: 'tests', label: 'Tests', icon: menuItems[2].icon, action: `switchAdminTab('tests')` },
+          { id: 'logs', label: 'Logs', icon: menuItems[3].icon, action: `switchAdminTab('logs')` },
+          { id: 'menu', label: 'Menu', icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
+        ];
+      }
+
+      document.getElementById('drawerMenuLinks').innerHTML = menuItems.map(item => {
+        const isActive = item.id === activeTabKey;
+        return `
+          <button type="button" onclick="closeSideMenu(); ${item.action}"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${isActive
+              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+              : 'text-slate-300 hover:bg-slate-900 hover:text-white'}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}" />
+            </svg>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('bottomNavItems').innerHTML = bottomItems.map(item => {
+        const isActive = item.id === activeTabKey;
+        return `
+          <button type="button" onclick="${item.action}"
+            class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition ${isActive
+              ? 'text-indigo-400 font-bold'
+              : 'text-slate-400 hover:text-slate-200 font-medium'}">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="${isActive ? '2.4' : '1.9'}" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}" />
+            </svg>
+            <span class="text-[10px] tracking-tight">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
 
     // ==================== BROWSER / DEVICE BACK-BUTTON HANDLER ====================
     function pushNavState(stateObj) {
@@ -823,29 +986,30 @@
       } catch (e) {}
     }
 
-    // Seed base state so browser back button stays inside the app
     window.history.replaceState({ screen: 'base' }, "");
 
     window.addEventListener('popstate', () => {
       isHandlingBack = true;
       try {
-        // 1. If any modal is open, close it first
+        // Close side menu drawer first if open
+        if (!document.getElementById('sideMenuDrawer').classList.contains('-translate-x-full')) {
+          closeSideMenu();
+          return;
+        }
         if (!document.getElementById('otpModal').classList.contains('hidden')) {
-          closeOtpModal(true);
+          closeOtpModal();
           return;
         }
         if (!document.getElementById('adminLoginModal').classList.contains('hidden')) {
-          closeAdminModal(true);
+          closeAdminModal();
           return;
         }
 
-        // 2. If not logged in, keep user on login page
         if (!window.currentUser) {
           pushNavState({ screen: 'login' });
           return;
         }
 
-        // 3. Student role navigation steps
         if (window.currentUser.role === 'student') {
           if (!document.getElementById('examRunnerBox').classList.contains('hidden')) {
             if (currentQuestionIndex > 0) {
@@ -873,7 +1037,6 @@
           }
         }
 
-        // 4. Teacher role navigation steps
         if (window.currentUser.role === 'teacher') {
           if (document.getElementById('teacherPanel-create').classList.contains('hidden')) {
             switchTeacherTab('create', true);
@@ -881,7 +1044,6 @@
           }
         }
 
-        // 5. Master Admin role navigation steps
         if (window.currentUser.role === 'admin') {
           if (document.getElementById('adminPanel-teachers').classList.contains('hidden')) {
             switchAdminTab('teachers', true);
@@ -889,9 +1051,8 @@
           }
         }
 
-        // 6. On root dashboard: ask before logging out / leaving
         if (confirm("Do you want to logout from your account?")) {
-          logout(true);
+          logout();
         } else {
           pushNavState({ screen: 'dashboard' });
         }
@@ -1028,6 +1189,8 @@
     function enterPortal() {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('secretAdminBtn').classList.add('hidden');
+      document.getElementById('menuToggleBtn').classList.remove('hidden');
+      document.getElementById('mobileBottomNav').classList.remove('hidden');
       document.getElementById('userHeaderInfo').classList.remove('hidden');
       document.getElementById('userHeaderInfo').classList.add('flex');
 
@@ -1061,12 +1224,15 @@
     window.logout = function() {
       window.currentUser = null;
       activeExam = null;
+      closeSideMenu();
       if (examTimerInterval) clearInterval(examTimerInterval);
       document.getElementById('adminView').classList.add('hidden');
       document.getElementById('teacherView').classList.add('hidden');
       document.getElementById('studentView').classList.add('hidden');
       document.getElementById('userHeaderInfo').classList.add('hidden');
       document.getElementById('roleBadge').classList.add('hidden');
+      document.getElementById('menuToggleBtn').classList.add('hidden');
+      document.getElementById('mobileBottomNav').classList.add('hidden');
       document.getElementById('secretAdminBtn').classList.remove('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('loginIdInput').value = '';
@@ -1079,10 +1245,13 @@
       ['teachers', 'students', 'tests', 'logs', 'settings'].forEach(t => {
         document.getElementById('adminPanel-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('adminTab-' + t);
-        btn.className = t === tab
-          ? "admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
-          : "admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
+        if (btn) {
+          btn.className = t === tab
+            ? "admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
+            : "admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
+        }
       });
+      renderRoleNavigationMenu(tab);
       if (!skipHistory && tab !== 'teachers') {
         pushNavState({ screen: 'admin_tab', tab });
       }
@@ -1157,10 +1326,13 @@
       ['create', 'students', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('teacherTab-' + t);
-        btn.className = t === tab
-          ? "teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
-          : "teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
+        if (btn) {
+          btn.className = t === tab
+            ? "teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
+            : "teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
+        }
       });
+      renderRoleNavigationMenu(tab);
       if (!skipHistory && tab !== 'create') {
         pushNavState({ screen: 'teacher_tab', tab });
       }
@@ -1432,15 +1604,19 @@
     window.switchStudentTab = function(tab, skipHistory) {
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('examResultBox').classList.add('hidden');
+      document.getElementById('mobileBottomNav').classList.remove('hidden');
       document.getElementById('studentPanel-exams').classList.toggle('hidden', tab !== 'exams');
       document.getElementById('studentPanel-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
 
       ['exams', 'leaderboard'].forEach(t => {
         const btn = document.getElementById('studentTab-' + t);
-        btn.className = t === tab
-          ? "student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
-          : "student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
+        if (btn) {
+          btn.className = t === tab
+            ? "student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
+            : "student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
+        }
       });
+      renderRoleNavigationMenu(tab);
       if (tab === 'leaderboard') {
         renderStudentLeaderboard();
         if (!skipHistory) pushNavState({ screen: 'student_leaderboard' });
@@ -1464,6 +1640,7 @@
 
       document.getElementById('studentPanel-exams').classList.add('hidden');
       document.getElementById('examResultBox').classList.add('hidden');
+      document.getElementById('mobileBottomNav').classList.add('hidden');
       document.getElementById('examRunnerBox').classList.remove('hidden');
 
       document.getElementById('runnerSubjectBadge').textContent = `${test.subject} • By ${test.teacherName}`;
@@ -1508,6 +1685,7 @@
 
       document.getElementById('studentPanel-exams').classList.add('hidden');
       document.getElementById('examRunnerBox').classList.add('hidden');
+      document.getElementById('mobileBottomNav').classList.remove('hidden');
       document.getElementById('examResultBox').classList.remove('hidden');
 
       document.getElementById('resultTestSubtitle').textContent = `${sub.testTitle} • Subject: ${sub.subject} • Conducted By: ${sub.teacherName}`;
@@ -1681,6 +1859,7 @@
 
       activeExam = null;
       document.getElementById('examRunnerBox').classList.add('hidden');
+      document.getElementById('mobileBottomNav').classList.remove('hidden');
       document.getElementById('examResultBox').classList.remove('hidden');
       document.getElementById('resultTestSubtitle').textContent = `${submissionPayload.testTitle} • Subject: ${submissionPayload.subject} • Conducted By: ${submissionPayload.teacherName}`;
       document.getElementById('resScore').textContent = `${correctCount}/${totalQ}`;
@@ -1724,7 +1903,7 @@
       }).from(element).save();
     };
 
-    // ==================== MOBILE OTP CREDENTIAL RESET (BACKGROUND AUTO-ROLE) ====================
+    // ==================== MOBILE OTP CREDENTIAL RESET ====================
     window.openOtpModal = function() {
       document.getElementById('otpStep1').classList.remove('hidden');
       document.getElementById('otpStep2').classList.add('hidden');
