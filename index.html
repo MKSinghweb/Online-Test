@@ -779,7 +779,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE & UNIVERSAL MULTI-SCRIPT APPLICATION LOGIC -->
+  <!-- FIREBASE & SPA BACK-BUTTON HISTORY LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -813,6 +813,92 @@
     let examStartTimestamp = 0;
     let lastSubmissionData = null;
     let pendingOtpData = null;
+    let isHandlingBack = false;
+
+    // ==================== BROWSER / DEVICE BACK-BUTTON HANDLER ====================
+    function pushNavState(stateObj) {
+      if (isHandlingBack) return;
+      try {
+        window.history.pushState(stateObj, "");
+      } catch (e) {}
+    }
+
+    // Seed base state so browser back button stays inside the app
+    window.history.replaceState({ screen: 'base' }, "");
+
+    window.addEventListener('popstate', () => {
+      isHandlingBack = true;
+      try {
+        // 1. If any modal is open, close it first
+        if (!document.getElementById('otpModal').classList.contains('hidden')) {
+          closeOtpModal(true);
+          return;
+        }
+        if (!document.getElementById('adminLoginModal').classList.contains('hidden')) {
+          closeAdminModal(true);
+          return;
+        }
+
+        // 2. If not logged in, keep user on login page
+        if (!window.currentUser) {
+          pushNavState({ screen: 'login' });
+          return;
+        }
+
+        // 3. Student role navigation steps
+        if (window.currentUser.role === 'student') {
+          if (!document.getElementById('examRunnerBox').classList.contains('hidden')) {
+            if (currentQuestionIndex > 0) {
+              currentQuestionIndex--;
+              renderCurrentQuestion();
+              pushNavState({ screen: 'exam_q', q: currentQuestionIndex });
+            } else {
+              if (confirm("Leave active test and return to tests list? Your current progress will not be submitted.")) {
+                if (examTimerInterval) clearInterval(examTimerInterval);
+                activeExam = null;
+                switchStudentTab('exams', true);
+              } else {
+                pushNavState({ screen: 'exam_q', q: 0 });
+              }
+            }
+            return;
+          }
+          if (!document.getElementById('examResultBox').classList.contains('hidden')) {
+            switchStudentTab('exams', true);
+            return;
+          }
+          if (!document.getElementById('studentPanel-leaderboard').classList.contains('hidden')) {
+            switchStudentTab('exams', true);
+            return;
+          }
+        }
+
+        // 4. Teacher role navigation steps
+        if (window.currentUser.role === 'teacher') {
+          if (document.getElementById('teacherPanel-create').classList.contains('hidden')) {
+            switchTeacherTab('create', true);
+            return;
+          }
+        }
+
+        // 5. Master Admin role navigation steps
+        if (window.currentUser.role === 'admin') {
+          if (document.getElementById('adminPanel-teachers').classList.contains('hidden')) {
+            switchAdminTab('teachers', true);
+            return;
+          }
+        }
+
+        // 6. On root dashboard: ask before logging out / leaving
+        if (confirm("Do you want to logout from your account?")) {
+          logout(true);
+        } else {
+          pushNavState({ screen: 'dashboard' });
+        }
+      } finally {
+        isHandlingBack = false;
+      }
+    });
 
     async function initPortal() {
       try {
@@ -891,6 +977,7 @@
       document.getElementById('secretAdminId').value = '';
       document.getElementById('secretAdminPass').value = '';
       document.getElementById('adminLoginModal').classList.remove('hidden');
+      pushNavState({ screen: 'modal_admin' });
     };
 
     window.closeAdminModal = function() {
@@ -947,28 +1034,33 @@
       const badge = document.getElementById('roleBadge');
       badge.classList.remove('hidden');
 
+      pushNavState({ screen: 'dashboard', role: window.currentUser.role });
+
       if (window.currentUser.role === 'admin') {
         badge.textContent = "MASTER ADMIN";
         document.getElementById('headerUserName').textContent = "Master Control";
         document.getElementById('headerUserSub').textContent = "Full Oversight";
         document.getElementById('adminView').classList.remove('hidden');
+        switchAdminTab('teachers', true);
       } else if (window.currentUser.role === 'teacher') {
         badge.textContent = "SUBJECT TEACHER";
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('headerUserSub').textContent = window.currentUser.subject;
         document.getElementById('teacherView').classList.remove('hidden');
+        switchTeacherTab('create', true);
       } else {
         badge.textContent = "VERIFIED STUDENT";
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('headerUserSub').textContent = window.currentUser.studentClass || "Student";
         document.getElementById('studentView').classList.remove('hidden');
-        switchStudentTab('exams');
+        switchStudentTab('exams', true);
       }
       renderAllDashboards();
     }
 
     window.logout = function() {
       window.currentUser = null;
+      activeExam = null;
       if (examTimerInterval) clearInterval(examTimerInterval);
       document.getElementById('adminView').classList.add('hidden');
       document.getElementById('teacherView').classList.add('hidden');
@@ -979,10 +1071,11 @@
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('loginIdInput').value = '';
       document.getElementById('loginPassInput').value = '';
+      pushNavState({ screen: 'login' });
     };
 
     // ==================== ADMIN ACTIONS ====================
-    window.switchAdminTab = function(tab) {
+    window.switchAdminTab = function(tab, skipHistory) {
       ['teachers', 'students', 'tests', 'logs', 'settings'].forEach(t => {
         document.getElementById('adminPanel-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('adminTab-' + t);
@@ -990,6 +1083,9 @@
           ? "admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
           : "admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
       });
+      if (!skipHistory && tab !== 'teachers') {
+        pushNavState({ screen: 'admin_tab', tab });
+      }
     };
 
     window.adminAddTeacher = async function(e) {
@@ -1057,7 +1153,7 @@
     };
 
     // ==================== TEACHER TEST BUILDER & OCR/TEXT PARSER ====================
-    window.switchTeacherTab = function(tab) {
+    window.switchTeacherTab = function(tab, skipHistory) {
       ['create', 'students', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('teacherTab-' + t);
@@ -1065,6 +1161,9 @@
           ? "teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
           : "teacher-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
       });
+      if (!skipHistory && tab !== 'create') {
+        pushNavState({ screen: 'teacher_tab', tab });
+      }
     };
 
     window.addManualQuestion = function() {
@@ -1330,7 +1429,7 @@
     };
 
     // ==================== STUDENT EXAM FLOW ====================
-    window.switchStudentTab = function(tab) {
+    window.switchStudentTab = function(tab, skipHistory) {
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('examResultBox').classList.add('hidden');
       document.getElementById('studentPanel-exams').classList.toggle('hidden', tab !== 'exams');
@@ -1342,7 +1441,10 @@
           ? "student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
           : "student-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white";
       });
-      if (tab === 'leaderboard') renderStudentLeaderboard();
+      if (tab === 'leaderboard') {
+        renderStudentLeaderboard();
+        if (!skipHistory) pushNavState({ screen: 'student_leaderboard' });
+      }
     };
 
     window.startStudentExam = function(testId) {
@@ -1367,6 +1469,7 @@
       document.getElementById('runnerSubjectBadge').textContent = `${test.subject} • By ${test.teacherName}`;
       document.getElementById('runnerTestTitle').textContent = test.title;
 
+      pushNavState({ screen: 'exam_q', q: 0 });
       renderCurrentQuestion();
 
       updateTimerDisplay();
@@ -1412,6 +1515,7 @@
       document.getElementById('resAccuracy').textContent = `${sub.accuracy}%`;
       document.getElementById('resRank').textContent = `#${myRank || 1}`;
 
+      pushNavState({ screen: 'student_result' });
       renderAnswerReviewList(reviewItems);
     };
 
@@ -1503,12 +1607,14 @@
       const nextIdx = currentQuestionIndex + step;
       if (nextIdx >= 0 && nextIdx < activeExam.questions.length) {
         currentQuestionIndex = nextIdx;
+        if (step > 0) pushNavState({ screen: 'exam_q', q: currentQuestionIndex });
         renderCurrentQuestion();
       }
     };
 
     window.jumpToQuestion = function(idx) {
       if (!activeExam) return;
+      if (idx > currentQuestionIndex) pushNavState({ screen: 'exam_q', q: idx });
       currentQuestionIndex = idx;
       renderCurrentQuestion();
     };
@@ -1573,13 +1679,15 @@
         .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
       const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
 
+      activeExam = null;
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('examResultBox').classList.remove('hidden');
-      document.getElementById('resultTestSubtitle').textContent = `${activeExam.title} • Subject: ${activeExam.subject} • Conducted By: ${activeExam.teacherName}`;
+      document.getElementById('resultTestSubtitle').textContent = `${submissionPayload.testTitle} • Subject: ${submissionPayload.subject} • Conducted By: ${submissionPayload.teacherName}`;
       document.getElementById('resScore').textContent = `${correctCount}/${totalQ}`;
       document.getElementById('resAccuracy').textContent = `${accuracy}%`;
       document.getElementById('resRank').textContent = `#${myRank || 1}`;
 
+      pushNavState({ screen: 'student_result' });
       renderAnswerReviewList(reviewItems);
     };
 
@@ -1624,6 +1732,7 @@
       document.getElementById('otpStep2Error').classList.add('hidden');
       document.getElementById('otpMobileInput').value = '';
       document.getElementById('otpModal').classList.remove('hidden');
+      pushNavState({ screen: 'modal_otp' });
     };
 
     window.closeOtpModal = function() {
