@@ -59,7 +59,6 @@
   <div id="sideMenuBackdrop" onclick="closeSideMenu()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm transition-opacity"></div>
   <aside id="sideMenuDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-slate-950/95 border-r border-slate-800 shadow-2xl transform -translate-x-full flex flex-col justify-between">
     <div>
-      <!-- Drawer Brand Header -->
       <div class="p-5 border-b border-slate-800/90 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-slate-900 border border-amber-400/60 flex items-center justify-center shrink-0">
@@ -119,7 +118,6 @@
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Hamburger Menu Toggle Button -->
         <button id="menuToggleBtn" onclick="openSideMenu()" aria-label="Open Menu" class="hidden p-2 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-slate-200 border border-slate-700/80 shrink-0 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -152,20 +150,17 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Background Sync Status (Hidden Visually) -->
         <div id="syncStatus" class="hidden items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Live Synced</span>
         </div>
 
-        <!-- Discrete Admin Access Icon -->
         <button id="secretAdminBtn" onclick="openAdminModal()" aria-label="System Access" class="p-2 rounded-lg text-slate-600 hover:text-slate-400 transition opacity-35 hover:opacity-90">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </button>
 
-        <!-- Compact Profile Chip -->
         <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0">
           <span id="headerAvatarInitial" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-indigo-600 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center">U</span>
           <span id="headerUserName" class="text-[11px] sm:text-xs font-bold text-white max-w-[85px] sm:max-w-[150px] truncate"></span>
@@ -207,7 +202,6 @@
           <p class="text-xs text-slate-400 mt-1">Sign in with your verified credentials</p>
         </div>
 
-        <!-- 2-Tier Role Switcher -->
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-6">
           <button type="button" onclick="selectLoginRole('student')" id="tab-student" class="role-tab py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white shadow transition">
             Student
@@ -505,11 +499,11 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 2: MANAGE STUDENTS -->
+      <!-- TEACHER TAB 2: MANAGE MY STUDENTS ONLY (PRIVATE TO EACH TEACHER) -->
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-5">
-          <h3 class="text-base font-bold text-white mb-1">Add Verified Student</h3>
-          <p class="text-xs text-slate-400 mb-4">Create student credentials &amp; register their mobile number.</p>
+          <h3 class="text-base font-bold text-white mb-1">Add My Student</h3>
+          <p class="text-xs text-slate-400 mb-4">Only you and Master Admin can view the students you add here.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
             <input type="text" id="teacherSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="teacherSClass" required placeholder="Class / Batch (e.g. Class 10)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -521,7 +515,7 @@
         </div>
 
         <div class="lg:col-span-2 glass-card rounded-2xl p-5 overflow-x-auto">
-          <h3 class="text-base font-bold text-white mb-3">Verified Students Directory</h3>
+          <h3 class="text-base font-bold text-white mb-3">My Registered Students</h3>
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
@@ -823,7 +817,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE & ACTIVITY LOGGING LOGIC -->
+  <!-- FIREBASE & TEACHER-SCOPED PRIVACY LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1353,9 +1347,17 @@
         return;
       }
 
-      await addDoc(collection(db, "portal_students"), {
-        name, studentClass, mobile, loginId, password, addedBy: addedByLabel
-      });
+      const payload = {
+        name,
+        studentClass,
+        mobile,
+        loginId,
+        password,
+        addedBy: addedByLabel,
+        addedById: isAdmin ? 'admin' : window.currentUser.id
+      };
+
+      await addDoc(collection(db, "portal_students"), payload);
 
       await writeAuditLog(addedByLabel, "Student Added", `Student: ${name} (${studentClass}) | Mobile: ${mobile} | ID: ${loginId} | Pass: ${password}`, "ACCOUNT_ADMIN");
       e.target.reset();
@@ -2111,7 +2113,13 @@
       renderAuditLogsTable();
 
       if (window.currentUser && window.currentUser.role === 'teacher') {
-        document.getElementById('teacherStudentsTable').innerHTML = studentsList.map(s => `
+        // STRICT TEACHER ISOLATION: Show ONLY students added by this logged-in teacher
+        const myAddedByTag = `${window.currentUser.name} (Teacher)`;
+        const myStudents = studentsList.filter(s =>
+          s.addedById === window.currentUser.id || s.addedBy === myAddedByTag
+        );
+
+        document.getElementById('teacherStudentsTable').innerHTML = myStudents.map(s => `
           <tr>
             <td class="py-2.5 px-2 font-bold text-white">${s.name}</td>
             <td class="py-2.5 px-2 text-slate-300">${s.studentClass || '-'}</td>
@@ -2121,7 +2129,7 @@
               <button onclick="deleteStudentRecord('${s.id}', '${s.name}', '${s.loginId}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
             </td>
           </tr>
-        `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">No students found.</td></tr>`;
+        `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">You have not added any students yet.</td></tr>`;
 
         const myTests = testsList.filter(t => t.teacherId === window.currentUser.id);
         document.getElementById('teacherMyTestsTable').innerHTML = myTests.map(t => `
