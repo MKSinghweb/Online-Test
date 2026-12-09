@@ -54,8 +54,8 @@
 
   <!-- TOP NAVBAR -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_65%)]"></div>
           <svg class="w-7 h-7 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -77,19 +77,27 @@
             <path d="M44 14H54V24" stroke="url(#proGold1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Lakshya Coaching Classes Online Test</h1>
-            <span id="roleBadge" class="hidden text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30"></span>
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">Lakshya Coaching Classes Online Test</h1>
+            <span id="roleBadge" class="hidden text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30"></span>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Background Sync Status (Hidden Visually) -->
         <div id="syncStatus" class="hidden items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Live Synced</span>
         </div>
+
+        <!-- Discrete Admin Access Icon -->
+        <button id="secretAdminBtn" onclick="openAdminModal()" aria-label="System Access" class="p-2 rounded-lg text-slate-600 hover:text-slate-400 transition opacity-35 hover:opacity-90">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
 
         <div id="userHeaderInfo" class="hidden items-center gap-3">
           <div class="text-right hidden sm:block">
@@ -137,16 +145,13 @@
           <p class="text-xs text-slate-400 mt-1">Sign in with your verified credentials</p>
         </div>
 
-        <!-- 3-Tier Role Switcher -->
-        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-6">
+        <!-- 2-Tier Role Switcher (Student & Teacher Only) -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-6">
           <button type="button" onclick="selectLoginRole('student')" id="tab-student" class="role-tab py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white shadow transition">
             Student
           </button>
           <button type="button" onclick="selectLoginRole('teacher')" id="tab-teacher" class="role-tab py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">
             Teacher
-          </button>
-          <button type="button" onclick="selectLoginRole('admin')" id="tab-admin" class="role-tab py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">
-            Master Admin
           </button>
         </div>
 
@@ -407,7 +412,7 @@
             </div>
           </div>
 
-          <!-- Smart Universal Upload PDF/TXT with Hindi/Sanskrit OCR Fallback -->
+          <!-- Smart Universal Upload PDF/TXT with Hindi/Sanskrit OCR -->
           <div class="p-3.5 rounded-xl border border-dashed border-indigo-500/40 bg-slate-900/50 text-center space-y-1.5">
             <input type="file" id="pdfUploadInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" class="hidden" />
             <button type="button" id="uploadFileBtn" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
@@ -572,16 +577,13 @@
           </div>
         </div>
 
-        <!-- Question Progress Bar & Quick Navigator -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="questionCounterLabel" class="text-xs font-bold text-indigo-300">Question 1 of 10</span>
           <div id="questionPalettePills" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- Single Question Container -->
         <div id="runnerQuestionsContainer"></div>
 
-        <!-- Previous / Next Navigation Buttons -->
         <div class="flex items-center justify-between pt-3 border-t border-slate-800">
           <button type="button" id="prevQuestionBtn" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-200 transition">
             &larr; Previous
@@ -672,6 +674,22 @@
     </section>
 
   </main>
+
+  <!-- ==================== RESTRICTED ADMIN ACCESS MODAL ==================== -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white">Restricted Access</h3>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <form onsubmit="handleSecretAdminLogin(event)" class="space-y-3">
+        <input type="text" id="secretAdminId" required placeholder="Admin ID" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-xs" />
+        <input type="password" id="secretAdminPass" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-xs" />
+        <div id="secretAdminError" class="hidden text-xs text-rose-400"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">Verify &amp; Enter</button>
+      </form>
+    </div>
+  </div>
 
   <!-- ==================== MOBILE OTP MODAL ==================== -->
   <div id="otpModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -847,7 +865,6 @@
         });
       } catch (err) {
         console.error("Sync warning:", err);
-        document.getElementById('syncStatus').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Offline / Check Rules</span>`;
       }
     }
 
@@ -867,7 +884,7 @@
 
     window.selectLoginRole = function(role) {
       selectedRole = role;
-      ['student', 'teacher', 'admin'].forEach(r => {
+      ['student', 'teacher'].forEach(r => {
         const el = document.getElementById('tab-' + r);
         el.className = r === role
           ? "role-tab py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white shadow transition"
@@ -876,19 +893,39 @@
       document.getElementById('loginError').classList.add('hidden');
     };
 
+    window.openAdminModal = function() {
+      document.getElementById('secretAdminError').classList.add('hidden');
+      document.getElementById('secretAdminId').value = '';
+      document.getElementById('secretAdminPass').value = '';
+      document.getElementById('adminLoginModal').classList.remove('hidden');
+    };
+
+    window.closeAdminModal = function() {
+      document.getElementById('adminLoginModal').classList.add('hidden');
+    };
+
+    window.handleSecretAdminLogin = function(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('secretAdminId').value.trim();
+      const passVal = document.getElementById('secretAdminPass').value.trim();
+      if (idVal === masterConfig.loginId && passVal === masterConfig.password) {
+        window.currentUser = { role: 'admin', name: 'Master Admin', loginId: idVal };
+        closeAdminModal();
+        enterPortal();
+      } else {
+        const err = document.getElementById('secretAdminError');
+        err.textContent = "Invalid credentials.";
+        err.classList.remove('hidden');
+      }
+    };
+
     window.handleLogin = function(e) {
       e.preventDefault();
       const idVal = document.getElementById('loginIdInput').value.trim();
       const passVal = document.getElementById('loginPassInput').value.trim();
       const errBox = document.getElementById('loginError');
 
-      if (selectedRole === 'admin') {
-        if (idVal === masterConfig.loginId && passVal === masterConfig.password) {
-          window.currentUser = { role: 'admin', name: 'Master Admin', loginId: idVal };
-          enterPortal();
-          return;
-        }
-      } else if (selectedRole === 'teacher') {
+      if (selectedRole === 'teacher') {
         const found = teachersList.find(t => t.loginId === idVal && t.password === passVal);
         if (found) {
           window.currentUser = { role: 'teacher', ...found };
@@ -910,6 +947,7 @@
 
     function enterPortal() {
       document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('secretAdminBtn').classList.add('hidden');
       document.getElementById('userHeaderInfo').classList.remove('hidden');
       document.getElementById('userHeaderInfo').classList.add('flex');
 
@@ -944,6 +982,7 @@
       document.getElementById('studentView').classList.add('hidden');
       document.getElementById('userHeaderInfo').classList.add('hidden');
       document.getElementById('roleBadge').classList.add('hidden');
+      document.getElementById('secretAdminBtn').classList.remove('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('loginIdInput').value = '';
       document.getElementById('loginPassInput').value = '';
@@ -1056,7 +1095,6 @@
       renderDraftQuestions();
     };
 
-    // High-accuracy PDF handler: Uses Devanagari OCR when Hindi/Sanskrit is detected so matras never drop
     window.handleFileUpload = async function(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1072,7 +1110,6 @@
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
 
-          // First extract raw text to check if it contains Devanagari (Hindi/Sanskrit)
           let quickText = "";
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
@@ -1082,7 +1119,6 @@
 
           const hasDevanagari = /[\u0900-\u097F]/.test(quickText);
           if (hasDevanagari && window.Tesseract) {
-            // Render each PDF page at high DPI and run Hindi+English OCR so matras (ि, ु, े) are 100% preserved
             for (let i = 1; i <= pdf.numPages; i++) {
               statusEl.textContent = `Reading Hindi/Sanskrit Page ${i} of ${pdf.numPages} (Please wait)...`;
               const page = await pdf.getPage(i);
@@ -1096,7 +1132,6 @@
               text += ocrRes.data.text + "\n";
             }
           } else {
-            // Pure English / Latin PDF
             for (let i = 1; i <= pdf.numPages; i++) {
               const page = await pdf.getPage(i);
               const content = await page.getTextContent();
@@ -1138,17 +1173,14 @@
       const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
       let out = str.normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
 
-      // Normalize question prefixes
       out = out.replace(/(?:^|\n)\s*(?:प्रश्न|प्र\.?|Ques\.?|Question|Q\.?)\s*(\d+)\s*[\.\)\:\-]/gi, '\nQ$1. ');
       out = out.replace(/(?:^|\n)\s*\(?(\d+)\s*[\.\)]\s+/g, '\nQ$1. ');
 
-      // Normalize Hindi option markers (क), (ख), (ग), (घ)
       out = out.replace(/(?:^|\n)\s*\(?क\s*[\.\)]\s*/g, '\nA) ');
       out = out.replace(/(?:^|\n)\s*\(?ख\s*[\.\)]\s*/g, '\nB) ');
       out = out.replace(/(?:^|\n)\s*\(?ग\s*[\.\)]\s*/g, '\nC) ');
       out = out.replace(/(?:^|\n)\s*\(?घ\s*[\.\)]\s*/g, '\nD) ');
 
-      // Normalize English option markers at line start or after 2+ spaces
       out = out.replace(/(?:^|\n)\s*[\(\[]?([A-Da-d])\s*[\)\]\.]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
       out = out.replace(/\s{2,}[\(\[]?([A-Da-d])\s*[\)\]\.]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
 
@@ -1304,7 +1336,7 @@
       await writeAuditLog(actor, "Test Deleted", `Deleted Test: ${title}`);
     };
 
-    // ==================== STUDENT EXAM FLOW (1 ATTEMPT LOCK + ONE-BY-ONE NAVIGATION) ====================
+    // ==================== STUDENT EXAM FLOW ====================
     window.switchStudentTab = function(tab) {
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('examResultBox').classList.add('hidden');
@@ -1321,7 +1353,6 @@
     };
 
     window.startStudentExam = function(testId) {
-      // Prevent re-attempting an already submitted test
       const alreadySubmitted = resultsList.find(r => r.testId === testId && r.studentLoginId === window.currentUser.loginId);
       if (alreadySubmitted) {
         viewCompletedResult(testId);
@@ -1362,10 +1393,9 @@
       if (!sub) return;
       const test = testsList.find(t => t.id === testId);
 
-      // Reconstruct reviewItems if saved answers exist
       let reviewItems = sub.reviewItems || [];
       if (reviewItems.length === 0 && test && test.questions) {
-        reviewItems = test.questions.map((qItem, idx) => ({
+        reviewItems = test.questions.map((qItem) => ({
           q: qItem.q,
           options: qItem.options,
           correctIdx: qItem.ans,
@@ -1813,12 +1843,10 @@
       }
     }
 
-    // Deduplicate leaderboard per student per test (keeps only the first/valid attempt)
     window.renderStudentLeaderboard = function() {
       const filterId = document.getElementById('leaderboardTestFilter').value;
       const rawFiltered = filterId === 'ALL' ? [...resultsList] : resultsList.filter(r => r.testId === filterId);
 
-      // Keep only one entry per (studentLoginId + testId)
       const uniqueMap = new Map();
       rawFiltered.forEach(row => {
         const key = `${row.studentLoginId}_${row.testId}`;
