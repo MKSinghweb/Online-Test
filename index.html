@@ -55,9 +55,9 @@
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
 
-  <!-- ==================== SLIDE-OUT MENU DRAWER ==================== -->
+  <!-- ==================== SLIDE-OUT MENU DRAWER (OPENED FROM BOTTOM MENU TAB) ==================== -->
   <div id="sideMenuBackdrop" onclick="closeSideMenu()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm transition-opacity"></div>
-  <aside id="sideMenuDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-slate-950/95 border-r border-slate-800 shadow-2xl transform -translate-x-full flex flex-col justify-between">
+  <aside id="sideMenuDrawer" class="fixed top-0 right-0 bottom-0 z-50 w-72 max-w-[82vw] bg-slate-950/95 border-l border-slate-800 shadow-2xl transform translate-x-full flex flex-col justify-between">
     <div>
       <div class="p-5 border-b border-slate-800/90 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -114,16 +114,10 @@
     </div>
   </aside>
 
-  <!-- TOP NAVBAR -->
+  <!-- TOP NAVBAR (CLEAN SINGLE LOGO + TITLE + COMPACT PROFILE CHIP) -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="menuToggleBtn" onclick="openSideMenu()" aria-label="Open Menu" class="hidden p-2 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-slate-200 border border-slate-700/80 shrink-0 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_65%)]"></div>
           <svg class="w-5 h-5 sm:w-6 sm:h-6 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -150,17 +144,20 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Background Sync Status (Hidden Visually) -->
         <div id="syncStatus" class="hidden items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Live Synced</span>
         </div>
 
+        <!-- Discrete Admin Access Icon -->
         <button id="secretAdminBtn" onclick="openAdminModal()" aria-label="System Access" class="p-2 rounded-lg text-slate-600 hover:text-slate-400 transition opacity-35 hover:opacity-90">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </button>
 
+        <!-- Compact Profile Chip -->
         <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0">
           <span id="headerAvatarInitial" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-indigo-600 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center">U</span>
           <span id="headerUserName" class="text-[11px] sm:text-xs font-bold text-white max-w-[85px] sm:max-w-[150px] truncate"></span>
@@ -499,7 +496,7 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 2: MANAGE MY STUDENTS ONLY (PRIVATE TO EACH TEACHER) -->
+      <!-- TEACHER TAB 2: MANAGE MY STUDENTS ONLY -->
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-5">
           <h3 class="text-base font-bold text-white mb-1">Add My Student</h3>
@@ -531,7 +528,7 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 3: MY TESTS & LEADERBOARD -->
+      <!-- TEACHER TAB 3: MY TESTS & MY LIVE LEADERBOARD -->
       <div id="teacherPanel-results" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-5 overflow-x-auto">
           <h3 class="text-base font-bold text-white mb-3">My Published Subject Tests</h3>
@@ -549,14 +546,23 @@
           </table>
         </div>
 
-        <div class="glass-card rounded-2xl p-5 overflow-x-auto">
-          <h3 class="text-base font-bold text-white mb-3">Student Performance on My Tests</h3>
+        <div class="glass-card rounded-2xl p-5 overflow-x-auto space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-white">My Tests Live Leaderboard</h3>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Rank-Wise</span>
+            </div>
+            <select id="teacherLeaderboardFilter" onchange="renderTeacherLeaderboard()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
+              <option value="ALL">All My Tests Combined</option>
+            </select>
+          </div>
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                <th class="py-2.5 px-2">Rank</th>
                 <th class="py-2.5 px-2">Student Name</th>
                 <th class="py-2.5 px-2">Test Title</th>
-                <th class="py-2.5 px-2">Score</th>
+                <th class="py-2.5 px-2">Marks</th>
                 <th class="py-2.5 px-2">Accuracy</th>
                 <th class="py-2.5 px-2">Time</th>
               </tr>
@@ -686,7 +692,7 @@
 
   </main>
 
-  <!-- ==================== APP BOTTOM NAVIGATION BAR ==================== -->
+  <!-- ==================== SINGLE UNIFIED BOTTOM NAVIGATION BAR ==================== -->
   <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-2 py-1.5">
     <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
@@ -729,7 +735,7 @@
     </div>
   </div>
 
-  <!-- ==================== MOBILE OTP MODAL (LOGIN PAGE RECOVERY) ==================== -->
+  <!-- ==================== MOBILE OTP MODAL ==================== -->
   <div id="otpModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -817,7 +823,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE & TEACHER-SCOPED PRIVACY LOGIC -->
+  <!-- FIREBASE & APPLICATION LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -857,13 +863,13 @@
     window.openSideMenu = function() {
       if (!window.currentUser) return;
       document.getElementById('sideMenuBackdrop').classList.remove('hidden');
-      document.getElementById('sideMenuDrawer').classList.remove('-translate-x-full');
+      document.getElementById('sideMenuDrawer').classList.remove('translate-x-full');
       pushNavState({ screen: 'side_menu' });
     };
 
     window.closeSideMenu = function() {
       document.getElementById('sideMenuBackdrop').classList.add('hidden');
-      document.getElementById('sideMenuDrawer').classList.add('-translate-x-full');
+      document.getElementById('sideMenuDrawer').classList.add('translate-x-full');
     };
 
     function renderRoleNavigationMenu(activeTabKey) {
@@ -904,13 +910,13 @@
       } else if (u.role === 'teacher') {
         menuItems = [
           { id: 'create', label: 'Create & Publish Test', icon: 'M12 4v16m8-8H4', action: `switchTeacherTab('create')` },
-          { id: 'students', label: 'Manage Students', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchTeacherTab('students')` },
-          { id: 'results', label: 'My Tests & Results', icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', action: `switchTeacherTab('results')` }
+          { id: 'students', label: 'Manage My Students', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchTeacherTab('students')` },
+          { id: 'results', label: 'My Tests & Leaderboard', icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', action: `switchTeacherTab('results')` }
         ];
         bottomItems = [
           { id: 'create', label: 'Create Test', icon: menuItems[0].icon, action: `switchTeacherTab('create')` },
           { id: 'students', label: 'Students', icon: menuItems[1].icon, action: `switchTeacherTab('students')` },
-          { id: 'results', label: 'Results', icon: menuItems[2].icon, action: `switchTeacherTab('results')` },
+          { id: 'results', label: 'Leaderboard', icon: menuItems[2].icon, action: `switchTeacherTab('results')` },
           { id: 'menu', label: 'Menu', icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
         ];
       } else if (u.role === 'admin') {
@@ -974,7 +980,7 @@
     window.addEventListener('popstate', () => {
       isHandlingBack = true;
       try {
-        if (!document.getElementById('sideMenuDrawer').classList.contains('-translate-x-full')) {
+        if (!document.getElementById('sideMenuDrawer').classList.contains('translate-x-full')) {
           closeSideMenu();
           return;
         }
@@ -1189,7 +1195,6 @@
     function enterPortal() {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('secretAdminBtn').classList.add('hidden');
-      document.getElementById('menuToggleBtn').classList.remove('hidden');
       document.getElementById('mobileBottomNav').classList.remove('hidden');
 
       const chip = document.getElementById('userProfileChip');
@@ -1232,7 +1237,6 @@
       document.getElementById('teacherView').classList.add('hidden');
       document.getElementById('studentView').classList.add('hidden');
       document.getElementById('userProfileChip').classList.add('hidden');
-      document.getElementById('menuToggleBtn').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.add('hidden');
       document.getElementById('secretAdminBtn').classList.remove('hidden');
       document.getElementById('loginView').classList.remove('hidden');
@@ -1370,7 +1374,7 @@
       await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`, "ACCOUNT_ADMIN");
     };
 
-    // ==================== TEACHER TEST BUILDER & OCR/TEXT PARSER ====================
+    // ==================== TEACHER TEST BUILDER & LEADERBOARD ====================
     window.switchTeacherTab = function(tab, skipHistory) {
       ['create', 'students', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
@@ -1641,6 +1645,36 @@
       const actor = window.currentUser.role === 'admin' ? 'Master Admin' : `${window.currentUser.name} (Teacher)`;
       await deleteDoc(doc(db, "portal_tests", testId));
       await writeAuditLog(actor, "Test Deleted", `Deleted Test: ${title}`, "ACCOUNT_ADMIN");
+    };
+
+    window.renderTeacherLeaderboard = function() {
+      if (!window.currentUser || window.currentUser.role !== 'teacher') return;
+      const filterId = document.getElementById('teacherLeaderboardFilter').value;
+      const myRawResults = resultsList.filter(r => r.teacherId === window.currentUser.id);
+      const filteredRaw = filterId === 'ALL' ? myRawResults : myRawResults.filter(r => r.testId === filterId);
+
+      // Deduplicate per student per test
+      const uniqueMap = new Map();
+      filteredRaw.forEach(row => {
+        const key = `${row.studentLoginId}_${row.testId}`;
+        if (!uniqueMap.has(key)) {
+          uniqueMap.set(key, row);
+        }
+      });
+
+      const ranked = Array.from(uniqueMap.values())
+        .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+
+      document.getElementById('teacherResultsTable').innerHTML = ranked.map((r, idx) => `
+        <tr>
+          <td class="py-2.5 px-2 font-extrabold text-amber-400">#${idx + 1}</td>
+          <td class="py-2.5 px-2 font-bold text-white">${r.studentName}</td>
+          <td class="py-2.5 px-2 text-indigo-300">${r.testTitle}</td>
+          <td class="py-2.5 px-2 font-bold text-emerald-300">${r.score}/${r.total}</td>
+          <td class="py-2.5 px-2">${r.accuracy}%</td>
+          <td class="py-2.5 px-2 text-slate-400">${r.timeFormatted}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No student submissions on your tests yet.</td></tr>`;
     };
 
     // ==================== STUDENT EXAM FLOW ====================
@@ -2113,7 +2147,6 @@
       renderAuditLogsTable();
 
       if (window.currentUser && window.currentUser.role === 'teacher') {
-        // STRICT TEACHER ISOLATION: Show ONLY students added by this logged-in teacher
         const myAddedByTag = `${window.currentUser.name} (Teacher)`;
         const myStudents = studentsList.filter(s =>
           s.addedById === window.currentUser.id || s.addedBy === myAddedByTag
@@ -2144,16 +2177,12 @@
           </tr>
         `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">You have not published any tests yet.</td></tr>`;
 
-        const myResults = resultsList.filter(r => r.teacherId === window.currentUser.id);
-        document.getElementById('teacherResultsTable').innerHTML = myResults.map(r => `
-          <tr>
-            <td class="py-2.5 px-2 font-bold text-white">${r.studentName}</td>
-            <td class="py-2.5 px-2 text-indigo-300">${r.testTitle}</td>
-            <td class="py-2.5 px-2 font-bold text-emerald-300">${r.score}/${r.total}</td>
-            <td class="py-2.5 px-2">${r.accuracy}%</td>
-            <td class="py-2.5 px-2">${r.timeFormatted}</td>
-          </tr>
-        `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">No student submissions on your tests yet.</td></tr>`;
+        const tFilterSel = document.getElementById('teacherLeaderboardFilter');
+        const currentTFilter = tFilterSel.value;
+        tFilterSel.innerHTML = `<option value="ALL">All My Tests Combined</option>` +
+          myTests.map(t => `<option value="${t.id}">${t.title} (${t.subject})</option>`).join('');
+        tFilterSel.value = currentTFilter || 'ALL';
+        renderTeacherLeaderboard();
       }
 
       if (window.currentUser && window.currentUser.role === 'student') {
