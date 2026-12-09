@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M51 28.5C51.6 30.8 52 33.3 52 36C52 47.0457 43.0457 56 32 56C20.9543 56 12 47.0457 12 36C12 24.9543 20.9543 16 32 16C34.7 16 37.2 16.5 39.5 17.5' stroke='%23F59E0B' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M27 25V41H40' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M35 33L53 15M44 14H54V24' stroke='%23F59E0B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
@@ -49,7 +50,7 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-500 selection:text-white">
+<body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden">
 
   <!-- TOP NAVBAR -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
@@ -222,7 +223,7 @@
           <p class="text-xs text-slate-400 mb-4">Create login credentials & register mobile number for a teacher.</p>
           <form onsubmit="adminAddTeacher(event)" class="space-y-3">
             <input type="text" id="tName" required placeholder="Teacher Name (e.g. Kashi Sir)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <input type="text" id="tSubject" required placeholder="Subject / Class (e.g. Science - Class 4)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <input type="text" id="tSubject" required placeholder="Subject / Class (e.g. All Subjects / Science)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="tel" id="tMobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="tLoginId" required placeholder="Assign Login ID (e.g. kashi01)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="tPassword" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -255,7 +256,7 @@
           <p class="text-xs text-slate-400 mb-4">Register student with mobile number for OTP password recovery.</p>
           <form onsubmit="addStudentRecord(event, 'Master Admin')" class="space-y-3">
             <input type="text" id="adminSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <input type="text" id="adminSClass" required placeholder="Class / Batch (e.g. Class 4)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <input type="text" id="adminSClass" required placeholder="Class / Batch (e.g. Class 10)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="tel" id="adminSMobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="adminSId" required placeholder="Assign Login ID" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="adminSPass" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -381,30 +382,44 @@
         <!-- Left Builder -->
         <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
           <h3 class="text-base font-bold text-white">Build Subject Test</h3>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Test Title</label>
-              <input type="text" id="testTitleInput" placeholder="e.g. Chapter 1 Quiz" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+              <input type="text" id="testTitleInput" placeholder="e.g. Trigonometry Chapter 8" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Duration (Mins)</label>
-              <input type="number" id="testDurationInput" value="15" min="1" max="180" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Subject</label>
+                <select id="testSubjectSelect" class="w-full px-3 py-2 rounded-xl input-dark text-xs">
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science">Science</option>
+                  <option value="Social Science">Social Science</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Sanskrit">Sanskrit</option>
+                  <option value="English">English</option>
+                  <option value="General Knowledge">General Knowledge</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Duration (Mins)</label>
+                <input type="number" id="testDurationInput" value="15" min="1" max="180" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+              </div>
             </div>
           </div>
 
-          <!-- Smart Universal Upload PDF/TXT -->
+          <!-- Smart Universal Upload PDF/TXT with Hindi/Sanskrit OCR Fallback -->
           <div class="p-3.5 rounded-xl border border-dashed border-indigo-500/40 bg-slate-900/50 text-center space-y-1.5">
             <input type="file" id="pdfUploadInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" class="hidden" />
-            <button type="button" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
+            <button type="button" id="uploadFileBtn" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
               Upload PDF or TXT Question File
             </button>
-            <p class="text-[11px] text-slate-400">Supports Hindi, Sanskrit, English, Math, Science &amp; any MCQ format</p>
+            <p id="ocrStatusText" class="text-[11px] text-slate-400">Auto-uses Hindi/Sanskrit OCR if Devanagari PDF is uploaded</p>
           </div>
 
           <!-- Bulk Copy-Paste Importer -->
           <div class="pt-2 border-t border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-300">Or Paste Questions Directly (All Languages):</span>
+              <span class="text-xs font-bold text-emerald-300">Or Paste Questions Directly (100% Exact Text):</span>
               <button type="button" onclick="document.getElementById('bulkPasteInput').value=''" class="text-[11px] text-slate-400 hover:text-white">Clear Box</button>
             </div>
             <textarea id="bulkPasteInput" rows="3" placeholder="Paste questions here (e.g. Q1. / 1. / प्रश्न 1. with A), (A), क) & Answer Key)..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
@@ -464,7 +479,7 @@
           <p class="text-xs text-slate-400 mb-4">Create student credentials & register their mobile number.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
             <input type="text" id="teacherSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <input type="text" id="teacherSClass" required placeholder="Class / Batch (e.g. Class 4)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <input type="text" id="teacherSClass" required placeholder="Class / Batch (e.g. Class 10)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="tel" id="teacherSMobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="teacherSId" required placeholder="Assign Login ID" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="teacherSPass" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -585,7 +600,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 class="text-2xl font-extrabold text-white">Test Submitted!</h2>
+          <h2 class="text-2xl font-extrabold text-white">Test Result &amp; Answer Key</h2>
           <p id="resultTestSubtitle" class="text-xs text-slate-400 mt-1"></p>
 
           <div class="grid grid-cols-3 gap-3 my-5">
@@ -604,7 +619,7 @@
           </div>
 
           <div class="flex flex-wrap justify-center gap-3">
-            <button onclick="downloadResultPdf()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg flex items-center gap-2">
+            <button id="downloadPdfBtn" onclick="downloadResultPdf()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
@@ -620,7 +635,7 @@
         </div>
 
         <div class="glass-card rounded-2xl p-5 sm:p-6">
-          <h3 class="text-base font-bold text-white mb-1">Detailed Answer Sheet & Solution Review</h3>
+          <h3 class="text-base font-bold text-white mb-1">Detailed Answer Sheet &amp; Solution Review</h3>
           <p class="text-xs text-slate-400 mb-4">Review your selected responses against the verified correct answers.</p>
           <div id="detailedAnswerReviewList" class="space-y-3"></div>
         </div>
@@ -1009,7 +1024,7 @@
       await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`);
     };
 
-    // ==================== TEACHER TEST BUILDER & DEVANAGARI-SAFE PARSER ====================
+    // ==================== TEACHER TEST BUILDER & OCR/TEXT PARSER ====================
     window.switchTeacherTab = function(tab) {
       ['create', 'students', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
@@ -1041,74 +1056,73 @@
       renderDraftQuestions();
     };
 
-    // Fix broken Devanagari characters & spacing from PDF.js text chunks
-    function cleanDevanagariSpacing(str) {
-      let s = str.normalize('NFC');
-      // Remove spaces inserted before Devanagari matras, halant, nukta, chandrabindu, anusvara, visarga
-      s = s.replace(/([\u0900-\u097F])\s+([\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963])/g, '$1$2');
-      // Join conjuncts after halant (्)
-      s = s.replace(/(\u094D)\s+([\u0915-\u0939\u0958-\u095F])/g, '$1$2');
-      // Join single-syllable broken Devanagari words (e.g., "ब रा ब र" -> "बराबर", "न म् न ल ख त" -> "निम्नलिखित")
-      for (let i = 0; i < 4; i++) {
-        s = s.replace(/(^|\s)([\u0904-\u0939\u0958-\u0961][\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963]*)\s+([\u0904-\u0939\u0958-\u0961][\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963]*)(?=\s|$|[।,?!])/g, '$1$2$3');
-      }
-      return s;
-    }
-
-    // Smart X-gap + Y-line PDF Extractor (Prevents splitting Devanagari words)
+    // High-accuracy PDF handler: Uses Devanagari OCR when Hindi/Sanskrit is detected so matras never drop
     window.handleFileUpload = async function(e) {
       const file = e.target.files[0];
       if (!file) return;
+      const statusEl = document.getElementById('ocrStatusText');
+      const uploadBtn = document.getElementById('uploadFileBtn');
       let text = "";
+
       try {
         if (file.name.toLowerCase().endsWith('.pdf')) {
+          uploadBtn.disabled = true;
+          statusEl.textContent = "Scanning PDF...";
           const buffer = await file.arrayBuffer();
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+
+          // First extract raw text to check if it contains Devanagari (Hindi/Sanskrit)
+          let quickText = "";
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
             const content = await page.getTextContent();
-            const linesMap = {};
-            content.items.forEach(item => {
-              const y = Math.round(item.transform[5] / 4) * 4;
-              if (!linesMap[y]) linesMap[y] = [];
-              linesMap[y].push({
-                x: item.transform[4],
-                w: item.width || 0,
-                str: item.str
+            quickText += content.items.map(it => it.str).join(" ") + "\n";
+          }
+
+          const hasDevanagari = /[\u0900-\u097F]/.test(quickText);
+          if (hasDevanagari && window.Tesseract) {
+            // Render each PDF page at high DPI and run Hindi+English OCR so matras (ि, ु, े) are 100% preserved
+            for (let i = 1; i <= pdf.numPages; i++) {
+              statusEl.textContent = `Reading Hindi/Sanskrit Page ${i} of ${pdf.numPages} (Please wait)...`;
+              const page = await pdf.getPage(i);
+              const viewport = page.getViewport({ scale: 2.2 });
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              const ocrRes = await Tesseract.recognize(canvas, 'hin+eng');
+              text += ocrRes.data.text + "\n";
+            }
+          } else {
+            // Pure English / Latin PDF
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i);
+              const content = await page.getTextContent();
+              const linesMap = {};
+              content.items.forEach(item => {
+                const y = Math.round(item.transform[5] / 4) * 4;
+                if (!linesMap[y]) linesMap[y] = [];
+                linesMap[y].push({ x: item.transform[4], str: item.str });
               });
-            });
-            const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
-            sortedYs.forEach(y => {
-              const items = linesMap[y].sort((a, b) => a.x - b.x);
-              let lineStr = "";
-              for (let k = 0; k < items.length; k++) {
-                const curr = items[k];
-                if (k === 0) {
-                  lineStr += curr.str;
-                } else {
-                  const prev = items[k - 1];
-                  const gap = curr.x - (prev.x + prev.w);
-                  // Only add space if horizontal gap is real word space (> 2.5px)
-                  if (gap > 2.5 && !lineStr.endsWith(" ") && !curr.str.startsWith(" ")) {
-                    lineStr += " " + curr.str;
-                  } else {
-                    lineStr += curr.str;
-                  }
-                }
-              }
-              text += cleanDevanagariSpacing(lineStr) + "\n";
-            });
+              Object.keys(linesMap).map(Number).sort((a, b) => b - a).forEach(y => {
+                text += linesMap[y].sort((a, b) => a.x - b.x).map(it => it.str).join(" ") + "\n";
+              });
+            }
           }
         } else {
-          text = cleanDevanagariSpacing(await file.text());
+          text = await file.text();
         }
         parseQuestionsFromText(text);
       } catch (err) {
         console.error(err);
-        alert("Error reading file. Please try pasting the text in the Paste Box below.");
+        alert("Error reading PDF. You can paste the text directly in the Paste Box below.");
+      } finally {
+        uploadBtn.disabled = false;
+        statusEl.textContent = "Auto-uses Hindi/Sanskrit OCR if Devanagari PDF is uploaded";
+        e.target.value = "";
       }
-      e.target.value = "";
     };
 
     window.handleBulkPaste = function() {
@@ -1117,12 +1131,12 @@
         alert("Please paste some questions first.");
         return;
       }
-      parseQuestionsFromText(cleanDevanagariSpacing(raw));
+      parseQuestionsFromText(raw);
     };
 
     function normalizeMultiScriptText(str) {
       const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
-      let out = str.replace(/[०-९]/g, d => devDigits[d] || d);
+      let out = str.normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
 
       // Normalize question prefixes
       out = out.replace(/(?:^|\n)\s*(?:प्रश्न|प्र\.?|Ques\.?|Question|Q\.?)\s*(\d+)\s*[\.\)\:\-]/gi, '\nQ$1. ');
@@ -1134,7 +1148,7 @@
       out = out.replace(/(?:^|\n)\s*\(?ग\s*[\.\)]\s*/g, '\nC) ');
       out = out.replace(/(?:^|\n)\s*\(?घ\s*[\.\)]\s*/g, '\nD) ');
 
-      // Normalize English option markers ONLY at line start or after clear whitespace (NOT inside expressions like "sin(90° - A)")
+      // Normalize English option markers at line start or after 2+ spaces
       out = out.replace(/(?:^|\n)\s*[\(\[]?([A-Da-d])\s*[\)\]\.]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
       out = out.replace(/\s{2,}[\(\[]?([A-Da-d])\s*[\)\]\.]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
 
@@ -1190,12 +1204,12 @@
           }
 
           draftQuestions.push({
-            q: cleanDevanagariSpacing(qMatch[1].replace(/\s+/g, ' ').trim()),
+            q: qMatch[1].replace(/\s+/g, ' ').trim(),
             options: [
-              cleanDevanagariSpacing(aMatch[1].replace(/\s+/g, ' ').trim()),
-              cleanDevanagariSpacing(bMatch[1].replace(/\s+/g, ' ').trim()),
-              cleanDevanagariSpacing(cMatch[1].replace(/\s+/g, ' ').trim()),
-              cleanDevanagariSpacing(dMatch[1].replace(/\s+/g, ' ').trim())
+              aMatch[1].replace(/\s+/g, ' ').trim(),
+              bMatch[1].replace(/\s+/g, ' ').trim(),
+              cMatch[1].replace(/\s+/g, ' ').trim(),
+              dMatch[1].replace(/\s+/g, ' ').trim()
             ],
             ans: ansIdx
           });
@@ -1204,7 +1218,7 @@
       });
 
       if (added === 0) {
-        alert("Could not auto-detect MCQs from this file. Please ensure each question has 4 options (A, B, C, D or क, ख, ग, घ), or copy-paste the text into the Paste Box.");
+        alert("Could not auto-detect MCQs. Ensure each question has 4 options (A, B, C, D or क, ख, ग, घ) and an Answer Key at the bottom.");
       } else {
         document.getElementById('bulkPasteInput').value = '';
       }
@@ -1255,6 +1269,7 @@
 
     window.publishTeacherTest = async function() {
       const title = document.getElementById('testTitleInput').value.trim();
+      const selectedSubject = document.getElementById('testSubjectSelect').value;
       const duration = parseInt(document.getElementById('testDurationInput').value, 10) || 15;
       if (!title) {
         alert("Please enter a Test Title.");
@@ -1268,14 +1283,14 @@
       await addDoc(collection(db, "portal_tests"), {
         title,
         duration,
-        subject: window.currentUser.subject,
+        subject: selectedSubject,
         teacherId: window.currentUser.id,
         teacherName: window.currentUser.name,
         questions: draftQuestions,
         createdAt: Date.now()
       });
 
-      await writeAuditLog(`${window.currentUser.name} (Teacher)`, "Test Published", `Title: ${title} (${window.currentUser.subject}) | Questions: ${draftQuestions.length}`);
+      await writeAuditLog(`${window.currentUser.name} (Teacher)`, "Test Published", `Title: ${title} (${selectedSubject}) | Questions: ${draftQuestions.length}`);
       draftQuestions = [];
       document.getElementById('testTitleInput').value = '';
       renderDraftQuestions();
@@ -1289,7 +1304,7 @@
       await writeAuditLog(actor, "Test Deleted", `Deleted Test: ${title}`);
     };
 
-    // ==================== STUDENT EXAM FLOW (ONE-BY-ONE QUESTION NAVIGATION) ====================
+    // ==================== STUDENT EXAM FLOW (1 ATTEMPT LOCK + ONE-BY-ONE NAVIGATION) ====================
     window.switchStudentTab = function(tab) {
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('examResultBox').classList.add('hidden');
@@ -1306,6 +1321,13 @@
     };
 
     window.startStudentExam = function(testId) {
+      // Prevent re-attempting an already submitted test
+      const alreadySubmitted = resultsList.find(r => r.testId === testId && r.studentLoginId === window.currentUser.loginId);
+      if (alreadySubmitted) {
+        viewCompletedResult(testId);
+        return;
+      }
+
       const test = testsList.find(t => t.id === testId);
       if (!test) return;
       activeExam = test;
@@ -1335,6 +1357,67 @@
       }, 1000);
     };
 
+    window.viewCompletedResult = function(testId) {
+      const sub = resultsList.find(r => r.testId === testId && r.studentLoginId === window.currentUser.loginId);
+      if (!sub) return;
+      const test = testsList.find(t => t.id === testId);
+
+      // Reconstruct reviewItems if saved answers exist
+      let reviewItems = sub.reviewItems || [];
+      if (reviewItems.length === 0 && test && test.questions) {
+        reviewItems = test.questions.map((qItem, idx) => ({
+          q: qItem.q,
+          options: qItem.options,
+          correctIdx: qItem.ans,
+          chosenIdx: -1,
+          isCorrect: false
+        }));
+      }
+
+      lastSubmissionData = { ...sub, reviewItems };
+
+      const sameTestSubs = resultsList.filter(r => r.testId === testId)
+        .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+      const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
+
+      document.getElementById('studentPanel-exams').classList.add('hidden');
+      document.getElementById('examRunnerBox').classList.add('hidden');
+      document.getElementById('examResultBox').classList.remove('hidden');
+
+      document.getElementById('resultTestSubtitle').textContent = `${sub.testTitle} • Subject: ${sub.subject} • Conducted By: ${sub.teacherName}`;
+      document.getElementById('resScore').textContent = `${sub.score}/${sub.total}`;
+      document.getElementById('resAccuracy').textContent = `${sub.accuracy}%`;
+      document.getElementById('resRank').textContent = `#${myRank || 1}`;
+
+      renderAnswerReviewList(reviewItems);
+    };
+
+    function renderAnswerReviewList(reviewItems) {
+      const reviewContainer = document.getElementById('detailedAnswerReviewList');
+      if (!reviewItems || reviewItems.length === 0) {
+        reviewContainer.innerHTML = `<div class="text-xs text-slate-400">Detailed question breakdown not available for this archived attempt.</div>`;
+        return;
+      }
+      reviewContainer.innerHTML = reviewItems.map((item, idx) => {
+        const userAnsText = item.chosenIdx >= 0 ? `${['A', 'B', 'C', 'D'][item.chosenIdx]}. ${item.options[item.chosenIdx]}` : "Not Attempted";
+        const correctAnsText = `${['A', 'B', 'C', 'D'][item.correctIdx]}. ${item.options[item.correctIdx]}`;
+        return `
+          <div class="p-4 rounded-xl border ${item.isCorrect ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-rose-950/30 border-rose-500/40'}">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="text-xs font-bold text-white leading-relaxed flex-1 min-w-0">Q${idx + 1}. ${item.q}</div>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded shrink-0 ${item.isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                ${item.isCorrect ? 'Correct' : 'Incorrect'}
+              </span>
+            </div>
+            <div class="mt-2 text-xs space-y-1">
+              <div class="${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'}"><strong>Your Answer:</strong> ${userAnsText}</div>
+              ${!item.isCorrect ? `<div class="text-emerald-300"><strong>Correct Answer:</strong> ${correctAnsText}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderCurrentQuestion() {
       if (!activeExam) return;
       const total = activeExam.questions.length;
@@ -1344,7 +1427,6 @@
 
       document.getElementById('questionCounterLabel').textContent = `Question ${idx + 1} of ${total}`;
 
-      // Render quick question number pills
       document.getElementById('questionPalettePills').innerHTML = activeExam.questions.map((_, i) => {
         const isCurrent = i === idx;
         const isAnswered = examAnswers[i] !== undefined;
@@ -1359,10 +1441,9 @@
         return `<button type="button" onclick="jumpToQuestion(${i})" class="${cls}">${i + 1}</button>`;
       }).join('');
 
-      // Render only the active question
       document.getElementById('runnerQuestionsContainer').innerHTML = `
         <div class="p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3.5">
-          <div class="text-base font-bold text-white leading-relaxed">Q${idx + 1}. ${cleanDevanagariSpacing(qItem.q)}</div>
+          <div class="text-base font-bold text-white leading-relaxed">Q${idx + 1}. ${qItem.q}</div>
           <div class="grid sm:grid-cols-2 gap-2.5">
             ${qItem.options.map((opt, oIdx) => {
               const isSelected = chosen === oIdx;
@@ -1371,7 +1452,7 @@
                   class="text-left px-4 py-3 rounded-xl text-xs border transition ${isSelected
                     ? 'border-indigo-400 bg-indigo-600/30 text-white font-semibold shadow-md'
                     : 'border-slate-700 bg-slate-800/60 text-slate-200 hover:border-indigo-400'}">
-                  <span class="font-bold mr-1.5">${['A', 'B', 'C', 'D'][oIdx]}.</span> ${cleanDevanagariSpacing(opt)}
+                  <span class="font-bold mr-1.5">${['A', 'B', 'C', 'D'][oIdx]}.</span> ${opt}
                 </button>
               `;
             }).join('')}
@@ -1379,7 +1460,6 @@
         </div>
       `;
 
-      // Update Prev / Next buttons
       const prevBtn = document.getElementById('prevQuestionBtn');
       const nextBtn = document.getElementById('nextQuestionBtn');
       prevBtn.disabled = idx === 0;
@@ -1422,7 +1502,7 @@
     }
 
     window.submitActiveExam = async function(autoSubmitted) {
-      if (!autoSubmitted && !confirm("Are you sure you want to submit your test?")) return;
+      if (!autoSubmitted && !confirm("Are you sure you want to submit your test? You can attempt each test only once.")) return;
       if (examTimerInterval) clearInterval(examTimerInterval);
 
       const totalQ = activeExam.questions.length;
@@ -1432,8 +1512,8 @@
         const isCorrect = chosen === qItem.ans;
         if (isCorrect) correctCount++;
         return {
-          q: cleanDevanagariSpacing(qItem.q),
-          options: qItem.options.map(cleanDevanagariSpacing),
+          q: qItem.q,
+          options: qItem.options,
           correctIdx: qItem.ans,
           chosenIdx: chosen,
           isCorrect
@@ -1459,15 +1539,16 @@
         accuracy,
         elapsedSec,
         timeFormatted,
+        reviewItems,
         submittedAt: new Date().toLocaleString('en-IN')
       };
 
       await addDoc(collection(db, "portal_results"), submissionPayload);
-      lastSubmissionData = { ...submissionPayload, reviewItems };
+      lastSubmissionData = submissionPayload;
 
-      const sameTestSubs = [...resultsList.filter(r => r.testId === activeExam.id), submissionPayload]
+      const sameTestSubs = [...resultsList.filter(r => r.testId === activeExam.id && r.studentLoginId !== window.currentUser.loginId), submissionPayload]
         .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
-      const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId && r.submittedAt === submissionPayload.submittedAt) + 1;
+      const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
 
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('examResultBox').classList.remove('hidden');
@@ -1476,25 +1557,7 @@
       document.getElementById('resAccuracy').textContent = `${accuracy}%`;
       document.getElementById('resRank').textContent = `#${myRank || 1}`;
 
-      const reviewContainer = document.getElementById('detailedAnswerReviewList');
-      reviewContainer.innerHTML = reviewItems.map((item, idx) => {
-        const userAnsText = item.chosenIdx >= 0 ? `${['A', 'B', 'C', 'D'][item.chosenIdx]}. ${item.options[item.chosenIdx]}` : "Not Attempted";
-        const correctAnsText = `${['A', 'B', 'C', 'D'][item.correctIdx]}. ${item.options[item.correctIdx]}`;
-        return `
-          <div class="p-4 rounded-xl border ${item.isCorrect ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-rose-950/30 border-rose-500/40'}">
-            <div class="flex items-start justify-between gap-2">
-              <div class="text-xs font-bold text-white leading-relaxed">Q${idx + 1}. ${item.q}</div>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded shrink-0 ${item.isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                ${item.isCorrect ? 'Correct' : 'Incorrect'}
-              </span>
-            </div>
-            <div class="mt-2 text-xs space-y-1">
-              <div class="${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'}"><strong>Your Answer:</strong> ${userAnsText}</div>
-              ${!item.isCorrect ? `<div class="text-emerald-300"><strong>Correct Answer:</strong> ${correctAnsText}</div>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
+      renderAnswerReviewList(reviewItems);
     };
 
     window.downloadResultPdf = function() {
@@ -1508,7 +1571,7 @@
       document.getElementById('pdfMarks').textContent = `${d.score} / ${d.total}`;
       document.getElementById('pdfAccuracyTime').textContent = `${d.accuracy}% (${d.timeFormatted})`;
 
-      document.getElementById('pdfQuestionsContainer').innerHTML = d.reviewItems.map((item, idx) => {
+      document.getElementById('pdfQuestionsContainer').innerHTML = (d.reviewItems || []).map((item, idx) => {
         const userAns = item.chosenIdx >= 0 ? `${['A', 'B', 'C', 'D'][item.chosenIdx]}. ${item.options[item.chosenIdx]}` : "Not Attempted";
         const corrAns = `${['A', 'B', 'C', 'D'][item.correctIdx]}. ${item.options[item.correctIdx]}`;
         return `
@@ -1711,21 +1774,35 @@
 
       if (window.currentUser && window.currentUser.role === 'student') {
         const examsGrid = document.getElementById('studentPanel-exams');
-        examsGrid.innerHTML = testsList.map(test => `
-          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${test.subject}</span>
-                <span class="text-[11px] text-slate-400">${test.duration} Mins</span>
+        examsGrid.innerHTML = testsList.map(test => {
+          const myAttempt = resultsList.find(r => r.testId === test.id && r.studentLoginId === window.currentUser.loginId);
+          return `
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${test.subject}</span>
+                  <span class="text-[11px] text-slate-400">${test.duration} Mins</span>
+                </div>
+                <h4 class="text-base font-extrabold text-white">${test.title}</h4>
+                <p class="text-xs text-slate-400 mt-1">By ${test.teacherName} &bull; ${test.questions?.length || 0} Questions</p>
               </div>
-              <h4 class="text-base font-extrabold text-white">${test.title}</h4>
-              <p class="text-xs text-slate-400 mt-1">By ${test.teacherName} &bull; ${test.questions?.length || 0} Questions</p>
+              ${myAttempt ? `
+                <div class="space-y-2">
+                  <div class="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-lg px-3 py-1.5 text-center">
+                    Completed &bull; Score: ${myAttempt.score}/${myAttempt.total} (${myAttempt.accuracy}%)
+                  </div>
+                  <button onclick="viewCompletedResult('${test.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-indigo-300 border border-slate-700">
+                    View Answer Sheet &amp; PDF &rarr;
+                  </button>
+                </div>
+              ` : `
+                <button onclick="startStudentExam('${test.id}')" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">
+                  Start Test &rarr;
+                </button>
+              `}
             </div>
-            <button onclick="startStudentExam('${test.id}')" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">
-              Start Test &rarr;
-            </button>
-          </div>
-        `).join('') || `<div class="col-span-full text-center py-10 text-xs text-slate-400">No active tests published yet.</div>`;
+          `;
+        }).join('') || `<div class="col-span-full text-center py-10 text-xs text-slate-400">No active tests published yet.</div>`;
 
         const filterSel = document.getElementById('leaderboardTestFilter');
         const currentFilter = filterSel.value;
@@ -1736,10 +1813,22 @@
       }
     }
 
+    // Deduplicate leaderboard per student per test (keeps only the first/valid attempt)
     window.renderStudentLeaderboard = function() {
       const filterId = document.getElementById('leaderboardTestFilter').value;
-      let filtered = filterId === 'ALL' ? [...resultsList] : resultsList.filter(r => r.testId === filterId);
-      filtered.sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+      const rawFiltered = filterId === 'ALL' ? [...resultsList] : resultsList.filter(r => r.testId === filterId);
+
+      // Keep only one entry per (studentLoginId + testId)
+      const uniqueMap = new Map();
+      rawFiltered.forEach(row => {
+        const key = `${row.studentLoginId}_${row.testId}`;
+        if (!uniqueMap.has(key)) {
+          uniqueMap.set(key, row);
+        }
+      });
+
+      const filtered = Array.from(uniqueMap.values())
+        .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
 
       const tbody = document.getElementById('studentLeaderboardBody');
       tbody.innerHTML = filtered.map((row, idx) => {
