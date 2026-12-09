@@ -98,7 +98,7 @@
       <nav id="drawerMenuLinks" class="p-3 mt-2 space-y-1.5"></nav>
     </div>
 
-    <!-- Drawer Footer Actions (Change Password + Logout) -->
+    <!-- Drawer Footer Actions -->
     <div class="p-4 border-t border-slate-800/90 space-y-2">
       <button id="drawerChangePassBtn" type="button" onclick="closeSideMenu(); openInAppPasswordModal();" class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -165,7 +165,7 @@
           </svg>
         </button>
 
-        <!-- Compact Profile Chip (Opens Side Menu Profile on Tap) -->
+        <!-- Compact Profile Chip -->
         <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0">
           <span id="headerAvatarInitial" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-indigo-600 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center">U</span>
           <span id="headerUserName" class="text-[11px] sm:text-xs font-bold text-white max-w-[85px] sm:max-w-[150px] truncate"></span>
@@ -265,7 +265,7 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 1: MANAGE TEACHERS (NO SUBJECT FIELD) -->
+      <!-- ADMIN TAB 1: MANAGE TEACHERS -->
       <div id="adminPanel-teachers" class="grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-5">
           <h3 class="text-base font-bold text-white mb-1">Add Teacher</h3>
@@ -368,24 +368,27 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 4: AUDIT & SECURITY LOGS -->
-      <div id="adminPanel-logs" class="hidden glass-card rounded-2xl p-5 overflow-x-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <!-- ADMIN TAB 4: LIVE LOGIN & ACTIVITY LOGS -->
+      <div id="adminPanel-logs" class="hidden glass-card rounded-2xl p-5 overflow-x-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-white">Master Activity & Security Audit Logs</h3>
-            <p class="text-xs text-slate-400">Tracks every student addition/deletion by teachers, credential updates, and OTP password changes.</p>
+            <h3 class="text-base font-bold text-white">Live Login &amp; Activity Logs (Students &amp; Teachers)</h3>
+            <p class="text-xs text-slate-400">Tracks every login, logout, test attempt, test creation, and password update with exact timestamp.</p>
           </div>
-          <span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">
-            Visible Only to Master Admin
-          </span>
+          <select id="auditLogCategoryFilter" onchange="renderAuditLogsTable()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
+            <option value="ALL">All Activities</option>
+            <option value="LOGIN">Logins &amp; Logouts</option>
+            <option value="TEST_ACTIVITY">Student Test Activity</option>
+            <option value="ACCOUNT_ADMIN">Account &amp; Test Management</option>
+          </select>
         </div>
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-              <th class="py-2.5 px-2">Date & Time</th>
-              <th class="py-2.5 px-2">Actor / User</th>
-              <th class="py-2.5 px-2">Action Type</th>
-              <th class="py-2.5 px-2">Detailed Record (ID / Password / Student Info)</th>
+              <th class="py-2.5 px-2">Date &amp; Time</th>
+              <th class="py-2.5 px-2">User (Role)</th>
+              <th class="py-2.5 px-2">Activity</th>
+              <th class="py-2.5 px-2">Details</th>
             </tr>
           </thead>
           <tbody id="adminLogsTable" class="divide-y divide-slate-800/70"></tbody>
@@ -506,7 +509,7 @@
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-5">
           <h3 class="text-base font-bold text-white mb-1">Add Verified Student</h3>
-          <p class="text-xs text-slate-400 mb-4">Create student credentials & register their mobile number.</p>
+          <p class="text-xs text-slate-400 mb-4">Create student credentials &amp; register their mobile number.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
             <input type="text" id="teacherSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="teacherSClass" required placeholder="Class / Batch (e.g. Class 10)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -710,7 +713,7 @@
     </div>
   </div>
 
-  <!-- ==================== IN-APP CREDENTIAL UPDATE MODAL (FROM DRAWER) ==================== -->
+  <!-- ==================== IN-APP CREDENTIAL UPDATE MODAL ==================== -->
   <div id="inAppPassModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -820,7 +823,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE & APPLICATION LOGIC -->
+  <!-- FIREBASE & ACTIVITY LOGGING LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -921,7 +924,7 @@
           { id: 'teachers', label: '1. Manage Teachers', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z', action: `switchAdminTab('teachers')` },
           { id: 'students', label: '2. Manage Students', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchAdminTab('students')` },
           { id: 'tests', label: '3. All Tests & Results', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2', action: `switchAdminTab('tests')` },
-          { id: 'logs', label: '4. Audit & Security Logs', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', action: `switchAdminTab('logs')` },
+          { id: 'logs', label: '4. Login & Activity Logs', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', action: `switchAdminTab('logs')` },
           { id: 'settings', label: '5. Master Credentials', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', action: `switchAdminTab('settings')` }
         ];
         bottomItems = [
@@ -1099,15 +1102,17 @@
 
     initPortal();
 
-    async function writeAuditLog(actor, actionType, details) {
+    async function writeAuditLog(actor, actionType, details, category = 'ACCOUNT_ADMIN') {
       const now = new Date();
-      const dateStr = now.toLocaleDateString('en-IN') + ' ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
+        ' • ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       await addDoc(collection(db, "portal_audit_logs"), {
         timestamp: Date.now(),
         dateStr,
         actor,
         actionType,
-        details
+        details,
+        category
       });
     }
 
@@ -1149,7 +1154,7 @@
       }
     };
 
-    window.handleLogin = function(e) {
+    window.handleLogin = async function(e) {
       e.preventDefault();
       const idVal = document.getElementById('loginIdInput').value.trim();
       const passVal = document.getElementById('loginPassInput').value.trim();
@@ -1159,6 +1164,12 @@
         const found = teachersList.find(t => t.loginId === idVal && t.password === passVal);
         if (found) {
           window.currentUser = { role: 'teacher', ...found };
+          await writeAuditLog(
+            `${found.name} (Teacher)`,
+            "Teacher Login",
+            `Logged into portal (ID: ${found.loginId} | Mobile: ${found.mobile || 'N/A'})`,
+            "LOGIN"
+          );
           enterPortal();
           return;
         }
@@ -1166,6 +1177,12 @@
         const found = studentsList.find(s => s.loginId === idVal && s.password === passVal);
         if (found) {
           window.currentUser = { role: 'student', ...found };
+          await writeAuditLog(
+            `${found.name} (Student)`,
+            "Student Login",
+            `Logged into portal (Class: ${found.studentClass || 'N/A'} | ID: ${found.loginId})`,
+            "LOGIN"
+          );
           enterPortal();
           return;
         }
@@ -1203,7 +1220,16 @@
       renderAllDashboards();
     }
 
-    window.logout = function() {
+    window.logout = async function() {
+      if (window.currentUser && window.currentUser.role !== 'admin') {
+        const roleLabel = window.currentUser.role === 'teacher' ? 'Teacher' : 'Student';
+        await writeAuditLog(
+          `${window.currentUser.name} (${roleLabel})`,
+          `${roleLabel} Logout`,
+          `Logged out from portal (ID: ${window.currentUser.loginId})`,
+          "LOGIN"
+        );
+      }
       window.currentUser = null;
       activeExam = null;
       closeSideMenu();
@@ -1221,7 +1247,7 @@
       pushNavState({ screen: 'login' });
     };
 
-    // ==================== IN-APP PASSWORD UPDATE (FROM SIDE MENU) ====================
+    // ==================== IN-APP PASSWORD UPDATE ====================
     window.openInAppPasswordModal = function() {
       if (!window.currentUser || window.currentUser.role === 'admin') return;
       document.getElementById('inAppNewId').value = window.currentUser.loginId;
@@ -1254,10 +1280,12 @@
         password: newPass
       });
 
+      const roleLabel = window.currentUser.role === 'teacher' ? 'Teacher' : 'Student';
       await writeAuditLog(
-        `${window.currentUser.name} (${window.currentUser.role.toUpperCase()})`,
-        "In-App Credential Update",
-        `Old ID: ${window.currentUser.loginId} -> New ID: ${newId} | New Password: ${newPass}`
+        `${window.currentUser.name} (${roleLabel})`,
+        "Password / ID Changed",
+        `Old ID: ${window.currentUser.loginId} -> New ID: ${newId} | New Password: ${newPass}`,
+        "ACCOUNT_ADMIN"
       );
 
       window.currentUser.loginId = newId;
@@ -1290,14 +1318,14 @@
       }
 
       await addDoc(collection(db, "portal_teachers"), { name, mobile, loginId, password });
-      await writeAuditLog("Master Admin", "Teacher Added", `Name: ${name} | Mobile: ${mobile} | ID: ${loginId} | Pass: ${password}`);
+      await writeAuditLog("Master Admin", "Teacher Added", `Name: ${name} | Mobile: ${mobile} | ID: ${loginId} | Pass: ${password}`, "ACCOUNT_ADMIN");
       e.target.reset();
     };
 
     window.deleteTeacher = async function(id, name) {
       if (!confirm(`Remove teacher ${name}?`)) return;
       await deleteDoc(doc(db, "portal_teachers", id));
-      await writeAuditLog("Master Admin", "Teacher Removed", `Removed Teacher: ${name}`);
+      await writeAuditLog("Master Admin", "Teacher Removed", `Removed Teacher: ${name}`, "ACCOUNT_ADMIN");
     };
 
     window.updateMasterCredentials = async function(e) {
@@ -1305,7 +1333,7 @@
       const newId = document.getElementById('newMasterId').value.trim();
       const newPass = document.getElementById('newMasterPass').value.trim();
       await setDoc(doc(db, "portal_settings", "master_admin"), { loginId: newId, password: newPass });
-      await writeAuditLog("Master Admin", "Master Credentials Updated", `New Master ID: ${newId}`);
+      await writeAuditLog("Master Admin", "Master Credentials Updated", `New Master ID: ${newId}`, "ACCOUNT_ADMIN");
       alert("Master Admin Login ID & Password updated successfully!");
     };
 
@@ -1329,7 +1357,7 @@
         name, studentClass, mobile, loginId, password, addedBy: addedByLabel
       });
 
-      await writeAuditLog(addedByLabel, "Student Added", `Student: ${name} (${studentClass}) | Mobile: ${mobile} | ID: ${loginId} | Pass: ${password}`);
+      await writeAuditLog(addedByLabel, "Student Added", `Student: ${name} (${studentClass}) | Mobile: ${mobile} | ID: ${loginId} | Pass: ${password}`, "ACCOUNT_ADMIN");
       e.target.reset();
     };
 
@@ -1337,7 +1365,7 @@
       if (!confirm(`Delete student ${name}?`)) return;
       const actor = window.currentUser.role === 'admin' ? 'Master Admin' : `${window.currentUser.name} (Teacher)`;
       await deleteDoc(doc(db, "portal_students", id));
-      await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`);
+      await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`, "ACCOUNT_ADMIN");
     };
 
     // ==================== TEACHER TEST BUILDER & OCR/TEXT PARSER ====================
@@ -1599,7 +1627,7 @@
         createdAt: Date.now()
       });
 
-      await writeAuditLog(`${window.currentUser.name} (Teacher)`, "Test Published", `Title: ${title} (${selectedSubject}) | Questions: ${draftQuestions.length}`);
+      await writeAuditLog(`${window.currentUser.name} (Teacher)`, "Test Published", `Title: ${title} (${selectedSubject}) | Questions: ${draftQuestions.length}`, "ACCOUNT_ADMIN");
       draftQuestions = [];
       document.getElementById('testTitleInput').value = '';
       renderDraftQuestions();
@@ -1610,7 +1638,7 @@
       if (!confirm(`Delete test "${title}"?`)) return;
       const actor = window.currentUser.role === 'admin' ? 'Master Admin' : `${window.currentUser.name} (Teacher)`;
       await deleteDoc(doc(db, "portal_tests", testId));
-      await writeAuditLog(actor, "Test Deleted", `Deleted Test: ${title}`);
+      await writeAuditLog(actor, "Test Deleted", `Deleted Test: ${title}`, "ACCOUNT_ADMIN");
     };
 
     // ==================== STUDENT EXAM FLOW ====================
@@ -1628,7 +1656,7 @@
       }
     };
 
-    window.startStudentExam = function(testId) {
+    window.startStudentExam = async function(testId) {
       const alreadySubmitted = resultsList.find(r => r.testId === testId && r.studentLoginId === window.currentUser.loginId);
       if (alreadySubmitted) {
         viewCompletedResult(testId);
@@ -1642,6 +1670,13 @@
       examAnswers = {};
       examSecondsLeft = (test.duration || 15) * 60;
       examStartTimestamp = Date.now();
+
+      await writeAuditLog(
+        `${window.currentUser.name} (Student)`,
+        "Test Started",
+        `Started "${test.title}" (${test.subject} • By ${test.teacherName})`,
+        "TEST_ACTIVITY"
+      );
 
       document.getElementById('studentPanel-exams').classList.add('hidden');
       document.getElementById('examResultBox').classList.add('hidden');
@@ -1856,6 +1891,13 @@
       };
 
       await addDoc(collection(db, "portal_results"), submissionPayload);
+      await writeAuditLog(
+        `${window.currentUser.name} (Student)`,
+        "Test Submitted",
+        `Completed "${activeExam.title}" (${activeExam.subject}) • Score: ${correctCount}/${totalQ} (${accuracy}%) • Time: ${timeFormatted}`,
+        "TEST_ACTIVITY"
+      );
+
       lastSubmissionData = submissionPayload;
 
       const sameTestSubs = [...resultsList.filter(r => r.testId === activeExam.id && r.studentLoginId !== window.currentUser.loginId), submissionPayload]
@@ -1972,14 +2014,40 @@
         password: newPass
       });
 
+      const roleLabel = pendingOtpData.role === 'teacher' ? 'Teacher' : 'Student';
       await writeAuditLog(
-        `${pendingOtpData.user.name} (${pendingOtpData.role.toUpperCase()})`,
+        `${pendingOtpData.user.name} (${roleLabel})`,
         "OTP Credential Reset",
-        `Mobile: ${pendingOtpData.user.mobile} | Old ID: ${pendingOtpData.user.loginId} -> New ID: ${newId} | New Password: ${newPass}`
+        `Mobile: ${pendingOtpData.user.mobile} | Old ID: ${pendingOtpData.user.loginId} -> New ID: ${newId} | New Password: ${newPass}`,
+        "ACCOUNT_ADMIN"
       );
 
       alert("Your Login ID and Password have been updated! You can now log in.");
       closeOtpModal();
+    };
+
+    // ==================== RENDER AUDIT LOGS WITH FILTER ====================
+    window.renderAuditLogsTable = function() {
+      const catFilter = document.getElementById('auditLogCategoryFilter')?.value || 'ALL';
+      const filteredLogs = catFilter === 'ALL'
+        ? auditLogsList
+        : auditLogsList.filter(l => (l.category || 'ACCOUNT_ADMIN') === catFilter);
+
+      document.getElementById('adminLogsTable').innerHTML = filteredLogs.map(log => {
+        const badgeColor = log.category === 'LOGIN'
+          ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+          : log.category === 'TEST_ACTIVITY'
+            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+            : 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        return `
+          <tr>
+            <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${log.dateStr}</td>
+            <td class="py-2.5 px-2 font-bold text-indigo-300">${log.actor}</td>
+            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded font-semibold ${badgeColor}">${log.actionType}</span></td>
+            <td class="py-2.5 px-2 text-slate-200">${log.details}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="4" class="py-4 text-center text-slate-500">No activity recorded for this filter yet.</td></tr>`;
     };
 
     // ==================== RENDER DASHBOARDS ====================
@@ -2040,14 +2108,7 @@
         </tr>
       `).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No submissions yet.</td></tr>`;
 
-      document.getElementById('adminLogsTable').innerHTML = auditLogsList.map(log => `
-        <tr>
-          <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${log.dateStr}</td>
-          <td class="py-2.5 px-2 font-bold text-indigo-300">${log.actor}</td>
-          <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-semibold">${log.actionType}</span></td>
-          <td class="py-2.5 px-2 text-slate-200">${log.details}</td>
-        </tr>
-      `).join('') || `<tr><td colspan="4" class="py-4 text-center text-slate-500">No activity recorded yet.</td></tr>`;
+      renderAuditLogsTable();
 
       if (window.currentUser && window.currentUser.role === 'teacher') {
         document.getElementById('teacherStudentsTable').innerHTML = studentsList.map(s => `
