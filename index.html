@@ -77,15 +77,19 @@
         <button onclick="closeSideMenu()" class="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
 
-      <!-- User Profile Card inside Drawer -->
+      <!-- Profile Card inside Drawer -->
       <div class="p-4 mx-3 mt-4 rounded-2xl bg-gradient-to-br from-indigo-950/70 to-slate-900 border border-indigo-500/25">
+        <div class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-indigo-500/20">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Profile</span>
+          <span id="drawerRoleTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Verified Student</span>
+        </div>
         <div class="flex items-center gap-3">
           <div id="drawerAvatarInitial" class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow">
             U
           </div>
           <div class="min-w-0">
             <div id="drawerUserName" class="text-sm font-bold text-white truncate">User Name</div>
-            <div id="drawerUserSub" class="text-[11px] text-indigo-300 truncate">Role / Class</div>
+            <div id="drawerUserSub" class="text-[11px] text-slate-300 truncate">Class / Subject</div>
           </div>
         </div>
       </div>
@@ -113,7 +117,7 @@
 
   <!-- TOP NAVBAR -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2.5">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <!-- Hamburger Menu Toggle Button -->
         <button id="menuToggleBtn" onclick="openSideMenu()" aria-label="Open Menu" class="hidden p-2 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-slate-200 border border-slate-700/80 shrink-0 transition">
@@ -122,9 +126,9 @@
           </svg>
         </button>
 
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_65%)]"></div>
-          <svg class="w-6 h-6 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="proGold1" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#FEF08A"/>
@@ -144,12 +148,7 @@
           </svg>
         </div>
 
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight text-white truncate">Lakshya Coaching Classes Online Test</h1>
-            <span id="roleBadge" class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0"></span>
-          </div>
-        </div>
+        <h1 class="text-xs sm:text-base lg:text-lg font-extrabold tracking-tight text-white truncate">Lakshya Coaching Classes Online Test</h1>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
@@ -166,10 +165,10 @@
           </svg>
         </button>
 
-        <!-- Compact User Profile Chip (Opens Side Menu on Tap) -->
-        <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0">
-          <span id="headerAvatarInitial" class="w-7 h-7 rounded-full bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center">U</span>
-          <span id="headerUserName" class="text-xs font-bold text-white max-w-[110px] sm:max-w-[160px] truncate"></span>
+        <!-- Compact Profile Chip (Opens Side Menu Profile on Tap) -->
+        <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0">
+          <span id="headerAvatarInitial" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-indigo-600 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center">U</span>
+          <span id="headerUserName" class="text-[11px] sm:text-xs font-bold text-white max-w-[85px] sm:max-w-[150px] truncate"></span>
         </button>
       </div>
     </div>
@@ -880,13 +879,18 @@
       document.getElementById('drawerAvatarInitial').textContent = initial;
       document.getElementById('headerAvatarInitial').textContent = initial;
       document.getElementById('drawerUserName').textContent = u.name || 'User';
-      document.getElementById('drawerUserSub').textContent = u.role === 'admin'
-        ? 'Master Control'
-        : u.role === 'teacher'
-          ? (u.subject || 'Subject Teacher')
-          : (u.studentClass || 'Verified Student');
 
-      // Show Change Password button inside drawer for Student & Teacher
+      if (u.role === 'admin') {
+        document.getElementById('drawerRoleTag').textContent = 'Master Admin';
+        document.getElementById('drawerUserSub').textContent = 'Full System Control';
+      } else if (u.role === 'teacher') {
+        document.getElementById('drawerRoleTag').textContent = 'Subject Teacher';
+        document.getElementById('drawerUserSub').textContent = u.subject || 'Faculty';
+      } else {
+        document.getElementById('drawerRoleTag').textContent = 'Verified Student';
+        document.getElementById('drawerUserSub').textContent = u.studentClass ? `Class: ${u.studentClass}` : 'Student';
+      }
+
       document.getElementById('drawerChangePassBtn').classList.toggle('hidden', u.role === 'admin');
 
       let menuItems = [];
@@ -1183,23 +1187,17 @@
       chip.classList.remove('hidden');
       chip.classList.add('flex');
 
-      const badge = document.getElementById('roleBadge');
-      badge.classList.remove('hidden');
-
       pushNavState({ screen: 'dashboard', role: window.currentUser.role });
 
       if (window.currentUser.role === 'admin') {
-        badge.textContent = "MASTER ADMIN";
         document.getElementById('headerUserName').textContent = "Master Admin";
         document.getElementById('adminView').classList.remove('hidden');
         switchAdminTab('teachers', true);
       } else if (window.currentUser.role === 'teacher') {
-        badge.textContent = "SUBJECT TEACHER";
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('teacherView').classList.remove('hidden');
         switchTeacherTab('create', true);
       } else {
-        badge.textContent = "VERIFIED STUDENT";
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('studentView').classList.remove('hidden');
         switchStudentTab('exams', true);
@@ -1216,7 +1214,6 @@
       document.getElementById('teacherView').classList.add('hidden');
       document.getElementById('studentView').classList.add('hidden');
       document.getElementById('userProfileChip').classList.add('hidden');
-      document.getElementById('roleBadge').classList.add('hidden');
       document.getElementById('menuToggleBtn').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.add('hidden');
       document.getElementById('secretAdminBtn').classList.remove('hidden');
