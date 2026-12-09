@@ -89,7 +89,7 @@
           </div>
           <div class="min-w-0">
             <div id="drawerUserName" class="text-sm font-bold text-white truncate">User Name</div>
-            <div id="drawerUserSub" class="text-[11px] text-slate-300 truncate">Class / Subject</div>
+            <div id="drawerUserSub" class="text-[11px] text-slate-300 truncate">Class / Faculty</div>
           </div>
         </div>
       </div>
@@ -265,14 +265,13 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 1: MANAGE TEACHERS -->
+      <!-- ADMIN TAB 1: MANAGE TEACHERS (NO SUBJECT FIELD) -->
       <div id="adminPanel-teachers" class="grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-5">
-          <h3 class="text-base font-bold text-white mb-1">Add Subject Teacher</h3>
-          <p class="text-xs text-slate-400 mb-4">Create login credentials & register mobile number for a teacher.</p>
+          <h3 class="text-base font-bold text-white mb-1">Add Teacher</h3>
+          <p class="text-xs text-slate-400 mb-4">Create login credentials &amp; register mobile number for a teacher.</p>
           <form onsubmit="adminAddTeacher(event)" class="space-y-3">
             <input type="text" id="tName" required placeholder="Teacher Name (e.g. Kashi Sir)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <input type="text" id="tSubject" required placeholder="Subject / Class (e.g. All Subjects / Science)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="tel" id="tMobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="tLoginId" required placeholder="Assign Login ID (e.g. kashi01)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="tPassword" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -281,12 +280,11 @@
         </div>
 
         <div class="lg:col-span-2 glass-card rounded-2xl p-5 overflow-x-auto">
-          <h3 class="text-base font-bold text-white mb-3">Registered Subject Teachers</h3>
+          <h3 class="text-base font-bold text-white mb-3">Registered Teachers</h3>
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
                 <th class="py-2.5 px-2">Teacher Name</th>
-                <th class="py-2.5 px-2">Subject</th>
                 <th class="py-2.5 px-2">Mobile</th>
                 <th class="py-2.5 px-2">Login ID</th>
                 <th class="py-2.5 px-2">Password</th>
@@ -884,8 +882,8 @@
         document.getElementById('drawerRoleTag').textContent = 'Master Admin';
         document.getElementById('drawerUserSub').textContent = 'Full System Control';
       } else if (u.role === 'teacher') {
-        document.getElementById('drawerRoleTag').textContent = 'Subject Teacher';
-        document.getElementById('drawerUserSub').textContent = u.subject || 'Faculty';
+        document.getElementById('drawerRoleTag').textContent = 'Teacher';
+        document.getElementById('drawerUserSub').textContent = 'Faculty Account';
       } else {
         document.getElementById('drawerRoleTag').textContent = 'Verified Student';
         document.getElementById('drawerUserSub').textContent = u.studentClass ? `Class: ${u.studentClass}` : 'Student';
@@ -1282,7 +1280,6 @@
     window.adminAddTeacher = async function(e) {
       e.preventDefault();
       const name = document.getElementById('tName').value.trim();
-      const subject = document.getElementById('tSubject').value.trim();
       const mobile = document.getElementById('tMobile').value.trim();
       const loginId = document.getElementById('tLoginId').value.trim();
       const password = document.getElementById('tPassword').value.trim();
@@ -1292,8 +1289,8 @@
         return;
       }
 
-      await addDoc(collection(db, "portal_teachers"), { name, subject, mobile, loginId, password });
-      await writeAuditLog("Master Admin", "Teacher Added", `Name: ${name} | Subject: ${subject} | ID: ${loginId} | Pass: ${password}`);
+      await addDoc(collection(db, "portal_teachers"), { name, mobile, loginId, password });
+      await writeAuditLog("Master Admin", "Teacher Added", `Name: ${name} | Mobile: ${mobile} | ID: ${loginId} | Pass: ${password}`);
       e.target.reset();
     };
 
@@ -1995,7 +1992,6 @@
       document.getElementById('adminTeachersTable').innerHTML = teachersList.map(t => `
         <tr>
           <td class="py-2.5 px-2 font-bold text-white">${t.name}</td>
-          <td class="py-2.5 px-2 text-indigo-300">${t.subject}</td>
           <td class="py-2.5 px-2 text-slate-300">${t.mobile || '-'}</td>
           <td class="py-2.5 px-2 font-mono text-emerald-300">${t.loginId}</td>
           <td class="py-2.5 px-2 font-mono text-amber-300">${t.password}</td>
@@ -2003,7 +1999,7 @@
             <button onclick="deleteTeacher('${t.id}', '${t.name}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No teachers added yet.</td></tr>`;
+      `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">No teachers added yet.</td></tr>`;
 
       document.getElementById('adminStudentsTable').innerHTML = studentsList.map(s => `
         <tr>
