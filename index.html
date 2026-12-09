@@ -55,7 +55,7 @@
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
 
-  <!-- ==================== SLIDE-OUT MENU DRAWER (OPENED FROM BOTTOM MENU TAB) ==================== -->
+  <!-- ==================== SLIDE-OUT MENU DRAWER ==================== -->
   <div id="sideMenuBackdrop" onclick="closeSideMenu()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm transition-opacity"></div>
   <aside id="sideMenuDrawer" class="fixed top-0 right-0 bottom-0 z-50 w-72 max-w-[82vw] bg-slate-950/95 border-l border-slate-800 shadow-2xl transform translate-x-full flex flex-col justify-between">
     <div>
@@ -114,7 +114,7 @@
     </div>
   </aside>
 
-  <!-- TOP NAVBAR (CLEAN SINGLE LOGO + TITLE + COMPACT PROFILE CHIP) -->
+  <!-- TOP NAVBAR -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -144,20 +144,17 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Background Sync Status (Hidden Visually) -->
         <div id="syncStatus" class="hidden items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Live Synced</span>
         </div>
 
-        <!-- Discrete Admin Access Icon -->
         <button id="secretAdminBtn" onclick="openAdminModal()" aria-label="System Access" class="p-2 rounded-lg text-slate-600 hover:text-slate-400 transition opacity-35 hover:opacity-90">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </button>
 
-        <!-- Compact Profile Chip -->
         <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0">
           <span id="headerAvatarInitial" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-indigo-600 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center">U</span>
           <span id="headerUserName" class="text-[11px] sm:text-xs font-bold text-white max-w-[85px] sm:max-w-[150px] truncate"></span>
@@ -548,10 +545,7 @@
 
         <div class="glass-card rounded-2xl p-5 overflow-x-auto space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <h3 class="text-base font-bold text-white">My Tests Live Leaderboard</h3>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Rank-Wise</span>
-            </div>
+            <h3 class="text-base font-bold text-white">My Tests Live Leaderboard</h3>
             <select id="teacherLeaderboardFilter" onchange="renderTeacherLeaderboard()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
               <option value="ALL">All My Tests Combined</option>
             </select>
@@ -663,10 +657,7 @@
       <!-- STUDENT TAB 2: LIVE LEADERBOARD -->
       <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <h3 class="text-lg font-extrabold text-white">Live Leaderboard</h3>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Real-Time Ranks</span>
-          </div>
+          <h3 class="text-lg font-extrabold text-white">Live Leaderboard</h3>
           <select id="leaderboardTestFilter" onchange="renderStudentLeaderboard()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
             <option value="ALL">All Tests Combined</option>
           </select>
@@ -823,7 +814,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE & APPLICATION LOGIC -->
+  <!-- FIREBASE & PERSISTENT SESSION LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -839,6 +830,9 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
+    const SESSION_STORAGE_KEY = "lakshya_portal_session_v1";
+    const TAB_STORAGE_KEY = "lakshya_portal_active_tab_v1";
 
     let selectedRole = 'student';
     window.currentUser = null;
@@ -858,6 +852,67 @@
     let lastSubmissionData = null;
     let pendingOtpData = null;
     let isHandlingBack = false;
+
+    // ==================== PERSISTENT SESSION HELPERS ====================
+    function saveUserSession(userObj) {
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userObj));
+      } catch (e) {}
+    }
+
+    function saveActiveTab(tabName) {
+      try {
+        localStorage.setItem(TAB_STORAGE_KEY, tabName);
+      } catch (e) {}
+    }
+
+    function clearUserSession() {
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+        localStorage.removeItem(TAB_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function restoreUserSessionOnLoad() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const savedUser = JSON.parse(raw);
+        if (savedUser && savedUser.role && savedUser.loginId) {
+          window.currentUser = savedUser;
+          const savedTab = localStorage.getItem(TAB_STORAGE_KEY) || '';
+          enterPortal(true, savedTab);
+        }
+      } catch (e) {
+        clearUserSession();
+      }
+    }
+
+    function verifyRestoredUserStillValid() {
+      if (!window.currentUser) return;
+      const u = window.currentUser;
+      if (u.role === 'admin') {
+        if (u.loginId !== masterConfig.loginId || u.password !== masterConfig.password) {
+          logout(true);
+        }
+      } else if (u.role === 'teacher' && teachersList.length > 0) {
+        const latest = teachersList.find(t => t.id === u.id && t.loginId === u.loginId && t.password === u.password);
+        if (!latest) {
+          logout(true);
+        } else {
+          window.currentUser = { role: 'teacher', ...latest };
+          saveUserSession(window.currentUser);
+        }
+      } else if (u.role === 'student' && studentsList.length > 0) {
+        const latest = studentsList.find(s => s.id === u.id && s.loginId === u.loginId && s.password === u.password);
+        if (!latest) {
+          logout(true);
+        } else {
+          window.currentUser = { role: 'student', ...latest };
+          saveUserSession(window.currentUser);
+        }
+      }
+    }
 
     // ==================== SIDE DRAWER & BOTTOM NAV CONTROLLER ====================
     window.openSideMenu = function() {
@@ -1054,6 +1109,9 @@
     });
 
     async function initPortal() {
+      // Immediately restore session from localStorage if available
+      restoreUserSessionOnLoad();
+
       try {
         const masterRef = doc(db, "portal_settings", "master_admin");
         const snap = await getDoc(masterRef);
@@ -1067,16 +1125,19 @@
             masterConfig = docSnap.data();
             document.getElementById('newMasterId').value = masterConfig.loginId;
             document.getElementById('newMasterPass').value = masterConfig.password;
+            verifyRestoredUserStillValid();
           }
         });
 
         onSnapshot(collection(db, "portal_teachers"), (snap) => {
           teachersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          verifyRestoredUserStillValid();
           renderAllDashboards();
         });
 
         onSnapshot(collection(db, "portal_students"), (snap) => {
           studentsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          verifyRestoredUserStillValid();
           renderAllDashboards();
         });
 
@@ -1144,9 +1205,10 @@
       const idVal = document.getElementById('secretAdminId').value.trim();
       const passVal = document.getElementById('secretAdminPass').value.trim();
       if (idVal === masterConfig.loginId && passVal === masterConfig.password) {
-        window.currentUser = { role: 'admin', name: 'Master Admin', loginId: idVal };
+        window.currentUser = { role: 'admin', name: 'Master Admin', loginId: idVal, password: passVal };
+        saveUserSession(window.currentUser);
         closeAdminModal();
-        enterPortal();
+        enterPortal(false);
       } else {
         const err = document.getElementById('secretAdminError');
         err.textContent = "Invalid credentials.";
@@ -1164,26 +1226,28 @@
         const found = teachersList.find(t => t.loginId === idVal && t.password === passVal);
         if (found) {
           window.currentUser = { role: 'teacher', ...found };
+          saveUserSession(window.currentUser);
           await writeAuditLog(
             `${found.name} (Teacher)`,
             "Teacher Login",
             `Logged into portal (ID: ${found.loginId} | Mobile: ${found.mobile || 'N/A'})`,
             "LOGIN"
           );
-          enterPortal();
+          enterPortal(false);
           return;
         }
       } else if (selectedRole === 'student') {
         const found = studentsList.find(s => s.loginId === idVal && s.password === passVal);
         if (found) {
           window.currentUser = { role: 'student', ...found };
+          saveUserSession(window.currentUser);
           await writeAuditLog(
             `${found.name} (Student)`,
             "Student Login",
             `Logged into portal (Class: ${found.studentClass || 'N/A'} | ID: ${found.loginId})`,
             "LOGIN"
           );
-          enterPortal();
+          enterPortal(false);
           return;
         }
       }
@@ -1192,7 +1256,7 @@
       errBox.classList.remove('hidden');
     };
 
-    function enterPortal() {
+    function enterPortal(isRestored = false, restoredTab = '') {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('secretAdminBtn').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.remove('hidden');
@@ -1201,26 +1265,34 @@
       chip.classList.remove('hidden');
       chip.classList.add('flex');
 
-      pushNavState({ screen: 'dashboard', role: window.currentUser.role });
+      if (!isRestored) {
+        pushNavState({ screen: 'dashboard', role: window.currentUser.role });
+      }
 
       if (window.currentUser.role === 'admin') {
         document.getElementById('headerUserName').textContent = "Master Admin";
         document.getElementById('adminView').classList.remove('hidden');
-        switchAdminTab('teachers', true);
+        const validAdminTabs = ['teachers', 'students', 'tests', 'logs', 'settings'];
+        const targetTab = validAdminTabs.includes(restoredTab) ? restoredTab : 'teachers';
+        switchAdminTab(targetTab, true);
       } else if (window.currentUser.role === 'teacher') {
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('teacherView').classList.remove('hidden');
-        switchTeacherTab('create', true);
+        const validTeacherTabs = ['create', 'students', 'results'];
+        const targetTab = validTeacherTabs.includes(restoredTab) ? restoredTab : 'create';
+        switchTeacherTab(targetTab, true);
       } else {
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('studentView').classList.remove('hidden');
-        switchStudentTab('exams', true);
+        const validStudentTabs = ['exams', 'leaderboard'];
+        const targetTab = validStudentTabs.includes(restoredTab) ? restoredTab : 'exams';
+        switchStudentTab(targetTab, true);
       }
       renderAllDashboards();
     }
 
-    window.logout = async function() {
-      if (window.currentUser && window.currentUser.role !== 'admin') {
+    window.logout = async function(silent = false) {
+      if (!silent && window.currentUser && window.currentUser.role !== 'admin') {
         const roleLabel = window.currentUser.role === 'teacher' ? 'Teacher' : 'Student';
         await writeAuditLog(
           `${window.currentUser.name} (${roleLabel})`,
@@ -1229,6 +1301,7 @@
           "LOGIN"
         );
       }
+      clearUserSession();
       window.currentUser = null;
       activeExam = null;
       closeSideMenu();
@@ -1288,6 +1361,7 @@
 
       window.currentUser.loginId = newId;
       window.currentUser.password = newPass;
+      saveUserSession(window.currentUser);
       closeInAppPasswordModal();
       alert("Your Login ID and Password have been updated!");
     };
@@ -1297,6 +1371,7 @@
       ['teachers', 'students', 'tests', 'logs', 'settings'].forEach(t => {
         document.getElementById('adminPanel-' + t).classList.toggle('hidden', t !== tab);
       });
+      saveActiveTab(tab);
       renderRoleNavigationMenu(tab);
       if (!skipHistory && tab !== 'teachers') {
         pushNavState({ screen: 'admin_tab', tab });
@@ -1331,6 +1406,11 @@
       const newId = document.getElementById('newMasterId').value.trim();
       const newPass = document.getElementById('newMasterPass').value.trim();
       await setDoc(doc(db, "portal_settings", "master_admin"), { loginId: newId, password: newPass });
+      if (window.currentUser && window.currentUser.role === 'admin') {
+        window.currentUser.loginId = newId;
+        window.currentUser.password = newPass;
+        saveUserSession(window.currentUser);
+      }
       await writeAuditLog("Master Admin", "Master Credentials Updated", `New Master ID: ${newId}`, "ACCOUNT_ADMIN");
       alert("Master Admin Login ID & Password updated successfully!");
     };
@@ -1379,6 +1459,7 @@
       ['create', 'students', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
       });
+      saveActiveTab(tab);
       renderRoleNavigationMenu(tab);
       if (!skipHistory && tab !== 'create') {
         pushNavState({ screen: 'teacher_tab', tab });
@@ -1653,7 +1734,6 @@
       const myRawResults = resultsList.filter(r => r.teacherId === window.currentUser.id);
       const filteredRaw = filterId === 'ALL' ? myRawResults : myRawResults.filter(r => r.testId === filterId);
 
-      // Deduplicate per student per test
       const uniqueMap = new Map();
       filteredRaw.forEach(row => {
         const key = `${row.studentLoginId}_${row.testId}`;
@@ -1685,6 +1765,7 @@
       document.getElementById('studentPanel-exams').classList.toggle('hidden', tab !== 'exams');
       document.getElementById('studentPanel-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
 
+      saveActiveTab(tab);
       renderRoleNavigationMenu(tab);
       if (tab === 'leaderboard') {
         renderStudentLeaderboard();
