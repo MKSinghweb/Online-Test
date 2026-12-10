@@ -633,7 +633,7 @@
             <button type="button" id="uploadFileBtn" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
               Upload PDF or TXT Question File
             </button>
-            <p id="ocrStatusText" class="text-[11px] text-slate-400">Supports Digital Hindi/English PDFs &amp; Scanned Pages</p>
+            <p id="ocrStatusText" class="text-[11px] text-slate-400">High-Accuracy Hindi/Sanskrit OCR &amp; English PDF Reader</p>
           </div>
 
           <div class="pt-2 border-t border-slate-800 space-y-2">
@@ -2231,7 +2231,7 @@
       await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`, "ACCOUNT_ADMIN");
     };
 
-    // ==================== TEACHER TEST BUILDER & SMART PDF PARSER ====================
+    // ==================== TEACHER TEST BUILDER & HIGH-ACCURACY HINDI OCR PARSER ====================
     window.switchTeacherTab = function(tab, skipHistory) {
       ['create', 'students', 'resources', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
@@ -2273,42 +2273,51 @@
       try {
         if (file.name.toLowerCase().endsWith('.pdf')) {
           uploadBtn.disabled = true;
-          statusEl.textContent = "Extracting questions from PDF...";
+          statusEl.textContent = "Analyzing PDF...";
           const buffer = await file.arrayBuffer();
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
 
-          // Step 1: Extract real digital text first (handles both Hindi & English selectable PDFs accurately)
-          let extractedDigitalText = "";
+          // Step 1: Check script type (Devanagari vs English)
+          let quickCheckText = "";
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
             const content = await page.getTextContent();
-            const linesMap = {};
-            content.items.forEach(item => {
-              const y = Math.round(item.transform[5] / 5) * 5;
-              if (!linesMap[y]) linesMap[y] = [];
-              linesMap[y].push({ x: item.transform[4], str: item.str });
-            });
-            Object.keys(linesMap).map(Number).sort((a, b) => b - a).forEach(y => {
-              extractedDigitalText += linesMap[y].sort((a, b) => a.x - b.x).map(it => it.str).join(" ") + "\n";
-            });
+            quickCheckText += content.items.map(it => it.str).join(" ") + "\n";
           }
 
-          // Step 2: Use Tesseract OCR ONLY if PDF is a scanned image (no selectable text)
-          if (extractedDigitalText.trim().length > 50) {
-            text = extractedDigitalText;
-          } else if (window.Tesseract) {
+          const hasDevanagari = /[\u0900-\u097F]/.test(quickCheckText);
+
+          if (hasDevanagari && window.Tesseract) {
+            // High-Resolution (3.0x) OCR so Hindi matras & conjuncts remain intact without broken spaces
             for (let i = 1; i <= pdf.numPages; i++) {
-              statusEl.textContent = `Reading Scanned Page ${i} of ${pdf.numPages} (Please wait)...`;
+              statusEl.textContent = `Reading Hindi/Sanskrit Page ${i} of ${pdf.numPages} (High Accuracy)...`;
               const page = await pdf.getPage(i);
-              const viewport = page.getViewport({ scale: 2.2 });
+              const viewport = page.getViewport({ scale: 3.0 });
               const canvas = document.createElement('canvas');
               const ctx = canvas.getContext('2d');
               canvas.width = viewport.width;
               canvas.height = viewport.height;
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
               await page.render({ canvasContext: ctx, viewport }).promise;
               const ocrRes = await Tesseract.recognize(canvas, 'hin+eng');
               text += ocrRes.data.text + "\n";
+            }
+          } else {
+            // Clean digital extraction for English PDFs
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i);
+              const content = await page.getTextContent();
+              const linesMap = {};
+              content.items.forEach(item => {
+                const y = Math.round(item.transform[5] / 5) * 5;
+                if (!linesMap[y]) linesMap[y] = [];
+                linesMap[y].push({ x: item.transform[4], str: item.str });
+              });
+              Object.keys(linesMap).map(Number).sort((a, b) => b - a).forEach(y => {
+                text += linesMap[y].sort((a, b) => a.x - b.x).map(it => it.str).join(" ") + "\n";
+              });
             }
           }
         } else {
@@ -2320,7 +2329,7 @@
         alert("Error reading PDF. You can paste the text directly in the Paste Box below.");
       } finally {
         uploadBtn.disabled = false;
-        statusEl.textContent = "Supports Digital Hindi/English PDFs & Scanned Pages";
+        statusEl.textContent = "High-Accuracy Hindi/Sanskrit OCR & English PDF Reader";
         e.target.value = "";
       }
     };
@@ -2337,6 +2346,11 @@
     function normalizeMultiScriptText(str) {
       const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
       let out = str.normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
+
+      // Fix common OCR option-label misreads at start of lines: 8) -> B), 0) -> D), |) or I) -> A)
+      out = out.replace(/(^|\n)\s*8\)\s+/g, '$1B) ');
+      out = out.replace(/(^|\n)\s*0\)\s+/g, '$1D) ');
+      out = out.replace(/(^|\n)\s*[\|I]\)\s+/g, '$1A) ');
 
       // Fix split option lines where option text wraps before/after B), C), D)
       out = out.replace(/([^\n])\n\s*([B-Db-dखगघ]\))\s*$/gm, '\n$2 $1');
@@ -2366,7 +2380,9 @@
       const keyMatch = normalized.match(keySplitRegex);
       if (keyMatch && keyMatch.index !== undefined) {
         questionSection = normalized.slice(0, keyMatch.index);
-        const answerSection = normalized.slice(keyMatch.index + keyMatch[0].length);
+        const answerSection = normalized.slice(keyMatch.index + keyMatch[0].length)
+          .replace(/(\d+\s*[\.\)\:\-]?\s*)8\b/g, '$1B')
+          .replace(/(\d+\s*[\.\)\:\-]?\s*)0\b/g, '$1D');
         const pairRegex = /Q?(\d+)\s*[\.\)\:\-]?\s*[\(\[]?([A-Da-dकखगघ])[\)\]]?/g;
         let m;
         while ((m = pairRegex.exec(answerSection)) !== null) {
