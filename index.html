@@ -235,6 +235,38 @@
     </div>
   </header>
 
+  <!-- MASTER ADMIN ROLE PREVIEW SWITCHER BAR (VISIBLE ONLY TO MASTER ADMIN) -->
+  <div id="adminRolePreviewBar" class="hidden bg-amber-500/10 border-b border-amber-500/30 px-3.5 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-[11px] font-extrabold text-amber-300">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span>MASTER ADMIN PREVIEW MODE:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="previewBtn-admin" onclick="switchMasterPreviewRole('admin')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 shadow transition">
+          Admin View
+        </button>
+        <button type="button" id="previewBtn-teacher" onclick="switchMasterPreviewRole('teacher')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700 hover:text-white transition">
+          Teacher View
+        </button>
+        <button type="button" id="previewBtn-student" onclick="switchMasterPreviewRole('student')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700 hover:text-white transition">
+          Student View
+        </button>
+        <select id="previewStudentClassSelect" onchange="updatePreviewStudentClass()" class="hidden px-2 py-1 rounded-lg bg-slate-950 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
+          <option value="Class 10">Class 10</option>
+          <option value="Class 9">Class 9</option>
+          <option value="Class 8">Class 8</option>
+          <option value="Class 7">Class 7</option>
+          <option value="Class 6">Class 6</option>
+          <option value="Class 5">Class 5</option>
+          <option value="Class 4">Class 4</option>
+          <option value="Class 3">Class 3</option>
+          <option value="Class 2">Class 2</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
   <!-- MAIN CONTAINER -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
@@ -360,7 +392,7 @@
       <div id="adminPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-5">
           <h3 class="text-base font-bold text-white mb-1">Add Verified Student</h3>
-          <p class="text-xs text-slate-400 mb-4">Register student with mobile number for OTP password recovery.</p>
+          <p class="text-xs text-slate-400 mb-4">Duplicate mobile numbers &amp; Login IDs are automatically blocked.</p>
           <form onsubmit="addStudentRecord(event, 'Master Admin')" class="space-y-3">
             <input type="text" id="adminSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <select id="adminSClass" required class="w-full px-3 py-2 rounded-xl input-dark text-xs">
@@ -661,7 +693,7 @@
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-5">
           <h3 class="text-base font-bold text-white mb-1">Add My Student</h3>
-          <p class="text-xs text-slate-400 mb-4">Only you and Master Admin can view the students you add here.</p>
+          <p class="text-xs text-slate-400 mb-4">If a student is already registered by another teacher, duplicate mobile numbers are automatically prevented.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
             <input type="text" id="teacherSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <select id="teacherSClass" required class="w-full px-3 py-2 rounded-xl input-dark text-xs">
@@ -1152,6 +1184,8 @@
 
     let selectedRole = 'student';
     window.currentUser = null;
+    let isMasterAdminSession = false;
+    let masterAdminProfile = null;
     let masterConfig = { loginId: 'Mksir', password: 'MKSir@2026', photoUrl: '' };
     let teachersList = [];
     let studentsList = [];
@@ -1276,6 +1310,71 @@
       });
     }
 
+    // ==================== MASTER ADMIN ROLE PREVIEW SWITCHER ====================
+    window.switchMasterPreviewRole = function(targetRole) {
+      if (!isMasterAdminSession) return;
+      closeSideMenu();
+      if (examTimerInterval) clearInterval(examTimerInterval);
+      activeExam = null;
+
+      ['admin', 'teacher', 'student'].forEach(r => {
+        const btn = document.getElementById('previewBtn-' + r);
+        btn.className = r === targetRole
+          ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 shadow transition"
+          : "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700 hover:text-white transition";
+      });
+
+      const classSel = document.getElementById('previewStudentClassSelect');
+      classSel.classList.toggle('hidden', targetRole !== 'student');
+
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('teacherView').classList.add('hidden');
+      document.getElementById('studentView').classList.add('hidden');
+
+      if (targetRole === 'admin') {
+        window.currentUser = { ...masterAdminProfile };
+        document.getElementById('headerUserName').textContent = "Master Admin";
+        document.getElementById('adminView').classList.remove('hidden');
+        switchAdminTab('teachers', true);
+      } else if (targetRole === 'teacher') {
+        window.currentUser = {
+          role: 'teacher',
+          id: 'master_preview_teacher',
+          name: 'Master Admin (Teacher View)',
+          loginId: masterConfig.loginId,
+          mobile: '9999999999',
+          photoUrl: masterConfig.photoUrl || ''
+        };
+        document.getElementById('headerUserName').textContent = "Teacher Preview";
+        document.getElementById('teacherView').classList.remove('hidden');
+        switchTeacherTab('create', true);
+      } else if (targetRole === 'student') {
+        const previewClass = classSel.value || 'Class 10';
+        window.currentUser = {
+          role: 'student',
+          id: 'master_preview_student',
+          name: 'Master Admin (Student View)',
+          studentClass: previewClass,
+          loginId: masterConfig.loginId,
+          mobile: '9999999999',
+          photoUrl: masterConfig.photoUrl || ''
+        };
+        selectedStudentSubjectFilter = 'ALL';
+        document.getElementById('headerUserName').textContent = `Student (${previewClass})`;
+        document.getElementById('studentView').classList.remove('hidden');
+        switchStudentTab('exams', true);
+      }
+      renderAllDashboards();
+    };
+
+    window.updatePreviewStudentClass = function() {
+      if (!isMasterAdminSession || !window.currentUser || window.currentUser.role !== 'student') return;
+      const newClass = document.getElementById('previewStudentClassSelect').value;
+      window.currentUser.studentClass = newClass;
+      document.getElementById('headerUserName').textContent = `Student (${newClass})`;
+      renderAllDashboards();
+    };
+
     // ==================== CLASS NORMALIZATION HELPER ====================
     function normalizeClassToken(val) {
       if (!val) return '';
@@ -1357,6 +1456,11 @@
     window.handleProfileDpUpload = async function(e) {
       const file = e.target.files[0];
       if (!file || !window.currentUser) return;
+      if (isMasterAdminSession && window.currentUser.role !== 'admin') {
+        alert("Switch back to Admin View to update Master Admin DP.");
+        e.target.value = "";
+        return;
+      }
       try {
         const compressedDataUrl = await compressImageToDataUrl(file, 150);
         const u = window.currentUser;
@@ -1367,6 +1471,7 @@
             photoUrl: compressedDataUrl
           });
           masterConfig.photoUrl = compressedDataUrl;
+          if (masterAdminProfile) masterAdminProfile.photoUrl = compressedDataUrl;
         } else {
           const collName = u.role === 'teacher' ? 'portal_teachers' : 'portal_students';
           await updateDoc(doc(db, collName, u.id), { photoUrl: compressedDataUrl });
@@ -1391,6 +1496,7 @@
 
     window.removeProfileDp = async function() {
       if (!window.currentUser) return;
+      if (isMasterAdminSession && window.currentUser.role !== 'admin') return;
       const u = window.currentUser;
       if (u.role === 'admin') {
         await setDoc(doc(db, "portal_settings", "master_admin"), {
@@ -1398,6 +1504,7 @@
           photoUrl: ''
         });
         masterConfig.photoUrl = '';
+        if (masterAdminProfile) masterAdminProfile.photoUrl = '';
       } else {
         const collName = u.role === 'teacher' ? 'portal_teachers' : 'portal_students';
         await updateDoc(doc(db, collName, u.id), { photoUrl: '' });
@@ -1432,7 +1539,6 @@
         ? Math.round(mySubs.reduce((acc, r) => acc + (Number(r.accuracy) || 0), 0) / count)
         : 0;
 
-      // Compute overall student rank across all students who attempted tests
       const studentTotals = {};
       resultsList.forEach(r => {
         if (!studentTotals[r.studentLoginId]) {
@@ -1481,12 +1587,12 @@
         metaBox.classList.add('hidden');
         statsStrip.classList.add('hidden');
       } else if (u.role === 'teacher') {
-        document.getElementById('drawerRoleTag').textContent = 'Teacher';
+        document.getElementById('drawerRoleTag').textContent = isMasterAdminSession ? 'Admin Preview (Teacher)' : 'Teacher';
         document.getElementById('drawerUserSub').textContent = 'Faculty Account';
         metaBox.classList.remove('hidden');
         statsStrip.classList.add('hidden');
       } else {
-        document.getElementById('drawerRoleTag').textContent = t.verifiedStudent;
+        document.getElementById('drawerRoleTag').textContent = isMasterAdminSession ? 'Admin Preview (Student)' : t.verifiedStudent;
         document.getElementById('drawerUserSub').textContent = u.studentClass ? `Class: ${u.studentClass}` : 'Student';
         metaBox.classList.remove('hidden');
         statsStrip.classList.remove('hidden');
@@ -1497,7 +1603,7 @@
         document.getElementById('statStripRank').textContent = st.rank;
       }
 
-      document.getElementById('drawerChangePassBtn').classList.toggle('hidden', u.role === 'admin');
+      document.getElementById('drawerChangePassBtn').classList.toggle('hidden', u.role === 'admin' || isMasterAdminSession);
 
       let menuItems = [];
       let bottomItems = [];
@@ -1686,16 +1792,19 @@
             masterConfig = { ...masterConfig, ...docSnap.data() };
             document.getElementById('newMasterId').value = masterConfig.loginId;
             document.getElementById('newMasterPass').value = masterConfig.password;
-            if (window.currentUser && window.currentUser.role === 'admin') {
-              window.currentUser.photoUrl = masterConfig.photoUrl || '';
-              syncAvatarUI();
+            if (isMasterAdminSession && masterAdminProfile) {
+              masterAdminProfile.photoUrl = masterConfig.photoUrl || '';
+              if (window.currentUser && window.currentUser.role === 'admin') {
+                window.currentUser.photoUrl = masterConfig.photoUrl || '';
+                syncAvatarUI();
+              }
             }
           }
         });
 
         onSnapshot(collection(db, "portal_teachers"), (snap) => {
           teachersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (window.currentUser && window.currentUser.role === 'teacher') {
+          if (!isMasterAdminSession && window.currentUser && window.currentUser.role === 'teacher') {
             const me = teachersList.find(t => t.id === window.currentUser.id);
             if (me) {
               window.currentUser = { role: 'teacher', ...me };
@@ -1707,7 +1816,7 @@
 
         onSnapshot(collection(db, "portal_students"), (snap) => {
           studentsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (window.currentUser && window.currentUser.role === 'student') {
+          if (!isMasterAdminSession && window.currentUser && window.currentUser.role === 'student') {
             const me = studentsList.find(s => s.id === window.currentUser.id);
             if (me) {
               window.currentUser = { role: 'student', ...me };
@@ -1793,7 +1902,9 @@
       const idVal = document.getElementById('secretAdminId').value.trim();
       const passVal = document.getElementById('secretAdminPass').value.trim();
       if (idVal === masterConfig.loginId && passVal === masterConfig.password) {
-        window.currentUser = { role: 'admin', name: 'Master Admin', loginId: idVal, photoUrl: masterConfig.photoUrl || '' };
+        isMasterAdminSession = true;
+        masterAdminProfile = { role: 'admin', name: 'Master Admin', loginId: idVal, photoUrl: masterConfig.photoUrl || '' };
+        window.currentUser = { ...masterAdminProfile };
         closeAdminModal();
         enterPortal();
       } else {
@@ -1812,6 +1923,8 @@
       if (selectedRole === 'teacher') {
         const found = teachersList.find(t => t.loginId === idVal && t.password === passVal);
         if (found) {
+          isMasterAdminSession = false;
+          masterAdminProfile = null;
           window.currentUser = { role: 'teacher', ...found };
           await writeAuditLog(
             `${found.name} (Teacher)`,
@@ -1825,6 +1938,8 @@
       } else if (selectedRole === 'student') {
         const found = studentsList.find(s => s.loginId === idVal && s.password === passVal);
         if (found) {
+          isMasterAdminSession = false;
+          masterAdminProfile = null;
           window.currentUser = { role: 'student', ...found };
           selectedStudentSubjectFilter = 'ALL';
           await writeAuditLog(
@@ -1851,14 +1966,15 @@
       chip.classList.remove('hidden');
       chip.classList.add('flex');
 
+      const previewBar = document.getElementById('adminRolePreviewBar');
+      previewBar.classList.toggle('hidden', !isMasterAdminSession);
+
       syncAvatarUI();
       applyLanguageUI();
       pushNavState({ screen: 'dashboard', role: window.currentUser.role });
 
       if (window.currentUser.role === 'admin') {
-        document.getElementById('headerUserName').textContent = "Master Admin";
-        document.getElementById('adminView').classList.remove('hidden');
-        switchAdminTab('teachers', true);
+        switchMasterPreviewRole('admin');
       } else if (window.currentUser.role === 'teacher') {
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('teacherView').classList.remove('hidden');
@@ -1872,7 +1988,7 @@
     }
 
     window.logout = async function() {
-      if (window.currentUser && window.currentUser.role !== 'admin') {
+      if (window.currentUser && !isMasterAdminSession) {
         const roleLabel = window.currentUser.role === 'teacher' ? 'Teacher' : 'Student';
         await writeAuditLog(
           `${window.currentUser.name} (${roleLabel})`,
@@ -1882,10 +1998,13 @@
         );
       }
       window.currentUser = null;
+      isMasterAdminSession = false;
+      masterAdminProfile = null;
       activeExam = null;
       selectedStudentSubjectFilter = 'ALL';
       closeSideMenu();
       if (examTimerInterval) clearInterval(examTimerInterval);
+      document.getElementById('adminRolePreviewBar').classList.add('hidden');
       document.getElementById('adminView').classList.add('hidden');
       document.getElementById('teacherView').classList.add('hidden');
       document.getElementById('studentView').classList.add('hidden');
@@ -1961,7 +2080,7 @@
 
     // ==================== IN-APP PASSWORD UPDATE ====================
     window.openInAppPasswordModal = function() {
-      if (!window.currentUser || window.currentUser.role === 'admin') return;
+      if (!window.currentUser || window.currentUser.role === 'admin' || isMasterAdminSession) return;
       document.getElementById('inAppNewId').value = window.currentUser.loginId;
       document.getElementById('inAppNewPass').value = '';
       document.getElementById('inAppPassError').classList.add('hidden');
@@ -1975,7 +2094,7 @@
 
     window.handleInAppCredentialSave = async function(e) {
       e.preventDefault();
-      if (!window.currentUser) return;
+      if (!window.currentUser || isMasterAdminSession) return;
       const newId = document.getElementById('inAppNewId').value.trim();
       const newPass = document.getElementById('inAppNewPass').value.trim();
       const err = document.getElementById('inAppPassError');
@@ -2025,7 +2144,12 @@
       const loginId = document.getElementById('tLoginId').value.trim();
       const password = document.getElementById('tPassword').value.trim();
 
-      if (teachersList.some(t => t.loginId === loginId)) {
+      if (teachersList.some(t => t.mobile === mobile)) {
+        const existingT = teachersList.find(t => t.mobile === mobile);
+        alert(`Duplicate Mobile Number! This mobile number is already registered with teacher "${existingT.name}" (ID: ${existingT.loginId}).`);
+        return;
+      }
+      if (teachersList.some(t => t.loginId.toLowerCase() === loginId.toLowerCase())) {
         alert("This Login ID already exists for another teacher.");
         return;
       }
@@ -2054,6 +2178,7 @@
       alert("Master Admin Login ID & Password updated successfully!");
     };
 
+    // ==================== ADD STUDENT WITH DUPLICATE MOBILE & ID PROTECTION ====================
     window.addStudentRecord = async function(e, addedByLabel) {
       e.preventDefault();
       const isAdmin = addedByLabel === 'Master Admin';
@@ -2065,8 +2190,22 @@
       const loginId = document.getElementById(prefix + 'Id').value.trim();
       const password = document.getElementById(prefix + 'Pass').value.trim();
 
-      if (studentsList.some(s => s.loginId === loginId)) {
-        alert("This Student Login ID is already in use.");
+      // 1. Check Duplicate Mobile Number across entire database
+      const duplicateMobileStudent = studentsList.find(s => String(s.mobile || '').trim() === mobile);
+      if (duplicateMobileStudent) {
+        alert(
+          `⚠️ यह मोबाइल नंबर (${mobile}) पहले से पोर्टल पर रजिस्टर्ड है!\n\n` +
+          `• छात्र का नाम: ${duplicateMobileStudent.name}\n` +
+          `• कक्षा: ${duplicateMobileStudent.studentClass || 'N/A'}\n` +
+          `• जोड़ा गया: ${duplicateMobileStudent.addedBy || 'Admin'}\n\n` +
+          `एक ही छात्र की दो ID बनाने की जरूरत नहीं है। आप सीधे ${duplicateMobileStudent.studentClass || 'इस कक्षा'} के लिए टेस्ट पब्लिश कर सकते हैं—यह छात्र अपने आप आपका टेस्ट देख लेगा।`
+        );
+        return;
+      }
+
+      // 2. Check Duplicate Login ID (case-insensitive)
+      if (studentsList.some(s => String(s.loginId || '').trim().toLowerCase() === loginId.toLowerCase())) {
+        alert("This Student Login ID is already in use. Please choose a different Login ID.");
         return;
       }
 
@@ -2656,6 +2795,11 @@
     };
 
     window.startStudentExam = async function(testId) {
+      if (isMasterAdminSession) {
+        alert("You are in Master Admin Student Preview Mode. Test submission is disabled in preview so real leaderboard rankings remain clean.");
+        return;
+      }
+
       const alreadySubmitted = resultsList.find(r => r.testId === testId && r.studentLoginId === window.currentUser.loginId);
       if (alreadySubmitted) {
         viewCompletedResult(testId);
@@ -3113,7 +3257,6 @@
         </tr>
       `).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No submissions yet.</td></tr>`;
 
-      // Admin Notices & Notes Lists
       document.getElementById('adminNoticesList').innerHTML = noticesList.map(n => `
         <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
           <div>
@@ -3138,9 +3281,9 @@
 
       if (window.currentUser && window.currentUser.role === 'teacher') {
         const myAddedByTag = `${window.currentUser.name} (Teacher)`;
-        const myStudents = studentsList.filter(s =>
-          s.addedById === window.currentUser.id || s.addedBy === myAddedByTag
-        );
+        const myStudents = isMasterAdminSession
+          ? studentsList
+          : studentsList.filter(s => s.addedById === window.currentUser.id || s.addedBy === myAddedByTag);
 
         document.getElementById('teacherStudentsTable').innerHTML = myStudents.map(s => `
           <tr>
@@ -3154,7 +3297,7 @@
           </tr>
         `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">You have not added any students yet.</td></tr>`;
 
-        const myNotices = noticesList.filter(n => n.authorId === window.currentUser.id);
+        const myNotices = isMasterAdminSession ? noticesList : noticesList.filter(n => n.authorId === window.currentUser.id);
         document.getElementById('teacherNoticesList').innerHTML = myNotices.map(n => `
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
             <div>
@@ -3165,7 +3308,7 @@
           </div>
         `).join('') || `<div class="text-xs text-slate-500 text-center py-2">No notices posted by you yet.</div>`;
 
-        const myNotes = notesList.filter(n => n.authorId === window.currentUser.id);
+        const myNotes = isMasterAdminSession ? notesList : notesList.filter(n => n.authorId === window.currentUser.id);
         document.getElementById('teacherNotesList').innerHTML = myNotes.map(n => `
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
             <div>
@@ -3176,7 +3319,7 @@
           </div>
         `).join('') || `<div class="text-xs text-slate-500 text-center py-2">No notes uploaded by you yet.</div>`;
 
-        const myTests = testsList.filter(t => t.teacherId === window.currentUser.id);
+        const myTests = isMasterAdminSession ? testsList : testsList.filter(t => t.teacherId === window.currentUser.id);
         document.getElementById('teacherMyTestsTable').innerHTML = myTests.map(t => `
           <tr>
             <td class="py-2.5 px-2 font-bold text-white">${t.title}</td>
