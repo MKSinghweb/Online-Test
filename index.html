@@ -51,6 +51,13 @@
     #sideMenuDrawer {
       transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
@@ -314,7 +321,17 @@
           <p class="text-xs text-slate-400 mb-4">Register student with mobile number for OTP password recovery.</p>
           <form onsubmit="addStudentRecord(event, 'Master Admin')" class="space-y-3">
             <input type="text" id="adminSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <input type="text" id="adminSClass" required placeholder="Class / Batch (e.g. Class 10)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <select id="adminSClass" required class="w-full px-3 py-2 rounded-xl input-dark text-xs">
+              <option value="Class 10">Class 10</option>
+              <option value="Class 9">Class 9</option>
+              <option value="Class 8">Class 8</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 5">Class 5</option>
+              <option value="Class 4">Class 4</option>
+              <option value="Class 3">Class 3</option>
+              <option value="Class 2">Class 2</option>
+            </select>
             <input type="tel" id="adminSMobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="adminSId" required placeholder="Assign Login ID" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="adminSPass" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -349,6 +366,7 @@
             <thead>
               <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
                 <th class="py-2.5 px-2">Test Title</th>
+                <th class="py-2.5 px-2">Class</th>
                 <th class="py-2.5 px-2">Subject</th>
                 <th class="py-2.5 px-2">Created By</th>
                 <th class="py-2.5 px-2">Questions</th>
@@ -435,10 +453,25 @@
               <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Test Title</label>
               <input type="text" id="testTitleInput" placeholder="e.g. Trigonometry Chapter 8" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Target Class</label>
+                <select id="testTargetClassSelect" class="w-full px-2.5 py-2 rounded-xl input-dark text-xs font-semibold text-amber-300">
+                  <option value="All Classes">All Classes</option>
+                  <option value="Class 10">Class 10</option>
+                  <option value="Class 9">Class 9</option>
+                  <option value="Class 8">Class 8</option>
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 6">Class 6</option>
+                  <option value="Class 5">Class 5</option>
+                  <option value="Class 4">Class 4</option>
+                  <option value="Class 3">Class 3</option>
+                  <option value="Class 2">Class 2</option>
+                </select>
+              </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Subject</label>
-                <select id="testSubjectSelect" class="w-full px-3 py-2 rounded-xl input-dark text-xs">
+                <select id="testSubjectSelect" class="w-full px-2.5 py-2 rounded-xl input-dark text-xs">
                   <option value="Mathematics">Mathematics</option>
                   <option value="Science">Science</option>
                   <option value="Social Science">Social Science</option>
@@ -449,8 +482,8 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Duration (Mins)</label>
-                <input type="number" id="testDurationInput" value="15" min="1" max="180" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Mins</label>
+                <input type="number" id="testDurationInput" value="15" min="1" max="180" class="w-full px-2.5 py-2 rounded-xl input-dark text-xs" />
               </div>
             </div>
           </div>
@@ -523,7 +556,17 @@
           <p class="text-xs text-slate-400 mb-4">Only you and Master Admin can view the students you add here.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
             <input type="text" id="teacherSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <input type="text" id="teacherSClass" required placeholder="Class / Batch (e.g. Class 10)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <select id="teacherSClass" required class="w-full px-3 py-2 rounded-xl input-dark text-xs">
+              <option value="Class 10">Class 10</option>
+              <option value="Class 9">Class 9</option>
+              <option value="Class 8">Class 8</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 5">Class 5</option>
+              <option value="Class 4">Class 4</option>
+              <option value="Class 3">Class 3</option>
+              <option value="Class 2">Class 2</option>
+            </select>
             <input type="tel" id="teacherSMobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="teacherSId" required placeholder="Assign Login ID" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="teacherSPass" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -556,6 +599,7 @@
             <thead>
               <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
                 <th class="py-2.5 px-2">Test Title</th>
+                <th class="py-2.5 px-2">Class</th>
                 <th class="py-2.5 px-2">Subject</th>
                 <th class="py-2.5 px-2">Questions</th>
                 <th class="py-2.5 px-2">Duration</th>
@@ -591,8 +635,44 @@
     </section>
 
     <!-- ==================== 4. STUDENT DASHBOARD ==================== -->
-    <section id="studentView" class="hidden space-y-6">
-      <div id="studentPanel-exams" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <section id="studentView" class="hidden space-y-5">
+      <!-- STUDENT EXAMS VIEW (WITH AUTO CLASS FILTER + SUBJECT PILLS + PENDING/COMPLETED SPLIT) -->
+      <div id="studentPanel-exams" class="space-y-5">
+        <!-- Class Banner + Subject Filter Pills -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span class="text-xs font-bold text-white">Your Class: <span id="studentActiveClassBadge" class="text-amber-400">All Classes</span></span>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+              <input type="checkbox" id="showAllClassesToggle" onchange="renderStudentExamsView()" class="rounded accent-indigo-500" />
+              <span>Show all classes</span>
+            </label>
+          </div>
+
+          <!-- Horizontal Subject Filter Pills -->
+          <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <!-- Pending / Available Tests -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Available Tests to Attempt</h3>
+            <span id="pendingTestsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
+          </div>
+          <div id="studentPendingExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Completed Tests -->
+        <div id="studentCompletedSection" class="hidden space-y-3 pt-2 border-t border-slate-800/80">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Completed Tests &amp; Answer Keys</h3>
+            <span id="completedTestsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0</span>
+          </div>
+          <div id="studentCompletedExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
 
       <!-- ACTIVE EXAM RUNNER -->
       <div id="examRunnerBox" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-5 max-w-3xl mx-auto">
@@ -872,6 +952,26 @@
     let lastSubmissionData = null;
     let pendingOtpData = null;
     let isHandlingBack = false;
+    let selectedStudentSubjectFilter = 'ALL';
+
+    // ==================== CLASS NORMALIZATION HELPER ====================
+    function normalizeClassToken(val) {
+      if (!val) return '';
+      const str = String(val).trim().toLowerCase();
+      if (str.includes('all')) return 'ALL';
+      const numMatch = str.match(/\d+/);
+      if (numMatch) return 'CLASS_' + numMatch[0];
+      return str.replace(/\s+/g, '_');
+    }
+
+    function doesTestMatchStudentClass(testObj, studentObj) {
+      if (!testObj || !studentObj) return true;
+      const testClassNorm = normalizeClassToken(testObj.targetClass || 'All Classes');
+      if (!testClassNorm || testClassNorm === 'ALL') return true;
+      const studentClassNorm = normalizeClassToken(studentObj.studentClass || '');
+      if (!studentClassNorm) return true;
+      return testClassNorm === studentClassNorm;
+    }
 
     // ==================== PROFILE DP COMPRESSION & UPLOAD ====================
     function compressImageToDataUrl(file, size = 150) {
@@ -1335,6 +1435,7 @@
         const found = studentsList.find(s => s.loginId === idVal && s.password === passVal);
         if (found) {
           window.currentUser = { role: 'student', ...found };
+          selectedStudentSubjectFilter = 'ALL';
           await writeAuditLog(
             `${found.name} (Student)`,
             "Student Login",
@@ -1373,6 +1474,8 @@
       } else {
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('studentView').classList.remove('hidden');
+        const toggleEl = document.getElementById('showAllClassesToggle');
+        if (toggleEl) toggleEl.checked = false;
         switchStudentTab('exams', true);
       }
       renderAllDashboards();
@@ -1390,6 +1493,7 @@
       }
       window.currentUser = null;
       activeExam = null;
+      selectedStudentSubjectFilter = 'ALL';
       closeSideMenu();
       if (examTimerInterval) clearInterval(examTimerInterval);
       document.getElementById('adminView').classList.add('hidden');
@@ -1776,6 +1880,7 @@
 
     window.publishTeacherTest = async function() {
       const title = document.getElementById('testTitleInput').value.trim();
+      const targetClass = document.getElementById('testTargetClassSelect').value;
       const selectedSubject = document.getElementById('testSubjectSelect').value;
       const duration = parseInt(document.getElementById('testDurationInput').value, 10) || 15;
       if (!title) {
@@ -1789,6 +1894,7 @@
 
       await addDoc(collection(db, "portal_tests"), {
         title,
+        targetClass,
         duration,
         subject: selectedSubject,
         teacherId: window.currentUser.id,
@@ -1797,11 +1903,11 @@
         createdAt: Date.now()
       });
 
-      await writeAuditLog(`${window.currentUser.name} (Teacher)`, "Test Published", `Title: ${title} (${selectedSubject}) | Questions: ${draftQuestions.length}`, "ACCOUNT_ADMIN");
+      await writeAuditLog(`${window.currentUser.name} (Teacher)`, "Test Published", `Title: ${title} (${targetClass} • ${selectedSubject}) | Questions: ${draftQuestions.length}`, "ACCOUNT_ADMIN");
       draftQuestions = [];
       document.getElementById('testTitleInput').value = '';
       renderDraftQuestions();
-      alert("Test published live for all students!");
+      alert(`Test published live for ${targetClass}!`);
     };
 
     window.deleteTest = async function(testId, title) {
@@ -1845,6 +1951,126 @@
       `).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No student submissions on your tests yet.</td></tr>`;
     };
 
+    // ==================== STUDENT EXAMS VIEW (CLASS FILTER + SUBJECT PILLS) ====================
+    window.setStudentSubjectFilter = function(subj) {
+      selectedStudentSubjectFilter = subj;
+      renderStudentExamsView();
+    };
+
+    function buildStudentTestCardHtml(test, myAttempt) {
+      const classTag = test.targetClass || 'All Classes';
+      return `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${test.subject}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">${classTag}</span>
+              </div>
+              <span class="text-[11px] text-slate-400">${test.duration} Mins</span>
+            </div>
+            <h4 class="text-base font-extrabold text-white">${test.title}</h4>
+            <p class="text-xs text-slate-400 mt-1">By ${test.teacherName} &bull; ${test.questions?.length || 0} Questions</p>
+          </div>
+          ${myAttempt ? `
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-lg px-3 py-1.5 text-center">
+                Completed &bull; Score: ${myAttempt.score}/${myAttempt.total} (${myAttempt.accuracy}%)
+              </div>
+              <button onclick="viewCompletedResult('${test.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-indigo-300 border border-slate-700">
+                View Answer Sheet &amp; PDF &rarr;
+              </button>
+            </div>
+          ` : `
+            <button onclick="startStudentExam('${test.id}')" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">
+              Start Test &rarr;
+            </button>
+          `}
+        </div>
+      `;
+    }
+
+    window.renderStudentExamsView = function() {
+      if (!window.currentUser || window.currentUser.role !== 'student') return;
+
+      const u = window.currentUser;
+      const showAllClasses = document.getElementById('showAllClassesToggle')?.checked || false;
+      document.getElementById('studentActiveClassBadge').textContent = showAllClasses
+        ? `All Classes (Your Class: ${u.studentClass || 'N/A'})`
+        : (u.studentClass || 'All Classes');
+
+      // 1. Filter by Student's Class (unless "Show all classes" is checked)
+      const classMatchedTests = showAllClasses
+        ? [...testsList]
+        : testsList.filter(t => doesTestMatchStudentClass(t, u));
+
+      // 2. Build Subject Filter Pills dynamically from class-matched tests
+      const subjectCounts = {};
+      classMatchedTests.forEach(t => {
+        const s = t.subject || 'General';
+        subjectCounts[s] = (subjectCounts[s] || 0) + 1;
+      });
+      const subjects = Object.keys(subjectCounts);
+
+      if (selectedStudentSubjectFilter !== 'ALL' && !subjectCounts[selectedStudentSubjectFilter]) {
+        selectedStudentSubjectFilter = 'ALL';
+      }
+
+      const pillsContainer = document.getElementById('studentSubjectPills');
+      const allPillHtml = `
+        <button type="button" onclick="setStudentSubjectFilter('ALL')"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${selectedStudentSubjectFilter === 'ALL'
+            ? 'bg-indigo-600 border-indigo-400 text-white shadow'
+            : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white'}">
+          All (${classMatchedTests.length})
+        </button>
+      `;
+      const subjPillsHtml = subjects.map(s => `
+        <button type="button" onclick="setStudentSubjectFilter('${s.replace(/'/g, "\\'")}')"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${selectedStudentSubjectFilter === s
+            ? 'bg-indigo-600 border-indigo-400 text-white shadow'
+            : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white'}">
+          ${s} (${subjectCounts[s]})
+        </button>
+      `).join('');
+      pillsContainer.innerHTML = allPillHtml + subjPillsHtml;
+
+      // 3. Apply Subject Filter
+      const finalFilteredTests = selectedStudentSubjectFilter === 'ALL'
+        ? classMatchedTests
+        : classMatchedTests.filter(t => (t.subject || 'General') === selectedStudentSubjectFilter);
+
+      // 4. Separate Pending vs Completed Tests
+      const pendingTests = [];
+      const completedTests = [];
+      finalFilteredTests.forEach(test => {
+        const myAttempt = resultsList.find(r => r.testId === test.id && r.studentLoginId === u.loginId);
+        if (myAttempt) {
+          completedTests.push({ test, myAttempt });
+        } else {
+          pendingTests.push({ test, myAttempt: null });
+        }
+      });
+
+      document.getElementById('pendingTestsCountBadge').textContent = pendingTests.length;
+      document.getElementById('studentPendingExamsGrid').innerHTML = pendingTests.length > 0
+        ? pendingTests.map(item => buildStudentTestCardHtml(item.test, null)).join('')
+        : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
+            No pending tests for <strong class="text-white">${u.studentClass || 'your class'}</strong>${selectedStudentSubjectFilter !== 'ALL' ? ` in <strong class="text-indigo-300">${selectedStudentSubjectFilter}</strong>` : ''}.
+          </div>`;
+
+      const completedSection = document.getElementById('studentCompletedSection');
+      document.getElementById('completedTestsCountBadge').textContent = completedTests.length;
+      if (completedTests.length > 0) {
+        completedSection.classList.remove('hidden');
+        document.getElementById('studentCompletedExamsGrid').innerHTML = completedTests
+          .map(item => buildStudentTestCardHtml(item.test, item.myAttempt))
+          .join('');
+      } else {
+        completedSection.classList.add('hidden');
+      }
+    };
+
     // ==================== STUDENT EXAM FLOW ====================
     window.switchStudentTab = function(tab, skipHistory) {
       document.getElementById('examRunnerBox').classList.add('hidden');
@@ -1854,7 +2080,9 @@
       document.getElementById('studentPanel-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
 
       renderRoleNavigationMenu(tab);
-      if (tab === 'leaderboard') {
+      if (tab === 'exams') {
+        renderStudentExamsView();
+      } else if (tab === 'leaderboard') {
         renderStudentLeaderboard();
         if (!skipHistory) pushNavState({ screen: 'student_leaderboard' });
       }
@@ -2291,6 +2519,7 @@
       document.getElementById('adminTestsTable').innerHTML = testsList.map(test => `
         <tr>
           <td class="py-2.5 px-2 font-bold text-white">${test.title}</td>
+          <td class="py-2.5 px-2 text-amber-300 font-semibold">${test.targetClass || 'All Classes'}</td>
           <td class="py-2.5 px-2 text-indigo-300">${test.subject}</td>
           <td class="py-2.5 px-2 text-slate-300">${test.teacherName}</td>
           <td class="py-2.5 px-2">${test.questions?.length || 0} Qs</td>
@@ -2299,7 +2528,7 @@
             <button onclick="deleteTest('${test.id}', '${test.title}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No tests published yet.</td></tr>`;
+      `).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No tests published yet.</td></tr>`;
 
       document.getElementById('adminResultsTable').innerHTML = resultsList.map(r => `
         <tr>
@@ -2337,6 +2566,7 @@
         document.getElementById('teacherMyTestsTable').innerHTML = myTests.map(t => `
           <tr>
             <td class="py-2.5 px-2 font-bold text-white">${t.title}</td>
+            <td class="py-2.5 px-2 text-amber-300 font-semibold">${t.targetClass || 'All Classes'}</td>
             <td class="py-2.5 px-2 text-indigo-300">${t.subject}</td>
             <td class="py-2.5 px-2">${t.questions?.length || 0} Qs</td>
             <td class="py-2.5 px-2">${t.duration} mins</td>
@@ -2344,52 +2574,24 @@
               <button onclick="deleteTest('${t.id}', '${t.title}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
             </td>
           </tr>
-        `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">You have not published any tests yet.</td></tr>`;
+        `).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-500">You have not published any tests yet.</td></tr>`;
 
         const tFilterSel = document.getElementById('teacherLeaderboardFilter');
         const currentTFilter = tFilterSel.value;
         tFilterSel.innerHTML = `<option value="ALL">All My Tests Combined</option>` +
-          myTests.map(t => `<option value="${t.id}">${t.title} (${t.subject})</option>`).join('');
+          myTests.map(t => `<option value="${t.id}">${t.title} (${t.targetClass || 'All'} • ${t.subject})</option>`).join('');
         tFilterSel.value = currentTFilter || 'ALL';
         renderTeacherLeaderboard();
       }
 
       if (window.currentUser && window.currentUser.role === 'student') {
-        const examsGrid = document.getElementById('studentPanel-exams');
-        examsGrid.innerHTML = testsList.map(test => {
-          const myAttempt = resultsList.find(r => r.testId === test.id && r.studentLoginId === window.currentUser.loginId);
-          return `
-            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${test.subject}</span>
-                  <span class="text-[11px] text-slate-400">${test.duration} Mins</span>
-                </div>
-                <h4 class="text-base font-extrabold text-white">${test.title}</h4>
-                <p class="text-xs text-slate-400 mt-1">By ${test.teacherName} &bull; ${test.questions?.length || 0} Questions</p>
-              </div>
-              ${myAttempt ? `
-                <div class="space-y-2">
-                  <div class="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-lg px-3 py-1.5 text-center">
-                    Completed &bull; Score: ${myAttempt.score}/${myAttempt.total} (${myAttempt.accuracy}%)
-                  </div>
-                  <button onclick="viewCompletedResult('${test.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-indigo-300 border border-slate-700">
-                    View Answer Sheet &amp; PDF &rarr;
-                  </button>
-                </div>
-              ` : `
-                <button onclick="startStudentExam('${test.id}')" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">
-                  Start Test &rarr;
-                </button>
-              `}
-            </div>
-          `;
-        }).join('') || `<div class="col-span-full text-center py-10 text-xs text-slate-400">No active tests published yet.</div>`;
+        renderStudentExamsView();
 
+        const classTests = testsList.filter(t => doesTestMatchStudentClass(t, window.currentUser));
         const filterSel = document.getElementById('leaderboardTestFilter');
         const currentFilter = filterSel.value;
         filterSel.innerHTML = `<option value="ALL">All Tests Combined</option>` +
-          testsList.map(t => `<option value="${t.id}">${t.title} (${t.subject})</option>`).join('');
+          classTests.map(t => `<option value="${t.id}">${t.title} (${t.subject})</option>`).join('');
         filterSel.value = currentFilter || 'ALL';
         renderStudentLeaderboard();
       }
