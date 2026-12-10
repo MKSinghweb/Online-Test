@@ -529,9 +529,25 @@
                 <option value="General Knowledge">General Knowledge</option>
               </select>
             </div>
-            <input type="url" id="adminNoteLink" placeholder="Google Drive / PDF Link (Optional)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+
+            <!-- Direct PDF File Upload Box (Max 700 KB) -->
+            <div class="p-3 rounded-xl border border-dashed border-emerald-500/40 bg-slate-900/60 space-y-1">
+              <input type="file" id="adminNotePdfInput" accept="application/pdf,.pdf" onchange="handleNotePdfSelect(event, 'admin')" class="hidden" />
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="document.getElementById('adminNotePdfInput').click()" class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 text-xs font-bold transition">
+                  Upload PDF Notes
+                </button>
+                <span id="adminNotePdfName" class="text-[11px] text-slate-300 truncate flex-1">No PDF selected</span>
+                <button type="button" id="adminNotePdfClearBtn" onclick="clearSelectedNotePdf('admin')" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-bold">Remove</button>
+              </div>
+              <p class="text-[10px] text-amber-300/90 leading-snug">
+                * 700 KB se kam ka PDF hi upload karein (700 KB se bada PDF upload nahi hoga; badi file ke liye neeche Google Drive Link dalein).
+              </p>
+            </div>
+
+            <input type="url" id="adminNoteLink" placeholder="Google Drive / External PDF Link (Optional)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <textarea id="adminNoteSummary" rows="2" required placeholder="Key points, formulas, or description..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Add Study Note</button>
+            <button type="submit" id="adminNoteSubmitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Add Study Note</button>
           </form>
           <div id="adminNotesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
         </div>
@@ -631,14 +647,14 @@
           <div class="p-3.5 rounded-xl border border-dashed border-indigo-500/40 bg-slate-900/50 text-center space-y-1.5">
             <input type="file" id="pdfUploadInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" class="hidden" />
             <button type="button" id="uploadFileBtn" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
-              Upload PDF or TXT Question File
+              Upload English PDF or .TXT File
             </button>
-            <p id="ocrStatusText" class="text-[11px] text-slate-400">Universal Hindi/Sanskrit &amp; English PDF Extractor</p>
+            <p id="ocrStatusText" class="text-[11px] text-slate-400">For Hindi, Sanskrit &amp; Math: Use Paste Box below for 100% accuracy</p>
           </div>
 
           <div class="pt-2 border-t border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-300">Or Paste Questions Directly (100% Exact Text):</span>
+              <span class="text-xs font-bold text-emerald-300">Paste Questions Directly (Best for Hindi/Math/Sanskrit):</span>
               <button type="button" onclick="document.getElementById('bulkPasteInput').value=''" class="text-[11px] text-slate-400 hover:text-white">Clear Box</button>
             </div>
             <textarea id="bulkPasteInput" rows="3" placeholder="Paste questions here (e.g. Q1. / 1. / प्रश्न 1. with A), (A), क) & Answer Key)..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
@@ -763,7 +779,7 @@
         </div>
 
         <div class="glass-card rounded-2xl p-5 space-y-4">
-          <h3 class="text-base font-bold text-white">Upload Study Notes / PDF Links</h3>
+          <h3 class="text-base font-bold text-white">Upload Study Notes / PDF Files</h3>
           <form onsubmit="publishNoteItem(event, currentUser.name)" class="space-y-3">
             <input type="text" id="teacherNoteTitle" required placeholder="Note Title (e.g. Important Formulas PDF)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <div class="grid grid-cols-2 gap-2">
@@ -789,9 +805,25 @@
                 <option value="General Knowledge">General Knowledge</option>
               </select>
             </div>
+
+            <!-- Direct PDF File Upload Box (Max 700 KB) -->
+            <div class="p-3 rounded-xl border border-dashed border-emerald-500/40 bg-slate-900/60 space-y-1">
+              <input type="file" id="teacherNotePdfInput" accept="application/pdf,.pdf" onchange="handleNotePdfSelect(event, 'teacher')" class="hidden" />
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="document.getElementById('teacherNotePdfInput').click()" class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 text-xs font-bold transition">
+                  Upload PDF Notes
+                </button>
+                <span id="teacherNotePdfName" class="text-[11px] text-slate-300 truncate flex-1">No PDF selected</span>
+                <button type="button" id="teacherNotePdfClearBtn" onclick="clearSelectedNotePdf('teacher')" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-bold">Remove</button>
+              </div>
+              <p class="text-[10px] text-amber-300/90 leading-snug">
+                * 700 KB se kam ka PDF hi upload karein (700 KB se bada PDF upload nahi hoga; badi file ke liye neeche Google Drive Link dalein).
+              </p>
+            </div>
+
             <input type="url" id="teacherNoteLink" placeholder="PDF / Google Drive Link (Optional)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <textarea id="teacherNoteSummary" rows="2" required placeholder="Write short notes, key points, or instructions..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Share Study Note</button>
+            <button type="submit" id="teacherNoteSubmitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Share Study Note</button>
           </form>
           <div id="teacherNotesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
         </div>
@@ -905,7 +937,7 @@
         <div class="glass-card rounded-2xl p-5">
           <div class="mb-4">
             <h3 data-i18n="notesTitle" class="text-lg font-extrabold text-white">Study Material &amp; PDF Notes</h3>
-            <p data-i18n="notesSub" class="text-xs text-slate-400">Chapter notes, formulas, and answer keys shared by your teachers.</p>
+            <p data-i18n="notesSub" class="text-xs text-slate-400">Chapter notes, formulas, and PDFs shared by your teachers.</p>
           </div>
           <div id="studentNotesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
@@ -1251,6 +1283,12 @@
     let currentLang = localStorage.getItem('lakshya_lang') || 'en';
     let currentStudentTab = 'exams';
 
+    // Stores selected Note PDF payload (max 700 KB) before publishing
+    let pendingNotePdfs = {
+      admin: null,
+      teacher: null
+    };
+
     // ==================== BILINGUAL DICTIONARY ====================
     const i18nDict = {
       en: {
@@ -1280,7 +1318,7 @@
         myResultsTitle: "My Results & Test History",
         myResultsSub: "Review your past scores, answer keys, and download official PDF scorecards.",
         notesTitle: "Study Material & PDF Notes",
-        notesSub: "Chapter notes, formulas, and answer keys shared by your teachers.",
+        notesSub: "Chapter notes, formulas, and PDFs shared by your teachers.",
         noticesTitle: "Notice Board & Upcoming Tests",
         noticesSub: "Latest announcements, upcoming exam schedules, and coaching updates.",
         leaderboardTitle: "Live Leaderboard"
@@ -1312,7 +1350,7 @@
         myResultsTitle: "मेरे परिणाम और पिछले टेस्ट",
         myResultsSub: "अपने पुराने स्कोर, सही-गलत उत्तर और PDF मार्कशीट यहाँ देखें।",
         notesTitle: "स्टडी मटेरियल और PDF नोट्स",
-        notesSub: "शिक्षकों द्वारा साझा किए गए अध्याय नोट्स, सूत्र और उत्तर कुंजी।",
+        notesSub: "शिक्षकों द्वारा साझा किए गए अध्याय नोट्स, सूत्र और PDF यहाँ डाउनलोड करें।",
         noticesTitle: "सूचना पट्ट और आगामी टेस्ट",
         noticesSub: "कोचिंग की ताज़ा सूचनाएं, आगामी परीक्षा समय-सारणी और अपडेट्स।",
         leaderboardTitle: "लाइव लीडरबोर्ड"
@@ -2064,6 +2102,58 @@
       pushNavState({ screen: 'login' });
     };
 
+    // ==================== DIRECT NOTE PDF UPLOAD (MAX 700 KB) & DOWNLOAD ====================
+    window.handleNotePdfSelect = function(e, rolePrefix) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const maxBytes = 700 * 1024; // 700 KB limit for Firestore storage
+      if (file.size > maxBytes) {
+        const sizeKb = Math.round(file.size / 1024);
+        alert(
+          `⚠️ यह PDF फाइल ${sizeKb} KB की है, जो 700 KB की सीमा से बड़ी है!\n\n` +
+          `कृपया 700 KB से कम की PDF अपलोड करें, या इस फाइल को Google Drive पर डालकर उसका लिंक नीचे "PDF / Google Drive Link" बॉक्स में पेस्ट करें।`
+        );
+        e.target.value = "";
+        clearSelectedNotePdf(rolePrefix);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        pendingNotePdfs[rolePrefix] = {
+          fileName: file.name,
+          fileSizeKb: sizeKb,
+          dataUrl: ev.target.result
+        };
+        document.getElementById(rolePrefix + 'NotePdfName').textContent = `${file.name} (${sizeKb} KB)`;
+        document.getElementById(rolePrefix + 'NotePdfClearBtn').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearSelectedNotePdf = function(rolePrefix) {
+      pendingNotePdfs[rolePrefix] = null;
+      const inputEl = document.getElementById(rolePrefix + 'NotePdfInput');
+      if (inputEl) inputEl.value = "";
+      const nameEl = document.getElementById(rolePrefix + 'NotePdfName');
+      if (nameEl) nameEl.textContent = "No PDF selected";
+      const clearBtn = document.getElementById(rolePrefix + 'NotePdfClearBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+    };
+
+    window.downloadUploadedNotePdf = function(noteId) {
+      const note = notesList.find(n => n.id === noteId);
+      if (!note || !note.pdfDataUrl) return;
+      const a = document.createElement('a');
+      a.href = note.pdfDataUrl;
+      a.download = note.pdfFileName || `${note.title.replace(/\s+/g, '_')}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+
     // ==================== NOTES & NOTICES PUBLISHING (ADMIN & TEACHER) ====================
     window.publishNoticeItem = async function(e, authorName) {
       e.preventDefault();
@@ -2097,6 +2187,7 @@
     window.publishNoteItem = async function(e, authorName) {
       e.preventDefault();
       const isAdmin = authorName === 'Master Admin';
+      const roleKey = isAdmin ? 'admin' : 'teacher';
       const prefix = isAdmin ? 'adminNote' : 'teacherNote';
       const title = document.getElementById(prefix + 'Title').value.trim();
       const targetClass = document.getElementById(prefix + 'Class').value;
@@ -2105,19 +2196,47 @@
       const summary = document.getElementById(prefix + 'Summary').value.trim();
       if (!title || !summary) return;
 
-      await addDoc(collection(db, "portal_notes"), {
-        title,
-        targetClass,
-        subject,
-        link,
-        summary,
-        authorName,
-        authorId: isAdmin ? 'admin' : window.currentUser.id,
-        createdAt: Date.now(),
-        dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-      });
-      await writeAuditLog(authorName, "Study Note Shared", `${title} (${targetClass} • ${subject})`, "ACCOUNT_ADMIN");
-      e.target.reset();
+      const submitBtn = document.getElementById(prefix + 'SubmitBtn');
+      const attachedPdf = pendingNotePdfs[roleKey];
+
+      try {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Uploading Note...";
+        }
+
+        await addDoc(collection(db, "portal_notes"), {
+          title,
+          targetClass,
+          subject,
+          link,
+          summary,
+          pdfDataUrl: attachedPdf ? attachedPdf.dataUrl : "",
+          pdfFileName: attachedPdf ? attachedPdf.fileName : "",
+          pdfFileSizeKb: attachedPdf ? attachedPdf.fileSizeKb : 0,
+          authorName,
+          authorId: isAdmin ? 'admin' : window.currentUser.id,
+          createdAt: Date.now(),
+          dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+        });
+
+        await writeAuditLog(
+          authorName,
+          "Study Note Shared",
+          `${title} (${targetClass} • ${subject})${attachedPdf ? ` [PDF: ${attachedPdf.fileName}]` : ''}`,
+          "ACCOUNT_ADMIN"
+        );
+        e.target.reset();
+        clearSelectedNotePdf(roleKey);
+      } catch (err) {
+        console.error(err);
+        alert("Failed to upload study note. Ensure PDF is under 700 KB.");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = isAdmin ? "Add Study Note" : "Share Study Note";
+        }
+      }
     };
 
     window.deleteNoteItem = async function(id) {
@@ -2278,7 +2397,7 @@
       await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`, "ACCOUNT_ADMIN");
     };
 
-    // ==================== TEACHER TEST BUILDER & HIGH-ACCURACY VISUAL HINDI OCR ====================
+    // ==================== TEACHER TEST BUILDER & PARSER ====================
     window.switchTeacherTab = function(tab, skipHistory) {
       ['create', 'students', 'resources', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
@@ -2320,59 +2439,47 @@
       try {
         if (file.name.toLowerCase().endsWith('.pdf')) {
           uploadBtn.disabled = true;
-          statusEl.textContent = "Analyzing PDF...";
+          statusEl.textContent = "Extracting questions from PDF...";
           const buffer = await file.arrayBuffer();
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
 
-          let checkText = "";
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
             const content = await page.getTextContent();
-            checkText += content.items.map(it => it.str).join(" ") + "\n";
+            const linesMap = {};
+            content.items.forEach(item => {
+              const y = Math.round(item.transform[5] / 5) * 5;
+              if (!linesMap[y]) linesMap[y] = [];
+              linesMap[y].push({ x: item.transform[4], width: item.width || 0, str: item.str });
+            });
+            Object.keys(linesMap).map(Number).sort((a, b) => b - a).forEach(y => {
+              const rowItems = linesMap[y].sort((a, b) => a.x - b.x);
+              let lineStr = "";
+              for (let k = 0; k < rowItems.length; k++) {
+                const curr = rowItems[k];
+                if (k > 0) {
+                  const prev = rowItems[k - 1];
+                  if (curr.x - (prev.x + prev.width) > 3.5) lineStr += " ";
+                }
+                lineStr += curr.str;
+              }
+              text += lineStr + "\n";
+            });
           }
 
-          const hasHindi = /[\u0900-\u097F]/.test(checkText);
-
-          if (hasHindi && window.Tesseract) {
-            // High-Res (3.0x) Visual OCR preserves Hindi matras accurately without PDF font glyph corruption
+          if (text.trim().length < 40 && window.Tesseract) {
             for (let i = 1; i <= pdf.numPages; i++) {
-              statusEl.textContent = `Reading Hindi Page ${i} of ${pdf.numPages} (Exact Matra Mode)...`;
+              statusEl.textContent = `Scanning Image Page ${i} of ${pdf.numPages}...`;
               const page = await pdf.getPage(i);
-              const viewport = page.getViewport({ scale: 3.0 });
+              const viewport = page.getViewport({ scale: 2.5 });
               const canvas = document.createElement('canvas');
               const ctx = canvas.getContext('2d');
               canvas.width = viewport.width;
               canvas.height = viewport.height;
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
               await page.render({ canvasContext: ctx, viewport }).promise;
-              const ocrRes = await Tesseract.recognize(canvas, 'hin+eng');
+              const ocrRes = await Tesseract.recognize(canvas, 'eng');
               text += ocrRes.data.text + "\n";
-            }
-          } else {
-            for (let i = 1; i <= pdf.numPages; i++) {
-              const page = await pdf.getPage(i);
-              const content = await page.getTextContent();
-              const linesMap = {};
-              content.items.forEach(item => {
-                const y = Math.round(item.transform[5] / 5) * 5;
-                if (!linesMap[y]) linesMap[y] = [];
-                linesMap[y].push({ x: item.transform[4], width: item.width || 0, str: item.str });
-              });
-              Object.keys(linesMap).map(Number).sort((a, b) => b - a).forEach(y => {
-                const rowItems = linesMap[y].sort((a, b) => a.x - b.x);
-                let lineStr = "";
-                for (let k = 0; k < rowItems.length; k++) {
-                  const curr = rowItems[k];
-                  if (k > 0) {
-                    const prev = rowItems[k - 1];
-                    if (curr.x - (prev.x + prev.width) > 3.5) lineStr += " ";
-                  }
-                  lineStr += curr.str;
-                }
-                text += lineStr + "\n";
-              });
             }
           }
         } else {
@@ -2381,10 +2488,10 @@
         parseQuestionsFromText(text);
       } catch (err) {
         console.error(err);
-        alert("Error reading PDF. You can paste the text directly in the Paste Box below.");
+        alert("Error reading file. Please paste the questions directly in the Paste Box below.");
       } finally {
         uploadBtn.disabled = false;
-        statusEl.textContent = "Universal Hindi/Sanskrit & English PDF Extractor";
+        statusEl.textContent = "For Hindi, Sanskrit & Math: Use Paste Box below for 100% accuracy";
         e.target.value = "";
       }
     };
@@ -2402,27 +2509,17 @@
       const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
       let out = str.normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
 
-      // Catch question numbers even if OCR drops the dot (e.g., "8 मेक्सिको..." or "14. भारत...")
-      out = out.replace(/(?:^|\n)\s*(?:प्रश्न|प्र\.?|Ques\.?|Question|Q\.?)\s*(\d{1,3})\s*[\.\)\:\-]?\s+/gi, '\nQ$1. ');
+      out = out.replace(/(?:^|\n)\s*(?:प्रश्न|प्र\.?|Ques\.?|Question|Q\.?)\s*(\d{1,3})\s*[\.\)\:\-]\s*/gi, '\nQ$1. ');
       out = out.replace(/(?:^|\n)\s*\(?(\d{1,3})\s*[\.\)]\s+/g, '\nQ$1. ');
-      out = out.replace(/(?:^|\n)\s*(\d{1,3})\s+(?=[\u0900-\u097FA-Za-z'"])/g, '\nQ$1. ');
 
-      // Fix common OCR option-label misreads at start of lines
-      out = out.replace(/(^|\n)\s*[83]\)\s+/g, '$1B) ');
-      out = out.replace(/(^|\n)\s*0\)\s+/g, '$1D) ');
-      out = out.replace(/(^|\n)\s*[\|I]\)\s+/g, '$1A) ');
-
-      // Rejoin split option lines where option text wraps before or after B), C), D)
       out = out.replace(/([^\n])\n\s*([B-Db-dखगघ]\))\s*$/gm, '\n$2 $1');
       out = out.replace(/(^|\n)\s*([A-Da-dकखगघ]\))\s*\n+\s*/g, '$1$2 ');
 
-      // Normalize Hindi options क, ख, ग, घ (line start or inline)
       out = out.replace(/(?:^|\n|\s{2,})[\(\[]?क\s*[\)\]\.]\s*/g, '\nA) ');
       out = out.replace(/(?:^|\n|\s{2,})[\(\[]?ख\s*[\)\]\.]\s*/g, '\nB) ');
       out = out.replace(/(?:^|\n|\s{2,})[\(\[]?ग\s*[\)\]\.]\s*/g, '\nC) ');
       out = out.replace(/(?:^|\n|\s{2,})[\(\[]?घ\s*[\)\]\.]\s*/g, '\nD) ');
 
-      // Normalize English options A/B/C/D at line start OR inline
       out = out.replace(/(?:^|\n)\s*[\(\[]?([A-Da-d])\s*[\)\]\.]\s*/g, (_, ch) => `\n${ch.toUpperCase()}) `);
       out = out.replace(/\s+[\(\[]?([B-Db-d])\s*[\)\]]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
       out = out.replace(/\s+([B-Db-d])\.\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
@@ -2436,14 +2533,11 @@
       let questionSection = normalized;
       let answerKeyMap = {};
 
-      // Separate trailing Answer Key / उत्तरमाला section if present
       const keySplitRegex = /(?:^|\n)\s*(?:Answer\s*Key|Answers|Answer\s*Sheet|उत्तरमाला|उत्तर\s*कुंजी|उत्तर)\s*[:\-]?\s*(?=\n|$|Q?1\b)/i;
       const keyMatch = normalized.match(keySplitRegex);
       if (keyMatch && keyMatch.index !== undefined) {
         questionSection = normalized.slice(0, keyMatch.index);
-        const answerSection = normalized.slice(keyMatch.index + keyMatch[0].length)
-          .replace(/(\d+\s*[\.\)\:\-]?\s*)[83]\b/g, '$1B')
-          .replace(/(\d+\s*[\.\)\:\-]?\s*)0\b/g, '$1D');
+        const answerSection = normalized.slice(keyMatch.index + keyMatch[0].length);
         const pairRegex = /Q?(\d{1,3})\s*[\.\)\:\-]?\s*[\(\[]?([A-Da-dकखगघ1-4])[\)\]]?/g;
         let m;
         while ((m = pairRegex.exec(answerSection)) !== null) {
@@ -2490,13 +2584,6 @@
           if (lines.length >= 5) {
             qText = lines[0].replace(/^Q\d{1,3}\.\s*/i, '').trim();
             opts = lines.slice(1, 5).map(l => l.replace(/^[\(\[]?[A-Da-d0-9\|I][\)\.\]]\s*/, '').trim());
-          } else if (lines.length >= 2) {
-            const combinedOptStr = lines.slice(1).join(' ');
-            const splitChunks = combinedOptStr.split(/\s{2,}|(?=[A-Da-d]\))/).map(s => s.replace(/^[\(\[]?[A-Da-d0-9\|I][\)\.\]]\s*/, '').trim()).filter(Boolean);
-            if (splitChunks.length >= 4) {
-              qText = lines[0].replace(/^Q\d{1,3}\.\s*/i, '').trim();
-              opts = splitChunks.slice(0, 4);
-            }
           }
         }
 
@@ -2530,7 +2617,7 @@
       document.getElementById('draftCount').textContent = draftQuestions.length;
       const box = document.getElementById('draftQuestionsList');
       if (draftQuestions.length === 0) {
-        box.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">No questions in draft yet. Upload a PDF/TXT, paste text, or add questions manually.</div>`;
+        box.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">No questions in draft yet. Paste text, upload an English PDF/TXT, or add questions manually.</div>`;
         return;
       }
       box.innerHTML = draftQuestions.map((item, idx) => `
@@ -2868,11 +2955,21 @@
             <p class="text-[11px] text-indigo-300 mt-0.5">By ${n.authorName} (${n.targetClass})</p>
             <p class="text-xs text-slate-300 mt-2.5 leading-relaxed whitespace-pre-line">${n.summary}</p>
           </div>
-          ${n.link ? `
-            <a href="${n.link}" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 text-xs font-bold text-center transition">
-              Open / Download PDF Link &nearr;
-            </a>
-          ` : ''}
+          <div class="space-y-2 pt-1">
+            ${n.pdfDataUrl ? `
+              <button type="button" onclick="downloadUploadedNotePdf('${n.id}')" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Download PDF (${n.pdfFileSizeKb || ''} KB)</span>
+              </button>
+            ` : ''}
+            ${n.link ? `
+              <a href="${n.link}" target="_blank" rel="noopener noreferrer" class="block w-full py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 text-xs font-bold text-center transition">
+                Open External Link &nearr;
+              </a>
+            ` : ''}
+          </div>
         </div>
       `).join('');
     };
@@ -3410,6 +3507,7 @@
         <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
           <div>
             <div class="font-bold text-white">${n.title} <span class="text-[10px] text-emerald-400">(${n.subject} • ${n.targetClass})</span></div>
+            ${n.pdfFileName ? `<div class="text-[10px] text-amber-300 font-semibold mt-0.5">PDF: ${n.pdfFileName} (${n.pdfFileSizeKb} KB)</div>` : ''}
             <div class="text-slate-400 text-[11px]">${n.summary}</div>
           </div>
           <button onclick="deleteNoteItem('${n.id}')" class="text-rose-400 hover:text-rose-300 font-bold shrink-0">Delete</button>
@@ -3452,6 +3550,7 @@
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
             <div>
               <div class="font-bold text-white">${n.title} <span class="text-[10px] text-emerald-400">(${n.subject} • ${n.targetClass})</span></div>
+              ${n.pdfFileName ? `<div class="text-[10px] text-amber-300 font-semibold mt-0.5">PDF: ${n.pdfFileName} (${n.pdfFileSizeKb} KB)</div>` : ''}
               <div class="text-slate-400 text-[11px]">${n.summary}</div>
             </div>
             <button onclick="deleteNoteItem('${n.id}')" class="text-rose-400 hover:text-rose-300 font-bold shrink-0">Delete</button>
