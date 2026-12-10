@@ -636,19 +636,13 @@
 
     <!-- ==================== 4. STUDENT DASHBOARD ==================== -->
     <section id="studentView" class="hidden space-y-5">
-      <!-- STUDENT EXAMS VIEW (WITH AUTO CLASS FILTER + SUBJECT PILLS + PENDING/COMPLETED SPLIT) -->
+      <!-- STUDENT EXAMS VIEW (STRICT AUTO CLASS FILTER + SUBJECT PILLS + PENDING/COMPLETED SPLIT) -->
       <div id="studentPanel-exams" class="space-y-5">
         <!-- Class Banner + Subject Filter Pills -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span class="text-xs font-bold text-white">Your Class: <span id="studentActiveClassBadge" class="text-amber-400">All Classes</span></span>
-            </div>
-            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
-              <input type="checkbox" id="showAllClassesToggle" onchange="renderStudentExamsView()" class="rounded accent-indigo-500" />
-              <span>Show all classes</span>
-            </label>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-bold text-white">Your Class: <span id="studentActiveClassBadge" class="text-amber-400">All Classes</span></span>
           </div>
 
           <!-- Horizontal Subject Filter Pills -->
@@ -1474,8 +1468,6 @@
       } else {
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('studentView').classList.remove('hidden');
-        const toggleEl = document.getElementById('showAllClassesToggle');
-        if (toggleEl) toggleEl.checked = false;
         switchStudentTab('exams', true);
       }
       renderAllDashboards();
@@ -1951,7 +1943,7 @@
       `).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No student submissions on your tests yet.</td></tr>`;
     };
 
-    // ==================== STUDENT EXAMS VIEW (CLASS FILTER + SUBJECT PILLS) ====================
+    // ==================== STUDENT EXAMS VIEW (STRICT AUTO CLASS FILTER + SUBJECT PILLS) ====================
     window.setStudentSubjectFilter = function(subj) {
       selectedStudentSubjectFilter = subj;
       renderStudentExamsView();
@@ -1994,15 +1986,10 @@
       if (!window.currentUser || window.currentUser.role !== 'student') return;
 
       const u = window.currentUser;
-      const showAllClasses = document.getElementById('showAllClassesToggle')?.checked || false;
-      document.getElementById('studentActiveClassBadge').textContent = showAllClasses
-        ? `All Classes (Your Class: ${u.studentClass || 'N/A'})`
-        : (u.studentClass || 'All Classes');
+      document.getElementById('studentActiveClassBadge').textContent = u.studentClass || 'All Classes';
 
-      // 1. Filter by Student's Class (unless "Show all classes" is checked)
-      const classMatchedTests = showAllClasses
-        ? [...testsList]
-        : testsList.filter(t => doesTestMatchStudentClass(t, u));
+      // 1. Strictly filter by Student's Class (and "All Classes" tests)
+      const classMatchedTests = testsList.filter(t => doesTestMatchStudentClass(t, u));
 
       // 2. Build Subject Filter Pills dynamically from class-matched tests
       const subjectCounts = {};
