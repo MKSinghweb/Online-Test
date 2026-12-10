@@ -388,9 +388,9 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 2: MANAGE STUDENTS -->
+      <!-- ADMIN TAB 2: MANAGE STUDENTS (CLASS-WISE SEPARATED) -->
       <div id="adminPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
-        <div class="glass-card rounded-2xl p-5">
+        <div class="glass-card rounded-2xl p-5 h-fit">
           <h3 class="text-base font-bold text-white mb-1">Add Verified Student</h3>
           <p class="text-xs text-slate-400 mb-4">Duplicate mobile numbers &amp; Login IDs are automatically blocked.</p>
           <form onsubmit="addStudentRecord(event, 'Master Admin')" class="space-y-3">
@@ -413,22 +413,20 @@
           </form>
         </div>
 
-        <div class="lg:col-span-2 glass-card rounded-2xl p-5 overflow-x-auto">
-          <h3 class="text-base font-bold text-white mb-3">All Verified Students (Full Credentials View)</h3>
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                <th class="py-2.5 px-2">Student Name</th>
-                <th class="py-2.5 px-2">Class</th>
-                <th class="py-2.5 px-2">Mobile</th>
-                <th class="py-2.5 px-2">Login ID</th>
-                <th class="py-2.5 px-2">Password</th>
-                <th class="py-2.5 px-2">Added By</th>
-                <th class="py-2.5 px-2 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="adminStudentsTable" class="divide-y divide-slate-800/70"></tbody>
-          </table>
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">All Verified Students (Class-Wise)</h3>
+              <p class="text-[11px] text-slate-400">Automatically grouped by class with full credentials</p>
+            </div>
+            <input type="text" id="adminStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
+          </div>
+
+          <!-- Class Filter Pills -->
+          <div id="adminStudentClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Class-Wise Separated Sections Container -->
+          <div id="adminStudentsGroupedContainer" class="space-y-4"></div>
         </div>
       </div>
 
@@ -705,9 +703,9 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 2: MANAGE MY STUDENTS ONLY -->
+      <!-- TEACHER TAB 2: MANAGE MY STUDENTS (CLASS-WISE SEPARATED) -->
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
-        <div class="glass-card rounded-2xl p-5">
+        <div class="glass-card rounded-2xl p-5 h-fit">
           <h3 class="text-base font-bold text-white mb-1">Add My Student</h3>
           <p class="text-xs text-slate-400 mb-4">If a student is already registered by another teacher, duplicate mobile numbers are automatically prevented.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
@@ -730,20 +728,20 @@
           </form>
         </div>
 
-        <div class="lg:col-span-2 glass-card rounded-2xl p-5 overflow-x-auto">
-          <h3 class="text-base font-bold text-white mb-3">My Registered Students</h3>
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                <th class="py-2.5 px-2">Student Name</th>
-                <th class="py-2.5 px-2">Class</th>
-                <th class="py-2.5 px-2">Mobile</th>
-                <th class="py-2.5 px-2">Login ID</th>
-                <th class="py-2.5 px-2 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="teacherStudentsTable" class="divide-y divide-slate-800/70"></tbody>
-          </table>
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">My Registered Students (Class-Wise)</h3>
+              <p class="text-[11px] text-slate-400">Separated automatically by class for easy viewing</p>
+            </div>
+            <input type="text" id="teacherStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
+          </div>
+
+          <!-- Class Filter Pills -->
+          <div id="teacherStudentClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Class-Wise Separated Sections Container -->
+          <div id="teacherStudentsGroupedContainer" class="space-y-4"></div>
         </div>
       </div>
 
@@ -1280,10 +1278,11 @@
     let pendingOtpData = null;
     let isHandlingBack = false;
     let selectedStudentSubjectFilter = 'ALL';
+    let selectedAdminStudentClassFilter = 'ALL';
+    let selectedTeacherStudentClassFilter = 'ALL';
     let currentLang = localStorage.getItem('lakshya_lang') || 'en';
     let currentStudentTab = 'exams';
 
-    // Stores selected Note PDF payload (max 700 KB) before publishing
     let pendingNotePdfs = {
       admin: null,
       teacher: null
@@ -1456,7 +1455,7 @@
       renderAllDashboards();
     };
 
-    // ==================== CLASS NORMALIZATION HELPER ====================
+    // ==================== CLASS NORMALIZATION & DISPLAY HELPERS ====================
     function normalizeClassToken(val) {
       if (!val) return '';
       const str = String(val).trim().toLowerCase();
@@ -1466,6 +1465,20 @@
       return str.replace(/\s+/g, '_');
     }
 
+    function getStandardClassLabel(val) {
+      if (!val) return 'Other / Unassigned';
+      const str = String(val).trim();
+      const numMatch = str.match(/\d+/);
+      if (numMatch) return `Class ${parseInt(numMatch[0], 10)}`;
+      return str;
+    }
+
+    function getClassSortWeight(label) {
+      const numMatch = String(label).match(/\d+/);
+      if (numMatch) return parseInt(numMatch[0], 10);
+      return -1;
+    }
+
     function doesItemMatchStudentClass(itemObj, studentObj) {
       if (!itemObj || !studentObj) return true;
       const itemClassNorm = normalizeClassToken(itemObj.targetClass || 'All Classes');
@@ -1473,6 +1486,118 @@
       const studentClassNorm = normalizeClassToken(studentObj.studentClass || '');
       if (!studentClassNorm) return true;
       return itemClassNorm === studentClassNorm;
+    }
+
+    // ==================== CLASS-WISE GROUPED STUDENTS RENDERER ====================
+    window.setAdminStudentClassFilter = function(clsLabel) {
+      selectedAdminStudentClassFilter = clsLabel;
+      renderAllDashboards();
+    };
+
+    window.setTeacherStudentClassFilter = function(clsLabel) {
+      selectedTeacherStudentClassFilter = clsLabel;
+      renderAllDashboards();
+    };
+
+    function renderClassWiseStudentsUI({ students, isAdminView, activeFilter, onFilterFnName, pillsContainerId, groupedContainerId, searchQuery }) {
+      const pillsEl = document.getElementById(pillsContainerId);
+      const containerEl = document.getElementById(groupedContainerId);
+      if (!pillsEl || !containerEl) return;
+
+      const query = (searchQuery || '').trim().toLowerCase();
+      const searchedStudents = query
+        ? students.filter(s =>
+            (s.name || '').toLowerCase().includes(query) ||
+            (s.mobile || '').toLowerCase().includes(query) ||
+            (s.loginId || '').toLowerCase().includes(query) ||
+            (s.studentClass || '').toLowerCase().includes(query)
+          )
+        : students;
+
+      // Group students by standardized class label (e.g. "10th" & "Class 10" -> "Class 10")
+      const classGroupsMap = {};
+      searchedStudents.forEach(s => {
+        const label = getStandardClassLabel(s.studentClass);
+        if (!classGroupsMap[label]) classGroupsMap[label] = [];
+        classGroupsMap[label].push(s);
+      });
+
+      const sortedClassLabels = Object.keys(classGroupsMap).sort((a, b) => getClassSortWeight(b) - getClassSortWeight(a));
+
+      if (activeFilter !== 'ALL' && !classGroupsMap[activeFilter]) {
+        activeFilter = 'ALL';
+      }
+
+      // Render Class Filter Pills
+      const allPill = `
+        <button type="button" onclick="${onFilterFnName}('ALL')"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${activeFilter === 'ALL'
+            ? 'bg-indigo-600 border-indigo-400 text-white shadow'
+            : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white'}">
+          All Classes (${searchedStudents.length})
+        </button>
+      `;
+      const classPills = sortedClassLabels.map(lbl => `
+        <button type="button" onclick="${onFilterFnName}('${lbl.replace(/'/g, "\\'")}')"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${activeFilter === lbl
+            ? 'bg-indigo-600 border-indigo-400 text-white shadow'
+            : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white'}">
+          ${lbl} (${classGroupsMap[lbl].length})
+        </button>
+      `).join('');
+      pillsEl.innerHTML = sortedClassLabels.length > 0 ? (allPill + classPills) : '';
+
+      const visibleLabels = activeFilter === 'ALL' ? sortedClassLabels : sortedClassLabels.filter(l => l === activeFilter);
+
+      if (visibleLabels.length === 0) {
+        containerEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No students found for this selection.</div>`;
+        return;
+      }
+
+      containerEl.innerHTML = visibleLabels.map(lbl => {
+        const groupStudents = [...classGroupsMap[lbl]].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        return `
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
+            <div class="px-4 py-2.5 bg-gradient-to-r from-indigo-950/80 to-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">${lbl}</h4>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                ${groupStudents.length} Student${groupStudents.length > 1 ? 's' : ''}
+              </span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800/80 text-slate-400 uppercase text-[10px] bg-slate-950/40">
+                    <th class="py-2 px-3 w-8">#</th>
+                    <th class="py-2 px-3">Student Name</th>
+                    <th class="py-2 px-3">Mobile</th>
+                    <th class="py-2 px-3">Login ID</th>
+                    ${isAdminView ? `<th class="py-2 px-3">Password</th><th class="py-2 px-3">Added By</th>` : ''}
+                    <th class="py-2 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                  ${groupStudents.map((s, idx) => `
+                    <tr class="hover:bg-slate-800/40 transition">
+                      <td class="py-2.5 px-3 text-slate-400 font-semibold">${idx + 1}</td>
+                      <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${s.name}</td>
+                      <td class="py-2.5 px-3 text-slate-300 font-mono">${s.mobile || '-'}</td>
+                      <td class="py-2.5 px-3 font-mono text-indigo-300">${s.loginId}</td>
+                      ${isAdminView ? `<td class="py-2.5 px-3 font-mono text-amber-300">${s.password}</td><td class="py-2.5 px-3 text-slate-400">${s.addedBy || 'Admin'}</td>` : ''}
+                      <td class="py-2.5 px-3 text-right">
+                        <button onclick="deleteStudentRecord('${s.id}', '${s.name.replace(/'/g, "\\'")}', '${s.loginId}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     // ==================== PROFILE DP COMPRESSION & UPLOAD ====================
@@ -1674,7 +1799,7 @@
         statsStrip.classList.add('hidden');
       } else {
         document.getElementById('drawerRoleTag').textContent = isMasterAdminSession ? 'Admin Preview (Student)' : t.verifiedStudent;
-        document.getElementById('drawerUserSub').textContent = u.studentClass ? `Class: ${u.studentClass}` : 'Student';
+        document.getElementById('drawerUserSub').textContent = u.studentClass ? `Class: ${getStandardClassLabel(u.studentClass)}` : 'Student';
         metaBox.classList.remove('hidden');
         statsStrip.classList.remove('hidden');
 
@@ -2087,6 +2212,8 @@
       masterAdminProfile = null;
       activeExam = null;
       selectedStudentSubjectFilter = 'ALL';
+      selectedAdminStudentClassFilter = 'ALL';
+      selectedTeacherStudentClassFilter = 'ALL';
       closeSideMenu();
       if (examTimerInterval) clearInterval(examTimerInterval);
       document.getElementById('adminRolePreviewBar').classList.add('hidden');
@@ -2107,7 +2234,7 @@
       const file = e.target.files[0];
       if (!file) return;
 
-      const maxBytes = 700 * 1024; // 700 KB limit for Firestore storage
+      const maxBytes = 700 * 1024;
       if (file.size > maxBytes) {
         const sizeKb = Math.round(file.size / 1024);
         alert(
@@ -2811,7 +2938,7 @@
       if (!window.currentUser || window.currentUser.role !== 'student') return;
 
       const u = window.currentUser;
-      document.getElementById('studentActiveClassBadge').textContent = u.studentClass || 'All Classes';
+      document.getElementById('studentActiveClassBadge').textContent = u.studentClass ? getStandardClassLabel(u.studentClass) : 'All Classes';
 
       const classMatchedNotices = noticesList.filter(n => doesItemMatchStudentClass(n, u));
       document.getElementById('topNoticeBadge').textContent = classMatchedNotices.length;
@@ -3453,19 +3580,17 @@
         </tr>
       `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">No teachers added yet.</td></tr>`;
 
-      document.getElementById('adminStudentsTable').innerHTML = studentsList.map(s => `
-        <tr>
-          <td class="py-2.5 px-2 font-bold text-white">${s.name}</td>
-          <td class="py-2.5 px-2 text-slate-300">${s.studentClass || '-'}</td>
-          <td class="py-2.5 px-2 text-slate-300">${s.mobile || '-'}</td>
-          <td class="py-2.5 px-2 font-mono text-emerald-300">${s.loginId}</td>
-          <td class="py-2.5 px-2 font-mono text-amber-300">${s.password}</td>
-          <td class="py-2.5 px-2 text-slate-400">${s.addedBy || 'Admin'}</td>
-          <td class="py-2.5 px-2 text-right">
-            <button onclick="deleteStudentRecord('${s.id}', '${s.name}', '${s.loginId}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
-          </td>
-        </tr>
-      `).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No verified students yet.</td></tr>`;
+      // Render Class-Wise Separated Students for Master Admin
+      const adminSearchVal = document.getElementById('adminStudentSearchInput')?.value || '';
+      renderClassWiseStudentsUI({
+        students: studentsList,
+        isAdminView: true,
+        activeFilter: selectedAdminStudentClassFilter,
+        onFilterFnName: 'setAdminStudentClassFilter',
+        pillsContainerId: 'adminStudentClassPills',
+        groupedContainerId: 'adminStudentsGroupedContainer',
+        searchQuery: adminSearchVal
+      });
 
       document.getElementById('adminTestsTable').innerHTML = testsList.map(test => `
         <tr>
@@ -3522,17 +3647,17 @@
           ? studentsList
           : studentsList.filter(s => s.addedById === window.currentUser.id || s.addedBy === myAddedByTag);
 
-        document.getElementById('teacherStudentsTable').innerHTML = myStudents.map(s => `
-          <tr>
-            <td class="py-2.5 px-2 font-bold text-white">${s.name}</td>
-            <td class="py-2.5 px-2 text-slate-300">${s.studentClass || '-'}</td>
-            <td class="py-2.5 px-2 text-slate-300">${s.mobile || '-'}</td>
-            <td class="py-2.5 px-2 font-mono text-indigo-300">${s.loginId}</td>
-            <td class="py-2.5 px-2 text-right">
-              <button onclick="deleteStudentRecord('${s.id}', '${s.name}', '${s.loginId}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
-            </td>
-          </tr>
-        `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">You have not added any students yet.</td></tr>`;
+        // Render Class-Wise Separated Students for Subject Teacher
+        const teacherSearchVal = document.getElementById('teacherStudentSearchInput')?.value || '';
+        renderClassWiseStudentsUI({
+          students: myStudents,
+          isAdminView: false,
+          activeFilter: selectedTeacherStudentClassFilter,
+          onFilterFnName: 'setTeacherStudentClassFilter',
+          pillsContainerId: 'teacherStudentClassPills',
+          groupedContainerId: 'teacherStudentsGroupedContainer',
+          searchQuery: teacherSearchVal
+        });
 
         const myNotices = isMasterAdminSession ? noticesList : noticesList.filter(n => n.authorId === window.currentUser.id);
         document.getElementById('teacherNoticesList').innerHTML = myNotices.map(n => `
