@@ -65,11 +65,11 @@
   <!-- Hidden File Input for Profile DP Upload -->
   <input type="file" id="dpUploadInput" accept="image/*" onchange="handleProfileDpUpload(event)" class="hidden" />
 
-  <!-- ==================== SLIDE-OUT MENU DRAWER (OPENED FROM BOTTOM MENU TAB) ==================== -->
+  <!-- ==================== SLIDE-OUT MENU DRAWER ==================== -->
   <div id="sideMenuBackdrop" onclick="closeSideMenu()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm transition-opacity"></div>
-  <aside id="sideMenuDrawer" class="fixed top-0 right-0 bottom-0 z-50 w-72 max-w-[82vw] bg-slate-950/95 border-l border-slate-800 shadow-2xl transform translate-x-full flex flex-col justify-between">
+  <aside id="sideMenuDrawer" class="fixed top-0 right-0 bottom-0 z-50 w-80 max-w-[86vw] bg-slate-950/95 border-l border-slate-800 shadow-2xl transform translate-x-full flex flex-col justify-between overflow-y-auto no-scrollbar">
     <div>
-      <div class="p-5 border-b border-slate-800/90 flex items-center justify-between">
+      <div class="p-4 border-b border-slate-800/90 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-slate-900 border border-amber-400/60 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -80,16 +80,16 @@
           </div>
           <div>
             <div class="text-xs font-extrabold text-white leading-tight">Lakshya Coaching</div>
-            <div class="text-[10px] text-amber-400 font-semibold">Online Test Menu</div>
+            <div id="drawerMenuSubtitle" class="text-[10px] text-amber-400 font-semibold">Online Test Menu</div>
           </div>
         </div>
         <button onclick="closeSideMenu()" class="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
 
-      <!-- Profile Card inside Drawer with DP Upload -->
-      <div class="p-4 mx-3 mt-4 rounded-2xl bg-gradient-to-br from-indigo-950/70 to-slate-900 border border-indigo-500/25">
+      <!-- Profile Card inside Drawer with DP Upload & Details -->
+      <div class="p-4 mx-3 mt-3.5 rounded-2xl bg-gradient-to-br from-indigo-950/70 to-slate-900 border border-indigo-500/25">
         <div class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-indigo-500/20">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Profile</span>
+          <span id="drawerProfileTitle" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Profile</span>
           <span id="drawerRoleTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Verified Student</span>
         </div>
         <div class="flex items-center gap-3">
@@ -109,7 +109,7 @@
             <div id="drawerUserName" class="text-sm font-bold text-white truncate">User Name</div>
             <div id="drawerUserSub" class="text-[11px] text-slate-300 truncate">Class / Faculty</div>
             <div class="flex items-center gap-2 mt-1">
-              <button type="button" onclick="document.getElementById('dpUploadInput').click()" class="text-[10px] font-bold text-amber-400 hover:text-amber-300 underline underline-offset-2">
+              <button id="changeDpBtnText" type="button" onclick="document.getElementById('dpUploadInput').click()" class="text-[10px] font-bold text-amber-400 hover:text-amber-300 underline underline-offset-2">
                 Change DP
               </button>
               <button id="removeDpBtn" type="button" onclick="removeProfileDp()" class="hidden text-[10px] font-semibold text-rose-400 hover:text-rose-300">
@@ -118,25 +118,67 @@
             </div>
           </div>
         </div>
+
+        <!-- Extra ID & Mobile Info -->
+        <div id="drawerUserMetaBox" class="mt-3 pt-2.5 border-t border-indigo-500/20 grid grid-cols-2 gap-2 text-[10px]">
+          <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+            <div class="text-slate-400 uppercase font-semibold">Login ID</div>
+            <div id="drawerUserLoginId" class="text-indigo-300 font-mono font-bold truncate">-</div>
+          </div>
+          <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+            <div class="text-slate-400 uppercase font-semibold">Mobile</div>
+            <div id="drawerUserMobile" class="text-slate-200 font-mono font-bold truncate">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Quick Stats Strip (Visible for Students) -->
+      <div id="drawerStudentStatsStrip" class="hidden mx-3 mt-2.5 p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 grid grid-cols-3 gap-1.5 text-center">
+        <div class="p-1.5 rounded-xl bg-slate-950/70">
+          <div id="statStripTests" class="text-sm font-extrabold text-white">0</div>
+          <div id="statLabelTests" class="text-[9px] text-slate-400 font-semibold uppercase">Tests</div>
+        </div>
+        <div class="p-1.5 rounded-xl bg-slate-950/70">
+          <div id="statStripAvg" class="text-sm font-extrabold text-emerald-400">0%</div>
+          <div id="statLabelAvg" class="text-[9px] text-slate-400 font-semibold uppercase">Avg Score</div>
+        </div>
+        <div class="p-1.5 rounded-xl bg-slate-950/70">
+          <div id="statStripRank" class="text-sm font-extrabold text-amber-400">#-</div>
+          <div id="statLabelRank" class="text-[9px] text-slate-400 font-semibold uppercase">Rank</div>
+        </div>
       </div>
 
       <!-- Dynamic Role Menu Links -->
-      <nav id="drawerMenuLinks" class="p-3 mt-2 space-y-1.5"></nav>
+      <nav id="drawerMenuLinks" class="p-3 mt-1 space-y-1.5"></nav>
     </div>
 
     <!-- Drawer Footer Actions -->
-    <div class="p-4 border-t border-slate-800/90 space-y-2">
+    <div class="p-3.5 border-t border-slate-800/90 space-y-2">
+      <!-- Language Switcher (English / हिंदी) -->
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
+        <span id="langSwitchLabel" class="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+          </svg>
+          Language / भाषा
+        </span>
+        <div class="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+          <button type="button" id="langBtnEn" onclick="setPortalLanguage('en')" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-600 text-white transition">EN</button>
+          <button type="button" id="langBtnHi" onclick="setPortalLanguage('hi')" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold text-slate-400 hover:text-white transition">हिंदी</button>
+        </div>
+      </div>
+
       <button id="drawerChangePassBtn" type="button" onclick="closeSideMenu(); openInAppPasswordModal();" class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
         </svg>
-        Change ID / Password
+        <span id="drawerChangePassText">Change ID / Password</span>
       </button>
       <button type="button" onclick="closeSideMenu(); logout();" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
         </svg>
-        Logout from Portal
+        <span id="drawerLogoutText">Logout from Portal</span>
       </button>
     </div>
   </aside>
@@ -182,7 +224,7 @@
           </svg>
         </button>
 
-        <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0">
+        <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0 relative">
           <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-indigo-600 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center overflow-hidden shrink-0">
             <img id="headerAvatarImg" src="" alt="DP" class="hidden w-full h-full object-cover" />
             <span id="headerAvatarInitial">U</span>
@@ -397,7 +439,73 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 4: LIVE LOGIN & ACTIVITY LOGS -->
+      <!-- ADMIN TAB 4: NOTES & NOTICES MANAGEMENT -->
+      <div id="adminPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
+          <form onsubmit="publishNoticeItem(event, 'Master Admin')" class="space-y-3">
+            <input type="text" id="adminNoticeTitle" required placeholder="Notice Title (e.g. Sunday Mega Test Schedule)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="adminNoticeClass" class="px-3 py-2 rounded-xl input-dark text-xs">
+                <option value="All Classes">All Classes</option>
+                <option value="Class 10">Class 10</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 5">Class 5</option>
+                <option value="Class 4">Class 4</option>
+                <option value="Class 3">Class 3</option>
+                <option value="Class 2">Class 2</option>
+              </select>
+              <select id="adminNoticeTag" class="px-3 py-2 rounded-xl input-dark text-xs">
+                <option value="Upcoming Test">Upcoming Test</option>
+                <option value="Important Notice">Important Notice</option>
+                <option value="Holiday / Timing">Holiday / Timing</option>
+              </select>
+            </div>
+            <textarea id="adminNoticeBody" rows="3" required placeholder="Write full notice details..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">Publish Notice</button>
+          </form>
+          <div id="adminNoticesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Share Study Material / PDF Notes</h3>
+          <form onsubmit="publishNoteItem(event, 'Master Admin')" class="space-y-3">
+            <input type="text" id="adminNoteTitle" required placeholder="Chapter / Note Title (e.g. Science Ch-1 Notes)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="adminNoteClass" class="px-3 py-2 rounded-xl input-dark text-xs">
+                <option value="All Classes">All Classes</option>
+                <option value="Class 10">Class 10</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 5">Class 5</option>
+                <option value="Class 4">Class 4</option>
+                <option value="Class 3">Class 3</option>
+                <option value="Class 2">Class 2</option>
+              </select>
+              <select id="adminNoteSubject" class="px-3 py-2 rounded-xl input-dark text-xs">
+                <option value="Mathematics">Mathematics</option>
+                <option value="Science">Science</option>
+                <option value="Social Science">Social Science</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Sanskrit">Sanskrit</option>
+                <option value="English">English</option>
+                <option value="General Knowledge">General Knowledge</option>
+              </select>
+            </div>
+            <input type="url" id="adminNoteLink" placeholder="Google Drive / PDF Link (Optional)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <textarea id="adminNoteSummary" rows="2" required placeholder="Key points, formulas, or description..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Add Study Note</button>
+          </form>
+          <div id="adminNotesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 5: LIVE LOGIN & ACTIVITY LOGS -->
       <div id="adminPanel-logs" class="hidden glass-card rounded-2xl p-5 overflow-x-auto space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -424,7 +532,7 @@
         </table>
       </div>
 
-      <!-- ADMIN TAB 5: CHANGE MASTER ADMIN CREDENTIALS -->
+      <!-- ADMIN TAB 6: CHANGE MASTER ADMIN CREDENTIALS -->
       <div id="adminPanel-settings" class="hidden max-w-md glass-card rounded-2xl p-6">
         <h3 class="text-base font-bold text-white mb-1">Update Master Admin Credentials</h3>
         <p class="text-xs text-slate-400 mb-4">Manually change your Master Login ID and Password anytime.</p>
@@ -591,7 +699,73 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 3: MY TESTS & MY LIVE LEADERBOARD -->
+      <!-- TEACHER TAB 3: NOTES & NOTICES -->
+      <div id="teacherPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
+          <form onsubmit="publishNoticeItem(event, currentUser.name)" class="space-y-3">
+            <input type="text" id="teacherNoticeTitle" required placeholder="Notice Title (e.g. Tomorrow Science Test)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="teacherNoticeClass" class="px-3 py-2 rounded-xl input-dark text-xs">
+                <option value="All Classes">All Classes</option>
+                <option value="Class 10">Class 10</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 5">Class 5</option>
+                <option value="Class 4">Class 4</option>
+                <option value="Class 3">Class 3</option>
+                <option value="Class 2">Class 2</option>
+              </select>
+              <select id="teacherNoticeTag" class="px-3 py-2 rounded-xl input-dark text-xs">
+                <option value="Upcoming Test">Upcoming Test</option>
+                <option value="Important Notice">Important Notice</option>
+                <option value="Homework / Info">Homework / Info</option>
+              </select>
+            </div>
+            <textarea id="teacherNoticeBody" rows="3" required placeholder="Write announcement details..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">Post Notice to Students</button>
+          </form>
+          <div id="teacherNoticesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Upload Study Notes / PDF Links</h3>
+          <form onsubmit="publishNoteItem(event, currentUser.name)" class="space-y-3">
+            <input type="text" id="teacherNoteTitle" required placeholder="Note Title (e.g. Important Formulas PDF)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="teacherNoteClass" class="px-3 py-2 rounded-xl input-dark text-xs">
+                <option value="All Classes">All Classes</option>
+                <option value="Class 10">Class 10</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 5">Class 5</option>
+                <option value="Class 4">Class 4</option>
+                <option value="Class 3">Class 3</option>
+                <option value="Class 2">Class 2</option>
+              </select>
+              <select id="teacherNoteSubject" class="px-3 py-2 rounded-xl input-dark text-xs">
+                <option value="Mathematics">Mathematics</option>
+                <option value="Science">Science</option>
+                <option value="Social Science">Social Science</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Sanskrit">Sanskrit</option>
+                <option value="English">English</option>
+                <option value="General Knowledge">General Knowledge</option>
+              </select>
+            </div>
+            <input type="url" id="teacherNoteLink" placeholder="PDF / Google Drive Link (Optional)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <textarea id="teacherNoteSummary" rows="2" required placeholder="Write short notes, key points, or instructions..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Share Study Note</button>
+          </form>
+          <div id="teacherNotesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- TEACHER TAB 4: MY TESTS & MY LIVE LEADERBOARD -->
       <div id="teacherPanel-results" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-5 overflow-x-auto">
           <h3 class="text-base font-bold text-white mb-3">My Published Subject Tests</h3>
@@ -636,13 +810,18 @@
 
     <!-- ==================== 4. STUDENT DASHBOARD ==================== -->
     <section id="studentView" class="hidden space-y-5">
-      <!-- STUDENT EXAMS VIEW (STRICT AUTO CLASS FILTER + SUBJECT PILLS + PENDING/COMPLETED SPLIT) -->
+      <!-- STUDENT TAB 1: EXAMS VIEW -->
       <div id="studentPanel-exams" class="space-y-5">
-        <!-- Class Banner + Subject Filter Pills -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span class="text-xs font-bold text-white">Your Class: <span id="studentActiveClassBadge" class="text-amber-400">All Classes</span></span>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span class="text-xs font-bold text-white"><span data-i18n="yourClass">Your Class</span>: <span id="studentActiveClassBadge" class="text-amber-400">All Classes</span></span>
+            </div>
+            <button type="button" onclick="switchStudentTab('notices')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
+              <span>Notice Board</span>
+              <span id="topNoticeBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[10px]">0</span>
+            </button>
           </div>
 
           <!-- Horizontal Subject Filter Pills -->
@@ -652,7 +831,7 @@
         <!-- Pending / Available Tests -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Available Tests to Attempt</h3>
+            <h3 data-i18n="availableTests" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Available Tests to Attempt</h3>
             <span id="pendingTestsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
           </div>
           <div id="studentPendingExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -661,10 +840,53 @@
         <!-- Completed Tests -->
         <div id="studentCompletedSection" class="hidden space-y-3 pt-2 border-t border-slate-800/80">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Completed Tests &amp; Answer Keys</h3>
+            <h3 data-i18n="completedTests" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Completed Tests &amp; Answer Keys</h3>
             <span id="completedTestsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0</span>
           </div>
           <div id="studentCompletedExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- STUDENT TAB 2: MY RESULTS & TEST HISTORY -->
+      <div id="studentPanel-myresults" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 data-i18n="myResultsTitle" class="text-lg font-extrabold text-white">My Results &amp; Test History</h3>
+              <p data-i18n="myResultsSub" class="text-xs text-slate-400">Review your past scores, answer keys, and download official PDF scorecards.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-bold">
+                Attempted: <span id="historyTotalCount">0</span>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
+                Avg: <span id="historyAvgAccuracy">0%</span>
+              </span>
+            </div>
+          </div>
+          <div id="studentHistoryList" class="grid sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- STUDENT TAB 3: STUDY MATERIAL & NOTES -->
+      <div id="studentPanel-notes" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="mb-4">
+            <h3 data-i18n="notesTitle" class="text-lg font-extrabold text-white">Study Material &amp; PDF Notes</h3>
+            <p data-i18n="notesSub" class="text-xs text-slate-400">Chapter notes, formulas, and answer keys shared by your teachers.</p>
+          </div>
+          <div id="studentNotesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- STUDENT TAB 4: NOTICE BOARD & UPCOMING TESTS -->
+      <div id="studentPanel-notices" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="mb-4">
+            <h3 data-i18n="noticesTitle" class="text-lg font-extrabold text-white">Notice Board &amp; Upcoming Tests</h3>
+            <p data-i18n="noticesSub" class="text-xs text-slate-400">Latest announcements, upcoming exam schedules, and coaching updates.</p>
+          </div>
+          <div id="studentNoticesGrid" class="space-y-3"></div>
         </div>
       </div>
 
@@ -751,10 +973,10 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 2: LIVE LEADERBOARD -->
+      <!-- STUDENT TAB 5: LIVE LEADERBOARD -->
       <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3 class="text-lg font-extrabold text-white">Live Leaderboard</h3>
+          <h3 data-i18n="leaderboardTitle" class="text-lg font-extrabold text-white">Live Leaderboard</h3>
           <select id="leaderboardTestFilter" onchange="renderStudentLeaderboard()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
             <option value="ALL">All Tests Combined</option>
           </select>
@@ -781,7 +1003,7 @@
   </main>
 
   <!-- ==================== SINGLE UNIFIED BOTTOM NAVIGATION BAR ==================== -->
-  <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-2 py-1.5">
+  <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-1 py-1.5">
     <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
 
@@ -915,7 +1137,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot
+      getFirestore, collection, doc, setDoc, getDoc, addDoc, deleteDoc, updateDoc, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -935,6 +1157,8 @@
     let studentsList = [];
     let testsList = [];
     let resultsList = [];
+    let notesList = [];
+    let noticesList = [];
     let auditLogsList = [];
     let draftQuestions = [];
     let activeExam = null;
@@ -947,6 +1171,110 @@
     let pendingOtpData = null;
     let isHandlingBack = false;
     let selectedStudentSubjectFilter = 'ALL';
+    let currentLang = localStorage.getItem('lakshya_lang') || 'en';
+    let currentStudentTab = 'exams';
+
+    // ==================== BILINGUAL DICTIONARY ====================
+    const i18nDict = {
+      en: {
+        menuTitle: "Online Test Menu",
+        profile: "Profile",
+        verifiedStudent: "Verified Student",
+        changeDp: "Change DP",
+        removeDp: "• Remove",
+        tests: "Tests",
+        avgScore: "Avg Score",
+        rank: "Rank",
+        activeTestsMenu: "Active Subject Tests",
+        myResultsMenu: "My Results & History",
+        notesMenu: "Study Material & Notes",
+        noticesMenu: "Notice Board",
+        leaderboardMenu: "Live Leaderboard",
+        changePassBtn: "Change ID / Password",
+        logoutBtn: "Logout from Portal",
+        bottomTests: "Tests",
+        bottomResults: "Results",
+        bottomNotes: "Notes",
+        bottomLeaderboard: "Rank",
+        bottomMenu: "Menu",
+        yourClass: "Your Class",
+        availableTests: "Available Tests to Attempt",
+        completedTests: "Completed Tests & Answer Keys",
+        myResultsTitle: "My Results & Test History",
+        myResultsSub: "Review your past scores, answer keys, and download official PDF scorecards.",
+        notesTitle: "Study Material & PDF Notes",
+        notesSub: "Chapter notes, formulas, and answer keys shared by your teachers.",
+        noticesTitle: "Notice Board & Upcoming Tests",
+        noticesSub: "Latest announcements, upcoming exam schedules, and coaching updates.",
+        leaderboardTitle: "Live Leaderboard"
+      },
+      hi: {
+        menuTitle: "ऑनलाइन टेस्ट मेनू",
+        profile: "प्रोफ़ाइल",
+        verifiedStudent: "सत्यापित छात्र",
+        changeDp: "फोटो बदलें",
+        removeDp: "• हटाएं",
+        tests: "कुल टेस्ट",
+        avgScore: "औसत अंक",
+        rank: "रैंक",
+        activeTestsMenu: "सक्रिय विषय टेस्ट",
+        myResultsMenu: "मेरे परिणाम (Results)",
+        notesMenu: "स्टडी मटेरियल व नोट्स",
+        noticesMenu: "सूचना पट्ट (Notice Board)",
+        leaderboardMenu: "लाइव लीडरबोर्ड",
+        changePassBtn: "ID / पासवर्ड बदलें",
+        logoutBtn: "पोर्टल से लॉगआउट करें",
+        bottomTests: "टेस्ट",
+        bottomResults: "रिजल्ट",
+        bottomNotes: "नोट्स",
+        bottomLeaderboard: "रैंक",
+        bottomMenu: "मेनू",
+        yourClass: "आपकी कक्षा",
+        availableTests: "देने के लिए उपलब्ध टेस्ट",
+        completedTests: "पूर्ण किए गए टेस्ट और उत्तर कुंजी",
+        myResultsTitle: "मेरे परिणाम और पिछले टेस्ट",
+        myResultsSub: "अपने पुराने स्कोर, सही-गलत उत्तर और PDF मार्कशीट यहाँ देखें।",
+        notesTitle: "स्टडी मटेरियल और PDF नोट्स",
+        notesSub: "शिक्षकों द्वारा साझा किए गए अध्याय नोट्स, सूत्र और उत्तर कुंजी।",
+        noticesTitle: "सूचना पट्ट और आगामी टेस्ट",
+        noticesSub: "कोचिंग की ताज़ा सूचनाएं, आगामी परीक्षा समय-सारणी और अपडेट्स।",
+        leaderboardTitle: "लाइव लीडरबोर्ड"
+      }
+    };
+
+    window.setPortalLanguage = function(lang) {
+      currentLang = lang;
+      localStorage.setItem('lakshya_lang', lang);
+      applyLanguageUI();
+      if (window.currentUser) {
+        renderRoleNavigationMenu(currentStudentTab);
+      }
+    };
+
+    function applyLanguageUI() {
+      const t = i18nDict[currentLang] || i18nDict.en;
+      document.getElementById('langBtnEn').className = currentLang === 'en'
+        ? "px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-600 text-white transition"
+        : "px-2 py-0.5 rounded-md text-[10px] font-extrabold text-slate-400 hover:text-white transition";
+      document.getElementById('langBtnHi').className = currentLang === 'hi'
+        ? "px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-600 text-white transition"
+        : "px-2 py-0.5 rounded-md text-[10px] font-extrabold text-slate-400 hover:text-white transition";
+
+      document.getElementById('drawerMenuSubtitle').textContent = t.menuTitle;
+      document.getElementById('drawerProfileTitle').textContent = t.profile;
+      document.getElementById('changeDpBtnText').textContent = t.changeDp;
+      document.getElementById('removeDpBtn').textContent = t.removeDp;
+      document.getElementById('statLabelTests').textContent = t.tests;
+      document.getElementById('statLabelAvg').textContent = t.avgScore;
+      document.getElementById('statLabelRank').textContent = t.rank;
+      document.getElementById('drawerChangePassText').textContent = t.changePassBtn;
+      document.getElementById('drawerLogoutText').textContent = t.logoutBtn;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+    }
 
     // ==================== CLASS NORMALIZATION HELPER ====================
     function normalizeClassToken(val) {
@@ -958,13 +1286,13 @@
       return str.replace(/\s+/g, '_');
     }
 
-    function doesTestMatchStudentClass(testObj, studentObj) {
-      if (!testObj || !studentObj) return true;
-      const testClassNorm = normalizeClassToken(testObj.targetClass || 'All Classes');
-      if (!testClassNorm || testClassNorm === 'ALL') return true;
+    function doesItemMatchStudentClass(itemObj, studentObj) {
+      if (!itemObj || !studentObj) return true;
+      const itemClassNorm = normalizeClassToken(itemObj.targetClass || 'All Classes');
+      if (!itemClassNorm || itemClassNorm === 'ALL') return true;
       const studentClassNorm = normalizeClassToken(studentObj.studentClass || '');
       if (!studentClassNorm) return true;
-      return testClassNorm === studentClassNorm;
+      return itemClassNorm === studentClassNorm;
     }
 
     // ==================== PROFILE DP COMPRESSION & UPLOAD ====================
@@ -1095,6 +1423,33 @@
       return `<span class="w-7 h-7 rounded-full bg-indigo-600/80 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">${initial}</span>`;
     }
 
+    // ==================== STUDENT QUICK STATS COMPUTATION ====================
+    function computeStudentStats(studentObj) {
+      if (!studentObj) return { count: 0, avgAccuracy: 0, rank: '-' };
+      const mySubs = resultsList.filter(r => r.studentLoginId === studentObj.loginId);
+      const count = mySubs.length;
+      const avgAccuracy = count > 0
+        ? Math.round(mySubs.reduce((acc, r) => acc + (Number(r.accuracy) || 0), 0) / count)
+        : 0;
+
+      // Compute overall student rank across all students who attempted tests
+      const studentTotals = {};
+      resultsList.forEach(r => {
+        if (!studentTotals[r.studentLoginId]) {
+          studentTotals[r.studentLoginId] = { score: 0, sec: 0 };
+        }
+        studentTotals[r.studentLoginId].score += (Number(r.score) || 0);
+        studentTotals[r.studentLoginId].sec += (Number(r.elapsedSec) || 0);
+      });
+
+      const sortedIds = Object.keys(studentTotals).sort((a, b) =>
+        studentTotals[b].score - studentTotals[a].score || studentTotals[a].sec - studentTotals[b].sec
+      );
+      const idx = sortedIds.indexOf(studentObj.loginId);
+      const rank = idx >= 0 ? `#${idx + 1}` : '#-';
+      return { count, avgAccuracy, rank };
+    }
+
     // ==================== SIDE DRAWER & BOTTOM NAV CONTROLLER ====================
     window.openSideMenu = function() {
       if (!window.currentUser) return;
@@ -1110,20 +1465,36 @@
 
     function renderRoleNavigationMenu(activeTabKey) {
       if (!window.currentUser) return;
-
+      const t = i18nDict[currentLang] || i18nDict.en;
       const u = window.currentUser;
       syncAvatarUI();
       document.getElementById('drawerUserName').textContent = u.name || 'User';
+      document.getElementById('drawerUserLoginId').textContent = u.loginId || '-';
+      document.getElementById('drawerUserMobile').textContent = u.mobile || 'N/A';
+
+      const statsStrip = document.getElementById('drawerStudentStatsStrip');
+      const metaBox = document.getElementById('drawerUserMetaBox');
 
       if (u.role === 'admin') {
         document.getElementById('drawerRoleTag').textContent = 'Master Admin';
         document.getElementById('drawerUserSub').textContent = 'Full System Control';
+        metaBox.classList.add('hidden');
+        statsStrip.classList.add('hidden');
       } else if (u.role === 'teacher') {
         document.getElementById('drawerRoleTag').textContent = 'Teacher';
         document.getElementById('drawerUserSub').textContent = 'Faculty Account';
+        metaBox.classList.remove('hidden');
+        statsStrip.classList.add('hidden');
       } else {
-        document.getElementById('drawerRoleTag').textContent = 'Verified Student';
+        document.getElementById('drawerRoleTag').textContent = t.verifiedStudent;
         document.getElementById('drawerUserSub').textContent = u.studentClass ? `Class: ${u.studentClass}` : 'Student';
+        metaBox.classList.remove('hidden');
+        statsStrip.classList.remove('hidden');
+
+        const st = computeStudentStats(u);
+        document.getElementById('statStripTests').textContent = st.count;
+        document.getElementById('statStripAvg').textContent = `${st.avgAccuracy}%`;
+        document.getElementById('statStripRank').textContent = st.rank;
       }
 
       document.getElementById('drawerChangePassBtn').classList.toggle('hidden', u.role === 'admin');
@@ -1132,25 +1503,33 @@
       let bottomItems = [];
 
       if (u.role === 'student') {
+        const classNoticesCount = noticesList.filter(n => doesItemMatchStudentClass(n, u)).length;
         menuItems = [
-          { id: 'exams', label: 'Active Subject Tests', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2', action: `switchStudentTab('exams')` },
-          { id: 'leaderboard', label: 'Live Leaderboard', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', action: `switchStudentTab('leaderboard')` }
+          { id: 'exams', label: t.activeTestsMenu, icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2', action: `switchStudentTab('exams')` },
+          { id: 'myresults', label: t.myResultsMenu, icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', action: `switchStudentTab('myresults')` },
+          { id: 'notes', label: t.notesMenu, icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', action: `switchStudentTab('notes')` },
+          { id: 'notices', label: t.noticesMenu, badge: classNoticesCount, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', action: `switchStudentTab('notices')` },
+          { id: 'leaderboard', label: t.leaderboardMenu, icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', action: `switchStudentTab('leaderboard')` }
         ];
         bottomItems = [
-          { id: 'exams', label: 'Tests', icon: menuItems[0].icon, action: `switchStudentTab('exams')` },
-          { id: 'leaderboard', label: 'Leaderboard', icon: menuItems[1].icon, action: `switchStudentTab('leaderboard')` },
-          { id: 'menu', label: 'Menu', icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
+          { id: 'exams', label: t.bottomTests, icon: menuItems[0].icon, action: `switchStudentTab('exams')` },
+          { id: 'myresults', label: t.bottomResults, icon: menuItems[1].icon, action: `switchStudentTab('myresults')` },
+          { id: 'notes', label: t.bottomNotes, icon: menuItems[2].icon, action: `switchStudentTab('notes')` },
+          { id: 'leaderboard', label: t.bottomLeaderboard, icon: menuItems[4].icon, action: `switchStudentTab('leaderboard')` },
+          { id: 'menu', label: t.bottomMenu, icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
         ];
       } else if (u.role === 'teacher') {
         menuItems = [
           { id: 'create', label: 'Create & Publish Test', icon: 'M12 4v16m8-8H4', action: `switchTeacherTab('create')` },
           { id: 'students', label: 'Manage My Students', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchTeacherTab('students')` },
+          { id: 'resources', label: 'Notes & Notice Board', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', action: `switchTeacherTab('resources')` },
           { id: 'results', label: 'My Tests & Leaderboard', icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', action: `switchTeacherTab('results')` }
         ];
         bottomItems = [
-          { id: 'create', label: 'Create Test', icon: menuItems[0].icon, action: `switchTeacherTab('create')` },
+          { id: 'create', label: 'Create', icon: menuItems[0].icon, action: `switchTeacherTab('create')` },
           { id: 'students', label: 'Students', icon: menuItems[1].icon, action: `switchTeacherTab('students')` },
-          { id: 'results', label: 'Leaderboard', icon: menuItems[2].icon, action: `switchTeacherTab('results')` },
+          { id: 'resources', label: 'Notes', icon: menuItems[2].icon, action: `switchTeacherTab('resources')` },
+          { id: 'results', label: 'Results', icon: menuItems[3].icon, action: `switchTeacherTab('results')` },
           { id: 'menu', label: 'Menu', icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
         ];
       } else if (u.role === 'admin') {
@@ -1158,20 +1537,24 @@
           { id: 'teachers', label: '1. Manage Teachers', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z', action: `switchAdminTab('teachers')` },
           { id: 'students', label: '2. Manage Students', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchAdminTab('students')` },
           { id: 'tests', label: '3. All Tests & Results', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2', action: `switchAdminTab('tests')` },
-          { id: 'logs', label: '4. Login & Activity Logs', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', action: `switchAdminTab('logs')` },
-          { id: 'settings', label: '5. Master Credentials', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', action: `switchAdminTab('settings')` }
+          { id: 'resources', label: '4. Notes & Notice Board', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', action: `switchAdminTab('resources')` },
+          { id: 'logs', label: '5. Login & Activity Logs', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', action: `switchAdminTab('logs')` },
+          { id: 'settings', label: '6. Master Credentials', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', action: `switchAdminTab('settings')` }
         ];
         bottomItems = [
           { id: 'teachers', label: 'Teachers', icon: menuItems[0].icon, action: `switchAdminTab('teachers')` },
           { id: 'students', label: 'Students', icon: menuItems[1].icon, action: `switchAdminTab('students')` },
           { id: 'tests', label: 'Tests', icon: menuItems[2].icon, action: `switchAdminTab('tests')` },
-          { id: 'logs', label: 'Logs', icon: menuItems[3].icon, action: `switchAdminTab('logs')` },
+          { id: 'resources', label: 'Notes', icon: menuItems[3].icon, action: `switchAdminTab('resources')` },
           { id: 'menu', label: 'Menu', icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
         ];
       }
 
       document.getElementById('drawerMenuLinks').innerHTML = menuItems.map(item => {
         const isActive = item.id === activeTabKey;
+        const badgeHtml = item.badge > 0
+          ? `<span class="ml-auto px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-white text-indigo-700' : 'bg-amber-500 text-slate-950'}">${item.badge}</span>`
+          : '';
         return `
           <button type="button" onclick="closeSideMenu(); ${item.action}"
             class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${isActive
@@ -1180,7 +1563,8 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}" />
             </svg>
-            <span>${item.label}</span>
+            <span class="truncate">${item.label}</span>
+            ${badgeHtml}
           </button>
         `;
       }).join('');
@@ -1189,7 +1573,7 @@
         const isActive = item.id === activeTabKey;
         return `
           <button type="button" onclick="${item.action}"
-            class="flex flex-col items-center justify-center py-1 px-3 rounded-xl transition ${isActive
+            class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition ${isActive
               ? 'text-indigo-400 font-bold'
               : 'text-slate-400 hover:text-slate-200 font-medium'}">
             <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="${isActive ? '2.4' : '1.9'}" viewBox="0 0 24 24">
@@ -1257,7 +1641,7 @@
             switchStudentTab('exams', true);
             return;
           }
-          if (!document.getElementById('studentPanel-leaderboard').classList.contains('hidden')) {
+          if (currentStudentTab !== 'exams') {
             switchStudentTab('exams', true);
             return;
           }
@@ -1288,6 +1672,7 @@
     });
 
     async function initPortal() {
+      applyLanguageUI();
       try {
         const masterRef = doc(db, "portal_settings", "master_admin");
         const snap = await getDoc(masterRef);
@@ -1339,6 +1724,18 @@
 
         onSnapshot(collection(db, "portal_results"), (snap) => {
           resultsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAllDashboards();
+        });
+
+        onSnapshot(collection(db, "portal_notes"), (snap) => {
+          notesList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          renderAllDashboards();
+        });
+
+        onSnapshot(collection(db, "portal_notices"), (snap) => {
+          noticesList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           renderAllDashboards();
         });
 
@@ -1455,6 +1852,7 @@
       chip.classList.add('flex');
 
       syncAvatarUI();
+      applyLanguageUI();
       pushNavState({ screen: 'dashboard', role: window.currentUser.role });
 
       if (window.currentUser.role === 'admin') {
@@ -1498,6 +1896,67 @@
       document.getElementById('loginIdInput').value = '';
       document.getElementById('loginPassInput').value = '';
       pushNavState({ screen: 'login' });
+    };
+
+    // ==================== NOTES & NOTICES PUBLISHING (ADMIN & TEACHER) ====================
+    window.publishNoticeItem = async function(e, authorName) {
+      e.preventDefault();
+      const isAdmin = authorName === 'Master Admin';
+      const prefix = isAdmin ? 'adminNotice' : 'teacherNotice';
+      const title = document.getElementById(prefix + 'Title').value.trim();
+      const targetClass = document.getElementById(prefix + 'Class').value;
+      const tag = document.getElementById(prefix + 'Tag').value;
+      const body = document.getElementById(prefix + 'Body').value.trim();
+      if (!title || !body) return;
+
+      await addDoc(collection(db, "portal_notices"), {
+        title,
+        targetClass,
+        tag,
+        body,
+        authorName,
+        authorId: isAdmin ? 'admin' : window.currentUser.id,
+        createdAt: Date.now(),
+        dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+      });
+      await writeAuditLog(authorName, "Notice Posted", `${title} (${targetClass})`, "ACCOUNT_ADMIN");
+      e.target.reset();
+    };
+
+    window.deleteNoticeItem = async function(id) {
+      if (!confirm("Delete this notice?")) return;
+      await deleteDoc(doc(db, "portal_notices", id));
+    };
+
+    window.publishNoteItem = async function(e, authorName) {
+      e.preventDefault();
+      const isAdmin = authorName === 'Master Admin';
+      const prefix = isAdmin ? 'adminNote' : 'teacherNote';
+      const title = document.getElementById(prefix + 'Title').value.trim();
+      const targetClass = document.getElementById(prefix + 'Class').value;
+      const subject = document.getElementById(prefix + 'Subject').value;
+      const link = document.getElementById(prefix + 'Link').value.trim();
+      const summary = document.getElementById(prefix + 'Summary').value.trim();
+      if (!title || !summary) return;
+
+      await addDoc(collection(db, "portal_notes"), {
+        title,
+        targetClass,
+        subject,
+        link,
+        summary,
+        authorName,
+        authorId: isAdmin ? 'admin' : window.currentUser.id,
+        createdAt: Date.now(),
+        dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+      });
+      await writeAuditLog(authorName, "Study Note Shared", `${title} (${targetClass} • ${subject})`, "ACCOUNT_ADMIN");
+      e.target.reset();
+    };
+
+    window.deleteNoteItem = async function(id) {
+      if (!confirm("Delete this study note?")) return;
+      await deleteDoc(doc(db, "portal_notes", id));
     };
 
     // ==================== IN-APP PASSWORD UPDATE ====================
@@ -1544,12 +2003,13 @@
       window.currentUser.loginId = newId;
       window.currentUser.password = newPass;
       closeInAppPasswordModal();
+      renderRoleNavigationMenu(currentStudentTab);
       alert("Your Login ID and Password have been updated!");
     };
 
     // ==================== ADMIN ACTIONS ====================
     window.switchAdminTab = function(tab, skipHistory) {
-      ['teachers', 'students', 'tests', 'logs', 'settings'].forEach(t => {
+      ['teachers', 'students', 'tests', 'resources', 'logs', 'settings'].forEach(t => {
         document.getElementById('adminPanel-' + t).classList.toggle('hidden', t !== tab);
       });
       renderRoleNavigationMenu(tab);
@@ -1636,7 +2096,7 @@
 
     // ==================== TEACHER TEST BUILDER & LEADERBOARD ====================
     window.switchTeacherTab = function(tab, skipHistory) {
-      ['create', 'students', 'results'].forEach(t => {
+      ['create', 'students', 'resources', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
       });
       renderRoleNavigationMenu(tab);
@@ -1943,7 +2403,7 @@
       `).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No student submissions on your tests yet.</td></tr>`;
     };
 
-    // ==================== STUDENT EXAMS VIEW (STRICT AUTO CLASS FILTER + SUBJECT PILLS) ====================
+    // ==================== STUDENT EXAMS, HISTORY, NOTES & NOTICES ====================
     window.setStudentSubjectFilter = function(subj) {
       selectedStudentSubjectFilter = subj;
       renderStudentExamsView();
@@ -1988,10 +2448,11 @@
       const u = window.currentUser;
       document.getElementById('studentActiveClassBadge').textContent = u.studentClass || 'All Classes';
 
-      // 1. Strictly filter by Student's Class (and "All Classes" tests)
-      const classMatchedTests = testsList.filter(t => doesTestMatchStudentClass(t, u));
+      const classMatchedNotices = noticesList.filter(n => doesItemMatchStudentClass(n, u));
+      document.getElementById('topNoticeBadge').textContent = classMatchedNotices.length;
 
-      // 2. Build Subject Filter Pills dynamically from class-matched tests
+      const classMatchedTests = testsList.filter(t => doesItemMatchStudentClass(t, u));
+
       const subjectCounts = {};
       classMatchedTests.forEach(t => {
         const s = t.subject || 'General';
@@ -2022,12 +2483,10 @@
       `).join('');
       pillsContainer.innerHTML = allPillHtml + subjPillsHtml;
 
-      // 3. Apply Subject Filter
       const finalFilteredTests = selectedStudentSubjectFilter === 'ALL'
         ? classMatchedTests
         : classMatchedTests.filter(t => (t.subject || 'General') === selectedStudentSubjectFilter);
 
-      // 4. Separate Pending vs Completed Tests
       const pendingTests = [];
       const completedTests = [];
       finalFilteredTests.forEach(test => {
@@ -2058,17 +2517,138 @@
       }
     };
 
+    window.renderStudentHistoryView = function() {
+      if (!window.currentUser || window.currentUser.role !== 'student') return;
+      const u = window.currentUser;
+      const mySubs = resultsList.filter(r => r.studentLoginId === u.loginId);
+      const st = computeStudentStats(u);
+
+      document.getElementById('historyTotalCount').textContent = st.count;
+      document.getElementById('historyAvgAccuracy').textContent = `${st.avgAccuracy}%`;
+
+      const container = document.getElementById('studentHistoryList');
+      if (mySubs.length === 0) {
+        container.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-2xl">You have not attempted any test yet. Go to Active Tests to begin!</div>`;
+        return;
+      }
+
+      container.innerHTML = mySubs.map(sub => {
+        const sameTestSubs = resultsList.filter(r => r.testId === sub.testId)
+          .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+        const rank = sameTestSubs.findIndex(r => r.studentLoginId === u.loginId) + 1;
+        return `
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${sub.subject}</span>
+                <span class="text-[11px] font-bold text-amber-400">Rank #${rank || 1}</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-white">${sub.testTitle}</h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">By ${sub.teacherName || 'Teacher'} &bull; ${sub.submittedAt}</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80 text-center text-xs">
+              <div>
+                <div class="text-[10px] text-slate-400">Score</div>
+                <div class="font-extrabold text-white">${sub.score}/${sub.total}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">Accuracy</div>
+                <div class="font-extrabold text-emerald-400">${sub.accuracy}%</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">Time</div>
+                <div class="font-bold text-slate-200">${sub.timeFormatted}</div>
+              </div>
+            </div>
+            <button onclick="viewCompletedResult('${sub.testId}')" class="w-full py-2 rounded-xl btn-primary text-xs font-bold text-white">
+              Open Answer Sheet &amp; Download PDF &rarr;
+            </button>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.renderStudentNotesView = function() {
+      if (!window.currentUser || window.currentUser.role !== 'student') return;
+      const u = window.currentUser;
+      const matchedNotes = notesList.filter(n => doesItemMatchStudentClass(n, u));
+      const grid = document.getElementById('studentNotesGrid');
+
+      if (matchedNotes.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-2xl">No study material or notes uploaded for ${u.studentClass || 'your class'} yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = matchedNotes.map(n => `
+        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">${n.subject}</span>
+              <span class="text-[10px] text-slate-400">${n.dateStr || ''}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-white">${n.title}</h4>
+            <p class="text-[11px] text-indigo-300 mt-0.5">By ${n.authorName} (${n.targetClass})</p>
+            <p class="text-xs text-slate-300 mt-2.5 leading-relaxed whitespace-pre-line">${n.summary}</p>
+          </div>
+          ${n.link ? `
+            <a href="${n.link}" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 text-xs font-bold text-center transition">
+              Open / Download PDF Link &nearr;
+            </a>
+          ` : ''}
+        </div>
+      `).join('');
+    };
+
+    window.renderStudentNoticesView = function() {
+      if (!window.currentUser || window.currentUser.role !== 'student') return;
+      const u = window.currentUser;
+      const matchedNotices = noticesList.filter(n => doesItemMatchStudentClass(n, u));
+      const grid = document.getElementById('studentNoticesGrid');
+
+      if (matchedNotices.length === 0) {
+        grid.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-2xl">No active announcements on the notice board right now.</div>`;
+        return;
+      }
+
+      grid.innerHTML = matchedNotices.map(n => `
+        <div class="p-4 rounded-2xl bg-slate-900/80 border border-amber-500/25 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">${n.tag || 'Notice'}</span>
+              <span class="text-[10px] font-semibold text-slate-400">${n.targetClass}</span>
+            </div>
+            <span class="text-[11px] text-slate-400">${n.dateStr || ''}</span>
+          </div>
+          <h4 class="text-sm font-extrabold text-white">${n.title}</h4>
+          <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${n.body}</p>
+          <div class="text-[10px] text-indigo-300 pt-1">Posted by: ${n.authorName}</div>
+        </div>
+      `).join('');
+    };
+
     // ==================== STUDENT EXAM FLOW ====================
     window.switchStudentTab = function(tab, skipHistory) {
+      currentStudentTab = tab;
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('examResultBox').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.remove('hidden');
-      document.getElementById('studentPanel-exams').classList.toggle('hidden', tab !== 'exams');
-      document.getElementById('studentPanel-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
+
+      ['exams', 'myresults', 'notes', 'notices', 'leaderboard'].forEach(panel => {
+        document.getElementById('studentPanel-' + panel).classList.toggle('hidden', panel !== tab);
+      });
 
       renderRoleNavigationMenu(tab);
       if (tab === 'exams') {
         renderStudentExamsView();
+      } else if (tab === 'myresults') {
+        renderStudentHistoryView();
+        if (!skipHistory) pushNavState({ screen: 'student_tab', tab });
+      } else if (tab === 'notes') {
+        renderStudentNotesView();
+        if (!skipHistory) pushNavState({ screen: 'student_tab', tab });
+      } else if (tab === 'notices') {
+        renderStudentNoticesView();
+        if (!skipHistory) pushNavState({ screen: 'student_tab', tab });
       } else if (tab === 'leaderboard') {
         renderStudentLeaderboard();
         if (!skipHistory) pushNavState({ screen: 'student_leaderboard' });
@@ -2097,7 +2677,9 @@
         "TEST_ACTIVITY"
       );
 
-      document.getElementById('studentPanel-exams').classList.add('hidden');
+      ['exams', 'myresults', 'notes', 'notices', 'leaderboard'].forEach(p => {
+        document.getElementById('studentPanel-' + p).classList.add('hidden');
+      });
       document.getElementById('examResultBox').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.add('hidden');
       document.getElementById('examRunnerBox').classList.remove('hidden');
@@ -2142,7 +2724,9 @@
         .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
       const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
 
-      document.getElementById('studentPanel-exams').classList.add('hidden');
+      ['exams', 'myresults', 'notes', 'notices', 'leaderboard'].forEach(p => {
+        document.getElementById('studentPanel-' + p).classList.add('hidden');
+      });
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.remove('hidden');
       document.getElementById('examResultBox').classList.remove('hidden');
@@ -2529,6 +3113,27 @@
         </tr>
       `).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No submissions yet.</td></tr>`;
 
+      // Admin Notices & Notes Lists
+      document.getElementById('adminNoticesList').innerHTML = noticesList.map(n => `
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold text-white">${n.title} <span class="text-[10px] text-amber-400">(${n.targetClass})</span></div>
+            <div class="text-slate-400 text-[11px]">${n.body}</div>
+          </div>
+          <button onclick="deleteNoticeItem('${n.id}')" class="text-rose-400 hover:text-rose-300 font-bold shrink-0">Delete</button>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-500 text-center py-2">No notices posted yet.</div>`;
+
+      document.getElementById('adminNotesList').innerHTML = notesList.map(n => `
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold text-white">${n.title} <span class="text-[10px] text-emerald-400">(${n.subject} • ${n.targetClass})</span></div>
+            <div class="text-slate-400 text-[11px]">${n.summary}</div>
+          </div>
+          <button onclick="deleteNoteItem('${n.id}')" class="text-rose-400 hover:text-rose-300 font-bold shrink-0">Delete</button>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-500 text-center py-2">No study notes shared yet.</div>`;
+
       renderAuditLogsTable();
 
       if (window.currentUser && window.currentUser.role === 'teacher') {
@@ -2548,6 +3153,28 @@
             </td>
           </tr>
         `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">You have not added any students yet.</td></tr>`;
+
+        const myNotices = noticesList.filter(n => n.authorId === window.currentUser.id);
+        document.getElementById('teacherNoticesList').innerHTML = myNotices.map(n => `
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-white">${n.title} <span class="text-[10px] text-amber-400">(${n.targetClass})</span></div>
+              <div class="text-slate-400 text-[11px]">${n.body}</div>
+            </div>
+            <button onclick="deleteNoticeItem('${n.id}')" class="text-rose-400 hover:text-rose-300 font-bold shrink-0">Delete</button>
+          </div>
+        `).join('') || `<div class="text-xs text-slate-500 text-center py-2">No notices posted by you yet.</div>`;
+
+        const myNotes = notesList.filter(n => n.authorId === window.currentUser.id);
+        document.getElementById('teacherNotesList').innerHTML = myNotes.map(n => `
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-white">${n.title} <span class="text-[10px] text-emerald-400">(${n.subject} • ${n.targetClass})</span></div>
+              <div class="text-slate-400 text-[11px]">${n.summary}</div>
+            </div>
+            <button onclick="deleteNoteItem('${n.id}')" class="text-rose-400 hover:text-rose-300 font-bold shrink-0">Delete</button>
+          </div>
+        `).join('') || `<div class="text-xs text-slate-500 text-center py-2">No notes uploaded by you yet.</div>`;
 
         const myTests = testsList.filter(t => t.teacherId === window.currentUser.id);
         document.getElementById('teacherMyTestsTable').innerHTML = myTests.map(t => `
@@ -2572,9 +3199,13 @@
       }
 
       if (window.currentUser && window.currentUser.role === 'student') {
+        renderRoleNavigationMenu(currentStudentTab);
         renderStudentExamsView();
+        renderStudentHistoryView();
+        renderStudentNotesView();
+        renderStudentNoticesView();
 
-        const classTests = testsList.filter(t => doesTestMatchStudentClass(t, window.currentUser));
+        const classTests = testsList.filter(t => doesItemMatchStudentClass(t, window.currentUser));
         const filterSel = document.getElementById('leaderboardTestFilter');
         const currentFilter = filterSel.value;
         filterSel.innerHTML = `<option value="ALL">All Tests Combined</option>` +
