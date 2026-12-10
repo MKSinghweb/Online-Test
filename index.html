@@ -633,7 +633,7 @@
             <button type="button" id="uploadFileBtn" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
               Upload PDF or TXT Question File
             </button>
-            <p id="ocrStatusText" class="text-[11px] text-slate-400">High-Accuracy Hindi/Sanskrit OCR &amp; English PDF Reader</p>
+            <p id="ocrStatusText" class="text-[11px] text-slate-400">Universal Hindi/Sanskrit &amp; English PDF Extractor</p>
           </div>
 
           <div class="pt-2 border-t border-slate-800 space-y-2">
@@ -675,7 +675,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
               <div>
                 <h3 class="text-base font-bold text-white">Question Preview</h3>
-                <p class="text-xs text-slate-400"><span id="draftCount">0</span> question(s) in draft &bull; Tap any option to set correct answer</p>
+                <p class="text-xs text-slate-400"><span id="draftCount">0</span> question(s) in draft &bull; Tap option for answer &bull; Tap Edit to fix text</p>
               </div>
               <div class="flex gap-2">
                 <button type="button" onclick="clearDraft()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white">Clear</button>
@@ -1038,6 +1038,49 @@
   <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-1 py-1.5">
     <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
+
+  <!-- ==================== EDIT DRAFT QUESTION MODAL ==================== -->
+  <div id="editDraftModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white">Edit Question #<span id="editDraftNum">1</span></h3>
+        <button onclick="closeEditDraftModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <input type="hidden" id="editDraftIdx" />
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Question Text</label>
+        <textarea id="editDraftQ" rows="2" class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Option A</label>
+          <input type="text" id="editDraftA" class="w-full px-2.5 py-1.5 rounded-lg input-dark text-xs" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Option B</label>
+          <input type="text" id="editDraftB" class="w-full px-2.5 py-1.5 rounded-lg input-dark text-xs" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Option C</label>
+          <input type="text" id="editDraftC" class="w-full px-2.5 py-1.5 rounded-lg input-dark text-xs" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Option D</label>
+          <input type="text" id="editDraftD" class="w-full px-2.5 py-1.5 rounded-lg input-dark text-xs" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Correct Answer</label>
+        <select id="editDraftAns" class="w-full px-3 py-2 rounded-lg input-dark text-xs">
+          <option value="0">Option A</option>
+          <option value="1">Option B</option>
+          <option value="2">Option C</option>
+          <option value="3">Option D</option>
+        </select>
+      </div>
+      <button type="button" onclick="saveEditedDraftQuestion()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Save Question Changes</button>
+    </div>
+  </div>
 
   <!-- ==================== RESTRICTED ADMIN ACCESS MODAL ==================== -->
   <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1708,6 +1751,10 @@
           closeSideMenu();
           return;
         }
+        if (!document.getElementById('editDraftModal').classList.contains('hidden')) {
+          closeEditDraftModal();
+          return;
+        }
         if (!document.getElementById('inAppPassModal').classList.contains('hidden')) {
           closeInAppPasswordModal();
           return;
@@ -2231,7 +2278,7 @@
       await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`, "ACCOUNT_ADMIN");
     };
 
-    // ==================== TEACHER TEST BUILDER & HIGH-ACCURACY HINDI OCR PARSER ====================
+    // ==================== TEACHER TEST BUILDER & UNIVERSAL MCQ PARSER ====================
     window.switchTeacherTab = function(tab, skipHistory) {
       ['create', 'students', 'resources', 'results'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
@@ -2273,12 +2320,11 @@
       try {
         if (file.name.toLowerCase().endsWith('.pdf')) {
           uploadBtn.disabled = true;
-          statusEl.textContent = "Analyzing PDF...";
+          statusEl.textContent = "Analyzing PDF structure...";
           const buffer = await file.arrayBuffer();
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
 
-          // Step 1: Check script type (Devanagari vs English)
           let quickCheckText = "";
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
@@ -2289,9 +2335,8 @@
           const hasDevanagari = /[\u0900-\u097F]/.test(quickCheckText);
 
           if (hasDevanagari && window.Tesseract) {
-            // High-Resolution (3.0x) OCR so Hindi matras & conjuncts remain intact without broken spaces
             for (let i = 1; i <= pdf.numPages; i++) {
-              statusEl.textContent = `Reading Hindi/Sanskrit Page ${i} of ${pdf.numPages} (High Accuracy)...`;
+              statusEl.textContent = `Reading Page ${i} of ${pdf.numPages} (High-Accuracy Hindi/English OCR)...`;
               const page = await pdf.getPage(i);
               const viewport = page.getViewport({ scale: 3.0 });
               const canvas = document.createElement('canvas');
@@ -2305,7 +2350,6 @@
               text += ocrRes.data.text + "\n";
             }
           } else {
-            // Clean digital extraction for English PDFs
             for (let i = 1; i <= pdf.numPages; i++) {
               const page = await pdf.getPage(i);
               const content = await page.getTextContent();
@@ -2329,7 +2373,7 @@
         alert("Error reading PDF. You can paste the text directly in the Paste Box below.");
       } finally {
         uploadBtn.disabled = false;
-        statusEl.textContent = "High-Accuracy Hindi/Sanskrit OCR & English PDF Reader";
+        statusEl.textContent = "Universal Hindi/Sanskrit & English PDF Extractor";
         e.target.value = "";
       }
     };
@@ -2347,43 +2391,48 @@
       const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
       let out = str.normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
 
-      // Fix common OCR option-label misreads at start of lines: 8) -> B), 0) -> D), |) or I) -> A)
-      out = out.replace(/(^|\n)\s*8\)\s+/g, '$1B) ');
+      // Normalize various question prefixes: Q1., Q.1, 1., 1), (1), प्रश्न 1., प्र.1
+      out = out.replace(/(?:^|\n)\s*(?:प्रश्न|प्र\.?|Ques\.?|Question|Q\.?)\s*(\d{1,3})\s*[\.\)\:\-]\s*/gi, '\nQ$1. ');
+      out = out.replace(/(?:^|\n)\s*\(?(\d{1,3})\s*[\.\)]\s+/g, '\nQ$1. ');
+
+      // Fix common OCR option-label misreads at start of lines: 8) / 3) -> B), 0) -> D), |) / I) -> A)
+      out = out.replace(/(^|\n)\s*[83]\)\s+/g, '$1B) ');
       out = out.replace(/(^|\n)\s*0\)\s+/g, '$1D) ');
       out = out.replace(/(^|\n)\s*[\|I]\)\s+/g, '$1A) ');
 
-      // Fix split option lines where option text wraps before/after B), C), D)
+      // Fix split option lines where option text wraps before or after B), C), D)
       out = out.replace(/([^\n])\n\s*([B-Db-dखगघ]\))\s*$/gm, '\n$2 $1');
       out = out.replace(/(^|\n)\s*([A-Da-dकखगघ]\))\s*\n+\s*/g, '$1$2 ');
 
-      out = out.replace(/(?:^|\n)\s*(?:प्रश्न|प्र\.?|Ques\.?|Question|Q\.?)\s*(\d+)\s*[\.\)\:\-]/gi, '\nQ$1. ');
-      out = out.replace(/(?:^|\n)\s*\(?(\d+)\s*[\.\)]\s+/g, '\nQ$1. ');
+      // Normalize Hindi options क, ख, ग, घ (line start or inline)
+      out = out.replace(/(?:^|\n|\s{2,})[\(\[]?क\s*[\)\]\.]\s*/g, '\nA) ');
+      out = out.replace(/(?:^|\n|\s{2,})[\(\[]?ख\s*[\)\]\.]\s*/g, '\nB) ');
+      out = out.replace(/(?:^|\n|\s{2,})[\(\[]?ग\s*[\)\]\.]\s*/g, '\nC) ');
+      out = out.replace(/(?:^|\n|\s{2,})[\(\[]?घ\s*[\)\]\.]\s*/g, '\nD) ');
 
-      out = out.replace(/(?:^|\n)\s*\(?क\s*[\.\)]\s*/g, '\nA) ');
-      out = out.replace(/(?:^|\n)\s*\(?ख\s*[\.\)]\s*/g, '\nB) ');
-      out = out.replace(/(?:^|\n)\s*\(?ग\s*[\.\)]\s*/g, '\nC) ');
-      out = out.replace(/(?:^|\n)\s*\(?घ\s*[\.\)]\s*/g, '\nD) ');
-
+      // Normalize English options A/B/C/D at line start OR inline
       out = out.replace(/(?:^|\n)\s*[\(\[]?([A-Da-d])\s*[\)\]\.]\s*/g, (_, ch) => `\n${ch.toUpperCase()}) `);
-      out = out.replace(/\s{2,}[\(\[]?([A-Da-d])\s*[\)\]\.]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
+      out = out.replace(/\s+[\(\[]?([B-Db-d])\s*[\)\]]\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
+      out = out.replace(/\s+([B-Db-d])\.\s+/g, (_, ch) => `\n${ch.toUpperCase()}) `);
 
       return out;
     }
 
     function parseQuestionsFromText(raw) {
       const normalized = normalizeMultiScriptText(raw);
-      const mapAns = { A: 0, B: 1, C: 2, D: 3, 'क': 0, 'ख': 1, 'ग': 2, 'घ': 3 };
+      const mapAns = { A: 0, B: 1, C: 2, D: 3, 'क': 0, 'ख': 1, 'ग': 2, 'घ': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
       let questionSection = normalized;
       let answerKeyMap = {};
 
+      // Separate trailing Answer Key / उत्तरमाला section if present
       const keySplitRegex = /(?:^|\n)\s*(?:Answer\s*Key|Answers|Answer\s*Sheet|उत्तरमाला|उत्तर\s*कुंजी|उत्तर)\s*[:\-]?\s*(?=\n|$|Q?1\b)/i;
       const keyMatch = normalized.match(keySplitRegex);
       if (keyMatch && keyMatch.index !== undefined) {
         questionSection = normalized.slice(0, keyMatch.index);
         const answerSection = normalized.slice(keyMatch.index + keyMatch[0].length)
-          .replace(/(\d+\s*[\.\)\:\-]?\s*)8\b/g, '$1B')
+          .replace(/(\d+\s*[\.\)\:\-]?\s*)[83]\b/g, '$1B')
           .replace(/(\d+\s*[\.\)\:\-]?\s*)0\b/g, '$1D');
-        const pairRegex = /Q?(\d+)\s*[\.\)\:\-]?\s*[\(\[]?([A-Da-dकखगघ])[\)\]]?/g;
+        const pairRegex = /Q?(\d{1,3})\s*[\.\)\:\-]?\s*[\(\[]?([A-Da-dकखगघ1-4])[\)\]]?/g;
         let m;
         while ((m = pairRegex.exec(answerSection)) !== null) {
           const qNum = parseInt(m[1], 10);
@@ -2394,24 +2443,55 @@
         }
       }
 
-      const blocks = questionSection.split(/(?=\n?Q\d+\.\s)/g);
+      // Split into question blocks using Q1., Q2., Q3. markers
+      const blocks = questionSection.split(/(?=\n?Q\d{1,3}\.\s)/g);
       let added = 0;
 
       blocks.forEach((block) => {
         const trimmed = block.trim();
         if (!trimmed) return;
 
-        const numMatch = trimmed.match(/^Q(\d+)\.\s*/i);
+        const numMatch = trimmed.match(/^Q(\d{1,3})\.\s*/i);
         const qNum = numMatch ? parseInt(numMatch[1], 10) : (added + 1);
 
-        const qMatch = trimmed.match(/^Q\d+\.\s*([\s\S]*?)(?=\nA\)\s*)/i);
-        const aMatch = trimmed.match(/\nA\)\s*([\s\S]*?)(?=\nB\)\s*)/i);
-        const bMatch = trimmed.match(/\nB\)\s*([\s\S]*?)(?=\nC\)\s*)/i);
-        const cMatch = trimmed.match(/\nC\)\s*([\s\S]*?)(?=\nD\)\s*)/i);
-        const dMatch = trimmed.match(/\nD\)\s*([\s\S]*?)(?=(?:\n(?:Ans|Answer|उत्तर)\s*[:\-]|$))/i);
-        const inlineAnsMatch = trimmed.match(/(?:Ans|Answer|उत्तर)\s*[:\-]?\s*[\(\[]?([A-Da-dकखगघ])[\)\]]?/i);
+        const inlineAnsMatch = trimmed.match(/(?:Ans|Answer|उत्तर)\s*[:\-]?\s*[\(\[]?([A-Da-dकखगघ1-4])[\)\]]?/i);
+        const bodyWithoutAns = trimmed.replace(/\n?(?:Ans|Answer|उत्तर)\s*[:\-]?\s*[\(\[]?[A-Da-dकखगघ1-4][\)\]]?[\s\S]*$/i, '');
+
+        const qMatch = bodyWithoutAns.match(/^Q\d{1,3}\.\s*([\s\S]*?)(?=\nA\)\s*)/i);
+        const aMatch = bodyWithoutAns.match(/\nA\)\s*([\s\S]*?)(?=\nB\)\s*)/i);
+        const bMatch = bodyWithoutAns.match(/\nB\)\s*([\s\S]*?)(?=\nC\)\s*)/i);
+        const cMatch = bodyWithoutAns.match(/\nC\)\s*([\s\S]*?)(?=\nD\)\s*)/i);
+        const dMatch = bodyWithoutAns.match(/\nD\)\s*([\s\S]*)$/i);
+
+        let qText = "";
+        let opts = null;
 
         if (qMatch && aMatch && bMatch && cMatch && dMatch) {
+          qText = qMatch[1].replace(/\s+/g, ' ').trim();
+          opts = [
+            aMatch[1].replace(/\s+/g, ' ').trim(),
+            bMatch[1].replace(/\s+/g, ' ').trim(),
+            cMatch[1].replace(/\s+/g, ' ').trim(),
+            dMatch[1].replace(/\s+/g, ' ').trim()
+          ];
+        } else {
+          // Universal Fallback: even if one option label (like B) or D)) was mangled by OCR, recover question + 4 options
+          const lines = bodyWithoutAns.split('\n').map(l => l.trim()).filter(Boolean);
+          if (lines.length >= 5) {
+            qText = lines[0].replace(/^Q\d{1,3}\.\s*/i, '').trim();
+            opts = lines.slice(1, 5).map(l => l.replace(/^[\(\[]?[A-Da-d0-9\|I][\)\.\]]\s*/, '').trim());
+          } else if (lines.length >= 2) {
+            // Check if options are separated by multiple spaces or tabs on fewer lines
+            const combinedOptStr = lines.slice(1).join(' ');
+            const splitChunks = combinedOptStr.split(/\s{2,}|(?=[A-Da-d]\))/).map(s => s.replace(/^[\(\[]?[A-Da-d0-9\|I][\)\.\]]\s*/, '').trim()).filter(Boolean);
+            if (splitChunks.length >= 4) {
+              qText = lines[0].replace(/^Q\d{1,3}\.\s*/i, '').trim();
+              opts = splitChunks.slice(0, 4);
+            }
+          }
+        }
+
+        if (qText && opts && opts.length === 4) {
           let ansIdx = 0;
           if (inlineAnsMatch) {
             const k = inlineAnsMatch[1].toUpperCase();
@@ -2421,13 +2501,8 @@
           }
 
           draftQuestions.push({
-            q: qMatch[1].replace(/\s+/g, ' ').trim(),
-            options: [
-              aMatch[1].replace(/\s+/g, ' ').trim(),
-              bMatch[1].replace(/\s+/g, ' ').trim(),
-              cMatch[1].replace(/\s+/g, ' ').trim(),
-              dMatch[1].replace(/\s+/g, ' ').trim()
-            ],
+            q: qText,
+            options: opts,
             ans: ansIdx
           });
           added++;
@@ -2452,8 +2527,11 @@
       box.innerHTML = draftQuestions.map((item, idx) => `
         <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
           <div class="flex justify-between items-start gap-2">
-            <div class="text-xs font-bold text-white leading-relaxed">Q${idx + 1}. ${item.q}</div>
-            <button onclick="removeDraftQuestion(${idx})" class="text-rose-400 hover:text-rose-300 text-xs font-bold shrink-0">Delete</button>
+            <div class="text-xs font-bold text-white leading-relaxed flex-1">Q${idx + 1}. ${item.q}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openEditDraftModal(${idx})" class="text-amber-400 hover:text-amber-300 text-xs font-bold">Edit</button>
+              <button type="button" onclick="removeDraftQuestion(${idx})" class="text-rose-400 hover:text-rose-300 text-xs font-bold">Delete</button>
+            </div>
           </div>
           <div class="grid sm:grid-cols-2 gap-1.5">
             ${item.options.map((opt, oIdx) => `
@@ -2468,6 +2546,43 @@
         </div>
       `).join('');
     }
+
+    window.openEditDraftModal = function(idx) {
+      const item = draftQuestions[idx];
+      if (!item) return;
+      document.getElementById('editDraftIdx').value = idx;
+      document.getElementById('editDraftNum').textContent = idx + 1;
+      document.getElementById('editDraftQ').value = item.q;
+      document.getElementById('editDraftA').value = item.options[0] || '';
+      document.getElementById('editDraftB').value = item.options[1] || '';
+      document.getElementById('editDraftC').value = item.options[2] || '';
+      document.getElementById('editDraftD').value = item.options[3] || '';
+      document.getElementById('editDraftAns').value = String(item.ans || 0);
+      document.getElementById('editDraftModal').classList.remove('hidden');
+      pushNavState({ screen: 'modal_edit_draft' });
+    };
+
+    window.closeEditDraftModal = function() {
+      document.getElementById('editDraftModal').classList.add('hidden');
+    };
+
+    window.saveEditedDraftQuestion = function() {
+      const idx = parseInt(document.getElementById('editDraftIdx').value, 10);
+      if (isNaN(idx) || !draftQuestions[idx]) return;
+      const q = document.getElementById('editDraftQ').value.trim();
+      const a = document.getElementById('editDraftA').value.trim();
+      const b = document.getElementById('editDraftB').value.trim();
+      const c = document.getElementById('editDraftC').value.trim();
+      const d = document.getElementById('editDraftD').value.trim();
+      const ans = parseInt(document.getElementById('editDraftAns').value, 10) || 0;
+      if (!q || !a || !b || !c || !d) {
+        alert("Please fill question and all 4 options.");
+        return;
+      }
+      draftQuestions[idx] = { q, options: [a, b, c, d], ans };
+      closeEditDraftModal();
+      renderDraftQuestions();
+    };
 
     window.setDraftAnswer = function(qIdx, oIdx) {
       draftQuestions[qIdx].ans = oIdx;
