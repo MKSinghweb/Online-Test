@@ -1038,9 +1038,12 @@
       <!-- STUDENT TAB 5: LIVE LEADERBOARD -->
       <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3 data-i18n="leaderboardTitle" class="text-lg font-extrabold text-white">Live Leaderboard</h3>
+          <div>
+            <h3 data-i18n="leaderboardTitle" class="text-lg font-extrabold text-white">Live Leaderboard</h3>
+            <p id="studentLeaderboardClassCaption" class="text-[11px] text-amber-400 font-semibold mt-0.5"></p>
+          </div>
           <select id="leaderboardTestFilter" onchange="renderStudentLeaderboard()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
-            <option value="ALL">All Tests Combined</option>
+            <option value="ALL">All Tests Combined (Latest First)</option>
           </select>
         </div>
 
@@ -1488,6 +1491,48 @@
       return itemClassNorm === studentClassNorm;
     }
 
+    function getResultClassToken(resultRow) {
+      if (!resultRow) return '';
+      if (resultRow.studentClass) {
+        const tok = normalizeClassToken(resultRow.studentClass);
+        if (tok && tok !== 'ALL') return tok;
+      }
+      const studentProfile = studentsList.find(s => s.loginId === resultRow.studentLoginId);
+      if (studentProfile && studentProfile.studentClass) {
+        const tok = normalizeClassToken(studentProfile.studentClass);
+        if (tok && tok !== 'ALL') return tok;
+      }
+      const testObj = testsList.find(t => t.id === resultRow.testId);
+      if (testObj && testObj.targetClass) {
+        const tok = normalizeClassToken(testObj.targetClass);
+        if (tok && tok !== 'ALL') return tok;
+      }
+      return '';
+    }
+
+    function getClassScopedResultsForStudent(studentObj) {
+      if (!studentObj) return [];
+      const myClassNorm = normalizeClassToken(studentObj.studentClass || '');
+      if (!myClassNorm || myClassNorm === 'ALL') {
+        return [...resultsList];
+      }
+      return resultsList.filter(r => {
+        const resClassNorm = getResultClassToken(r);
+        return resClassNorm === myClassNorm;
+      });
+    }
+
+    function getTestCreatedTimestamp(testId, fallbackRows) {
+      const testObj = testsList.find(t => t.id === testId);
+      if (testObj && testObj.createdAt) {
+        return Number(testObj.createdAt) || 0;
+      }
+      if (fallbackRows && fallbackRows.length > 0) {
+        return Math.max(...fallbackRows.map(r => Number(r.submittedTimestamp) || 0));
+      }
+      return 0;
+    }
+
     // ==================== CLASS-WISE GROUPED STUDENTS RENDERER ====================
     window.setAdminStudentClassFilter = function(clsLabel) {
       selectedAdminStudentClassFilter = clsLabel;
@@ -1514,7 +1559,6 @@
           )
         : students;
 
-      // Group students by standardized class label (e.g. "10th" & "Class 10" -> "Class 10")
       const classGroupsMap = {};
       searchedStudents.forEach(s => {
         const label = getStandardClassLabel(s.studentClass);
@@ -1528,7 +1572,6 @@
         activeFilter = 'ALL';
       }
 
-      // Render Class Filter Pills
       const allPill = `
         <button type="button" onclick="${onFilterFnName}('ALL')"
           class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${activeFilter === 'ALL'
@@ -1736,7 +1779,7 @@
       return `<span class="w-7 h-7 rounded-full bg-indigo-600/80 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">${initial}</span>`;
     }
 
-    // ==================== STUDENT QUICK STATS COMPUTATION ====================
+    // ==================== STUDENT QUICK STATS COMPUTATION (CLASS-SCOPED) ====================
     function computeStudentStats(studentObj) {
       if (!studentObj) return { count: 0, avgAccuracy: 0, rank: '-' };
       const mySubs = resultsList.filter(r => r.studentLoginId === studentObj.loginId);
@@ -1745,8 +1788,9 @@
         ? Math.round(mySubs.reduce((acc, r) => acc + (Number(r.accuracy) || 0), 0) / count)
         : 0;
 
+      const classResults = getClassScopedResultsForStudent(studentObj);
       const studentTotals = {};
-      resultsList.forEach(r => {
+      classResults.forEach(r => {
         if (!studentTotals[r.studentLoginId]) {
           studentTotals[r.studentLoginId] = { score: 0, sec: 0 };
         }
@@ -2037,7 +2081,8 @@
         });
 
         onSnapshot(collection(db, "portal_tests"), (snap) => {
-          testsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          testsList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
           renderAllDashboards();
         });
 
@@ -3012,7 +3057,8 @@
     window.renderStudentHistoryView = function() {
       if (!window.currentUser || window.currentUser.role !== 'student') return;
       const u = window.currentUser;
-      const mySubs = resultsList.filter(r => r.studentLoginId === u.loginId);
+      const mySubs = resultsList.filter(r => r.studentLoginId === u.loginId)
+        .sort((a, b) => getTestCreatedTimestamp(b.testId, [b]) - getTestCreatedTimestamp(a.testId, [a]));
       const st = computeStudentStats(u);
 
       document.getElementById('historyTotalCount').textContent = st.count;
@@ -3024,8 +3070,9 @@
         return;
       }
 
+      const classScopedSubs = getClassScopedResultsForStudent(u);
       container.innerHTML = mySubs.map(sub => {
-        const sameTestSubs = resultsList.filter(r => r.testId === sub.testId)
+        const sameTestSubs = classScopedSubs.filter(r => r.testId === sub.testId)
           .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
         const rank = sameTestSubs.findIndex(r => r.studentLoginId === u.loginId) + 1;
         return `
@@ -3227,7 +3274,8 @@
 
       lastSubmissionData = { ...sub, reviewItems };
 
-      const sameTestSubs = resultsList.filter(r => r.testId === testId)
+      const classScopedSubs = getClassScopedResultsForStudent(window.currentUser);
+      const sameTestSubs = classScopedSubs.filter(r => r.testId === testId)
         .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
       const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
 
@@ -3398,6 +3446,7 @@
         elapsedSec,
         timeFormatted,
         reviewItems,
+        submittedTimestamp: Date.now(),
         submittedAt: new Date().toLocaleString('en-IN')
       };
 
@@ -3411,7 +3460,8 @@
 
       lastSubmissionData = submissionPayload;
 
-      const sameTestSubs = [...resultsList.filter(r => r.testId === activeExam.id && r.studentLoginId !== window.currentUser.loginId), submissionPayload]
+      const classScopedSubs = getClassScopedResultsForStudent(window.currentUser);
+      const sameTestSubs = [...classScopedSubs.filter(r => r.testId === activeExam.id && r.studentLoginId !== window.currentUser.loginId), submissionPayload]
         .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
       const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
 
@@ -3580,7 +3630,6 @@
         </tr>
       `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">No teachers added yet.</td></tr>`;
 
-      // Render Class-Wise Separated Students for Master Admin
       const adminSearchVal = document.getElementById('adminStudentSearchInput')?.value || '';
       renderClassWiseStudentsUI({
         students: studentsList,
@@ -3647,7 +3696,6 @@
           ? studentsList
           : studentsList.filter(s => s.addedById === window.currentUser.id || s.addedBy === myAddedByTag);
 
-        // Render Class-Wise Separated Students for Subject Teacher
         const teacherSearchVal = document.getElementById('teacherStudentSearchInput')?.value || '';
         renderClassWiseStudentsUI({
           students: myStudents,
@@ -3711,20 +3759,43 @@
         renderStudentNotesView();
         renderStudentNoticesView();
 
-        const classTests = testsList.filter(t => doesItemMatchStudentClass(t, window.currentUser));
+        const classTests = testsList
+          .filter(t => doesItemMatchStudentClass(t, window.currentUser))
+          .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+
         const filterSel = document.getElementById('leaderboardTestFilter');
         const currentFilter = filterSel.value;
-        filterSel.innerHTML = `<option value="ALL">All Tests Combined</option>` +
-          classTests.map(t => `<option value="${t.id}">${t.title} (${t.subject})</option>`).join('');
-        filterSel.value = currentFilter || 'ALL';
+        filterSel.innerHTML = `<option value="ALL">All Tests Combined (Latest First)</option>` +
+          classTests.map((t, idx) => `<option value="${t.id}">${idx === 0 ? '★ ' : ''}${t.title} (${t.subject})</option>`).join('');
+        if (currentFilter && (currentFilter === 'ALL' || classTests.some(t => t.id === currentFilter))) {
+          filterSel.value = currentFilter;
+        } else {
+          filterSel.value = 'ALL';
+        }
         renderStudentLeaderboard();
       }
     }
 
+    // ==================== STUDENT LEADERBOARD (CLASS-ONLY + LATEST EXAM FIRST) ====================
     window.renderStudentLeaderboard = function() {
-      const filterId = document.getElementById('leaderboardTestFilter').value;
-      const rawFiltered = filterId === 'ALL' ? [...resultsList] : resultsList.filter(r => r.testId === filterId);
+      if (!window.currentUser || window.currentUser.role !== 'student') return;
 
+      const u = window.currentUser;
+      const classLabel = u.studentClass ? getStandardClassLabel(u.studentClass) : 'All Classes';
+      const captionEl = document.getElementById('studentLeaderboardClassCaption');
+      if (captionEl) {
+        captionEl.textContent = `Showing ${classLabel} Rankings • Latest Exam on Top`;
+      }
+
+      const filterId = document.getElementById('leaderboardTestFilter').value;
+
+      // 1. Filter results strictly to the logged-in student's own class
+      const classOnlyResults = getClassScopedResultsForStudent(u);
+      const rawFiltered = filterId === 'ALL'
+        ? classOnlyResults
+        : classOnlyResults.filter(r => r.testId === filterId);
+
+      // 2. Deduplicate per student + test
       const uniqueMap = new Map();
       rawFiltered.forEach(row => {
         const key = `${row.studentLoginId}_${row.testId}`;
@@ -3733,29 +3804,74 @@
         }
       });
 
-      const filtered = Array.from(uniqueMap.values())
-        .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+      const dedupedRows = Array.from(uniqueMap.values());
+
+      // 3. Group by testId so the latest exam appears at the top and older tests below
+      const groupsByTest = new Map();
+      dedupedRows.forEach(row => {
+        if (!groupsByTest.has(row.testId)) {
+          groupsByTest.set(row.testId, []);
+        }
+        groupsByTest.get(row.testId).push(row);
+      });
+
+      const orderedTestGroups = Array.from(groupsByTest.entries())
+        .map(([testId, rows]) => ({
+          testId,
+          createdAt: getTestCreatedTimestamp(testId, rows),
+          rows: rows.sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec)
+        }))
+        .sort((a, b) => b.createdAt - a.createdAt);
 
       const tbody = document.getElementById('studentLeaderboardBody');
-      tbody.innerHTML = filtered.map((row, idx) => {
-        const isMe = window.currentUser && row.studentLoginId === window.currentUser.loginId;
-        return `
-          <tr class="${isMe ? 'bg-indigo-500/15' : ''}">
-            <td class="py-3 px-3 font-extrabold text-amber-400">#${idx + 1}</td>
-            <td class="py-3 px-3 font-bold text-white">
-              <div class="flex items-center gap-2">
-                ${getStudentAvatarHtml(row.studentLoginId, row.studentName, row.studentPhotoUrl)}
-                <span>${row.studentName}</span>
-                ${isMe ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white uppercase shrink-0">YOU</span>' : ''}
-              </div>
-            </td>
-            <td class="py-3 px-3 text-slate-300">${row.testTitle} <span class="text-[11px] text-indigo-300">(${row.teacherName || 'Teacher'})</span></td>
-            <td class="py-3 px-3 font-bold text-emerald-300">${row.score}/${row.total}</td>
-            <td class="py-3 px-3 text-slate-200">${row.accuracy}%</td>
-            <td class="py-3 px-3 text-slate-400">${row.timeFormatted}</td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500">No test submissions recorded yet.</td></tr>`;
+
+      if (orderedTestGroups.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No test submissions recorded for ${classLabel} yet.</td></tr>`;
+        return;
+      }
+
+      let htmlRows = '';
+      orderedTestGroups.forEach((group, gIdx) => {
+        const sampleRow = group.rows[0];
+        if (filterId === 'ALL') {
+          htmlRows += `
+            <tr class="bg-slate-900/95 border-y border-indigo-500/25">
+              <td colspan="6" class="py-2 px-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    ${gIdx === 0 ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">Latest Exam</span>` : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Previous Exam</span>`}
+                    <span class="text-xs font-extrabold text-white">${sampleRow.testTitle}</span>
+                    <span class="text-[11px] text-indigo-300">(${sampleRow.subject} • ${sampleRow.teacherName || 'Teacher'})</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-slate-400">${group.rows.length} Student${group.rows.length > 1 ? 's' : ''}</span>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+
+        group.rows.forEach((row, idx) => {
+          const isMe = row.studentLoginId === u.loginId;
+          htmlRows += `
+            <tr class="${isMe ? 'bg-indigo-500/15' : ''}">
+              <td class="py-3 px-3 font-extrabold text-amber-400">#${idx + 1}</td>
+              <td class="py-3 px-3 font-bold text-white">
+                <div class="flex items-center gap-2">
+                  ${getStudentAvatarHtml(row.studentLoginId, row.studentName, row.studentPhotoUrl)}
+                  <span>${row.studentName}</span>
+                  ${isMe ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white uppercase shrink-0">YOU</span>' : ''}
+                </div>
+              </td>
+              <td class="py-3 px-3 text-slate-300">${row.testTitle} <span class="text-[11px] text-indigo-300">(${row.teacherName || 'Teacher'})</span></td>
+              <td class="py-3 px-3 font-bold text-emerald-300">${row.score}/${row.total}</td>
+              <td class="py-3 px-3 text-slate-200">${row.accuracy}%</td>
+              <td class="py-3 px-3 text-slate-400">${row.timeFormatted}</td>
+            </tr>
+          `;
+        });
+      });
+
+      tbody.innerHTML = htmlRows;
     };
   </script>
 </body>
