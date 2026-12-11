@@ -58,6 +58,13 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    #dpCropCanvas {
+      touch-action: none;
+      cursor: grab;
+    }
+    #dpCropCanvas:active {
+      cursor: grabbing;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
@@ -268,7 +275,7 @@
   </div>
 
   <!-- MAIN CONTAINER -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <main class="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8">
 
     <!-- ==================== 1. LOGIN VIEW ==================== -->
     <section id="loginView" class="max-w-md mx-auto mt-4 sm:mt-8">
@@ -338,7 +345,7 @@
 
     <!-- ==================== 2. MASTER ADMIN DASHBOARD ==================== -->
     <section id="adminView" class="hidden space-y-6">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="glass-card rounded-2xl p-4">
           <div class="text-xs text-slate-400 font-medium">Total Teachers</div>
           <div id="adminStatTeachers" class="text-2xl font-extrabold text-white mt-1">0</div>
@@ -359,7 +366,7 @@
 
       <!-- ADMIN TAB 1: MANAGE TEACHERS -->
       <div id="adminPanel-teachers" class="grid lg:grid-cols-3 gap-6">
-        <div class="glass-card rounded-2xl p-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit">
           <h3 class="text-base font-bold text-white mb-1">Add Teacher</h3>
           <p class="text-xs text-slate-400 mb-4">Create login credentials &amp; register mobile number for a teacher.</p>
           <form onsubmit="adminAddTeacher(event)" class="space-y-3">
@@ -371,26 +378,15 @@
           </form>
         </div>
 
-        <div class="lg:col-span-2 glass-card rounded-2xl p-5 overflow-x-auto">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5">
           <h3 class="text-base font-bold text-white mb-3">Registered Teachers</h3>
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                <th class="py-2.5 px-2">Teacher Name</th>
-                <th class="py-2.5 px-2">Mobile</th>
-                <th class="py-2.5 px-2">Login ID</th>
-                <th class="py-2.5 px-2">Password</th>
-                <th class="py-2.5 px-2 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="adminTeachersTable" class="divide-y divide-slate-800/70"></tbody>
-          </table>
+          <div id="adminTeachersResponsiveList"></div>
         </div>
       </div>
 
       <!-- ADMIN TAB 2: MANAGE STUDENTS (CLASS-WISE SEPARATED) -->
       <div id="adminPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
-        <div class="glass-card rounded-2xl p-5 h-fit">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit">
           <h3 class="text-base font-bold text-white mb-1">Add Verified Student</h3>
           <p class="text-xs text-slate-400 mb-4">Duplicate mobile numbers &amp; Login IDs are automatically blocked.</p>
           <form onsubmit="addStudentRecord(event, 'Master Admin')" class="space-y-3">
@@ -413,7 +409,7 @@
           </form>
         </div>
 
-        <div class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-bold text-white">All Verified Students (Class-Wise)</h3>
@@ -422,59 +418,35 @@
             <input type="text" id="adminStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
           </div>
 
-          <!-- Class Filter Pills -->
           <div id="adminStudentClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-          <!-- Class-Wise Separated Sections Container -->
           <div id="adminStudentsGroupedContainer" class="space-y-4"></div>
         </div>
       </div>
 
       <!-- ADMIN TAB 3: ALL TESTS & CLASS-WISE LEADERBOARD -->
       <div id="adminPanel-tests" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-5 overflow-x-auto">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h3 class="text-base font-bold text-white">All Published Tests Across Teachers</h3>
-              <p class="text-[11px] text-slate-400">You can change any test's target class anytime if a teacher selected "All Classes" by mistake.</p>
-            </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h3 class="text-base font-bold text-white">All Published Tests Across Teachers</h3>
+            <p class="text-[11px] text-slate-400">Change any test's target class anytime or tap View to inspect questions.</p>
           </div>
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                <th class="py-2.5 px-2">Test Title</th>
-                <th class="py-2.5 px-2">Target Class (Editable)</th>
-                <th class="py-2.5 px-2">Subject</th>
-                <th class="py-2.5 px-2">Created By</th>
-                <th class="py-2.5 px-2">Questions</th>
-                <th class="py-2.5 px-2">Duration</th>
-                <th class="py-2.5 px-2 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="adminTestsTable" class="divide-y divide-slate-800/70"></tbody>
-          </table>
+          <div id="adminTestsResponsiveList"></div>
         </div>
 
         <!-- CLASS-WISE SEPARATED LEADERBOARD FOR MASTER ADMIN -->
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-bold text-white">Class-Wise Leaderboard &amp; Submissions Monitor</h3>
-              <p class="text-[11px] text-slate-400">Each class has its own separate leaderboard with latest exam on top &amp; Remove button.</p>
-            </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Class-Wise Leaderboard &amp; Submissions Monitor</h3>
+            <p class="text-[11px] text-slate-400">Each class has its own separate leaderboard with latest exam on top &amp; Remove button.</p>
           </div>
-
-          <!-- Class Filter Pills for Admin Leaderboard -->
           <div id="adminLeaderboardClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-          <!-- Class-Wise Separated Leaderboard Containers -->
           <div id="adminLeaderboardGroupedContainer" class="space-y-5"></div>
         </div>
       </div>
 
       <!-- ADMIN TAB 4: NOTES & NOTICES MANAGEMENT -->
       <div id="adminPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
           <h3 class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
           <form onsubmit="publishNoticeItem(event, 'Master Admin')" class="space-y-3">
             <input type="text" id="adminNoticeTitle" required placeholder="Notice Title (e.g. Sunday Mega Test Schedule)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -503,7 +475,7 @@
           <div id="adminNoticesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
           <h3 class="text-base font-bold text-white">Share Study Material / PDF Notes</h3>
           <form onsubmit="publishNoteItem(event, 'Master Admin')" class="space-y-3">
             <input type="text" id="adminNoteTitle" required placeholder="Chapter / Note Title (e.g. Science Ch-1 Notes)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -531,7 +503,6 @@
               </select>
             </div>
 
-            <!-- Direct PDF File Upload Box (Max 700 KB) -->
             <div class="p-3 rounded-xl border border-dashed border-emerald-500/40 bg-slate-900/60 space-y-1">
               <input type="file" id="adminNotePdfInput" accept="application/pdf,.pdf" onchange="handleNotePdfSelect(event, 'admin')" class="hidden" />
               <div class="flex items-center justify-between gap-2">
@@ -555,11 +526,11 @@
       </div>
 
       <!-- ADMIN TAB 5: LIVE LOGIN & ACTIVITY LOGS -->
-      <div id="adminPanel-logs" class="hidden glass-card rounded-2xl p-5 overflow-x-auto space-y-4">
+      <div id="adminPanel-logs" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-white">Live Login &amp; Activity Logs (Students &amp; Teachers)</h3>
-            <p class="text-xs text-slate-400">Tracks every login, logout, test attempt, test creation, and password update with exact timestamp.</p>
+            <h3 class="text-base font-bold text-white">Live Login &amp; Activity Logs</h3>
+            <p class="text-xs text-slate-400">Tracks every login, logout, test attempt, test creation, and password update.</p>
           </div>
           <select id="auditLogCategoryFilter" onchange="renderAuditLogsTable()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
             <option value="ALL">All Activities</option>
@@ -568,17 +539,7 @@
             <option value="ACCOUNT_ADMIN">Account &amp; Test Management</option>
           </select>
         </div>
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-              <th class="py-2.5 px-2">Date &amp; Time</th>
-              <th class="py-2.5 px-2">User (Role)</th>
-              <th class="py-2.5 px-2">Activity</th>
-              <th class="py-2.5 px-2">Details</th>
-            </tr>
-          </thead>
-          <tbody id="adminLogsTable" class="divide-y divide-slate-800/70"></tbody>
-        </table>
+        <div id="adminLogsResponsiveList"></div>
       </div>
 
       <!-- ADMIN TAB 6: CHANGE MASTER ADMIN CREDENTIALS -->
@@ -603,7 +564,7 @@
     <section id="teacherView" class="hidden space-y-6">
       <!-- TEACHER TAB 1: CREATE TEST -->
       <div id="teacherPanel-create" class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
           <h3 data-i18n="tBuildTitle" class="text-base font-bold text-white">Build Subject Test</h3>
           <div class="space-y-3">
             <div>
@@ -611,7 +572,6 @@
               <input type="text" id="testTitleInput" placeholder="e.g. Trigonometry Chapter 8" class="w-full px-3 py-2.5 rounded-xl input-dark text-xs" />
             </div>
 
-            <!-- Responsive 2-Row Grid so Class & Subject never truncate on mobile -->
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label data-i18n="tTargetClassLbl" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Target Class *</label>
@@ -649,7 +609,6 @@
             </div>
           </div>
 
-          <!-- Compact Input Mode Switcher: Paste Questions vs Upload PDF/TXT -->
           <div class="pt-2 border-t border-slate-800 space-y-2.5">
             <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
               <button type="button" id="modeBtn-paste" onclick="switchTeacherInputMode('paste')" class="py-1.5 text-[11px] font-bold rounded-lg bg-emerald-600 text-white shadow transition">
@@ -660,7 +619,6 @@
               </button>
             </div>
 
-            <!-- Mode 1: Bulk Paste Box -->
             <div id="teacherInputMode-paste" class="space-y-2">
               <div class="flex items-center justify-between">
                 <span data-i18n="tPasteHint" class="text-[11px] font-semibold text-emerald-300">Best for Hindi, Math, Sanskrit &amp; English:</span>
@@ -672,7 +630,6 @@
               </button>
             </div>
 
-            <!-- Mode 2: File Upload Box -->
             <div id="teacherInputMode-upload" class="hidden p-3.5 rounded-xl border border-dashed border-indigo-500/40 bg-slate-900/50 text-center space-y-1.5">
               <input type="file" id="pdfUploadInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" class="hidden" />
               <button type="button" id="uploadFileBtn" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2.5 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
@@ -705,7 +662,7 @@
           </div>
         </div>
 
-        <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
               <div>
@@ -726,7 +683,7 @@
 
       <!-- TEACHER TAB 2: MANAGE MY STUDENTS (CLASS-WISE SEPARATED) -->
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
-        <div class="glass-card rounded-2xl p-5 h-fit">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit">
           <h3 data-i18n="tAddStudentTitle" class="text-base font-bold text-white mb-1">Add My Student</h3>
           <p class="text-xs text-slate-400 mb-4">If a student is already registered by another teacher, duplicate mobile numbers are automatically prevented.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
@@ -749,7 +706,7 @@
           </form>
         </div>
 
-        <div class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 data-i18n="tMyStudentsTitle" class="text-base font-bold text-white">My Registered Students (Class-Wise)</h3>
@@ -758,17 +715,14 @@
             <input type="text" id="teacherStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
           </div>
 
-          <!-- Class Filter Pills -->
           <div id="teacherStudentClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-          <!-- Class-Wise Separated Sections Container -->
           <div id="teacherStudentsGroupedContainer" class="space-y-4"></div>
         </div>
       </div>
 
       <!-- TEACHER TAB 3: NOTES & NOTICES -->
       <div id="teacherPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
           <h3 data-i18n="tPostNoticeTitle" class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
           <form onsubmit="publishNoticeItem(event, currentUser.name)" class="space-y-3">
             <input type="text" id="teacherNoticeTitle" required placeholder="Notice Title (e.g. Tomorrow Science Test)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -798,7 +752,7 @@
           <div id="teacherNoticesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
           <h3 data-i18n="tUploadNotesTitle" class="text-base font-bold text-white">Upload Study Notes / PDF Files</h3>
           <form onsubmit="publishNoteItem(event, currentUser.name)" class="space-y-3">
             <input type="text" id="teacherNoteTitle" required placeholder="Note Title (e.g. Important Formulas PDF)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -827,7 +781,6 @@
               </select>
             </div>
 
-            <!-- Direct PDF File Upload Box (Max 700 KB) -->
             <div class="p-3 rounded-xl border border-dashed border-emerald-500/40 bg-slate-900/60 space-y-1">
               <input type="file" id="teacherNotePdfInput" accept="application/pdf,.pdf" onchange="handleNotePdfSelect(event, 'teacher')" class="hidden" />
               <div class="flex items-center justify-between gap-2">
@@ -852,23 +805,19 @@
 
       <!-- TEACHER TAB 4: MY TESTS & MY LIVE LEADERBOARD (CLASS-WISE SEPARATED) -->
       <div id="teacherPanel-results" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 data-i18n="tMyPublishedTestsTitle" class="text-base font-bold text-white">My Published Subject Tests (Class-Wise)</h3>
-              <p class="text-[11px] text-slate-400">Separated by target class with latest tests on top &bull; Tap View to inspect questions</p>
-            </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h3 data-i18n="tMyPublishedTestsTitle" class="text-base font-bold text-white">My Published Subject Tests (Class-Wise)</h3>
+            <p class="text-[11px] text-slate-400">Separated by target class with latest tests on top &bull; Tap View to inspect questions</p>
           </div>
           <div id="teacherMyTestsClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
           <div id="teacherMyTestsGroupedContainer" class="space-y-4"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 data-i18n="tMyLeaderboardTitle" class="text-base font-bold text-white">My Tests Live Leaderboard (Class-Wise)</h3>
-              <p class="text-[11px] text-slate-400">Separate class rankings with latest exam on top</p>
-            </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h3 data-i18n="tMyLeaderboardTitle" class="text-base font-bold text-white">My Tests Live Leaderboard (Class-Wise)</h3>
+            <p class="text-[11px] text-slate-400">Separate class rankings with latest exam on top</p>
           </div>
           <div id="teacherLeaderboardClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
           <div id="teacherLeaderboardGroupedContainer" class="space-y-5"></div>
@@ -892,7 +841,6 @@
             </button>
           </div>
 
-          <!-- Horizontal Subject Filter Pills -->
           <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
 
@@ -917,7 +865,7 @@
 
       <!-- STUDENT TAB 2: MY RESULTS & TEST HISTORY -->
       <div id="studentPanel-myresults" class="hidden space-y-4">
-        <div class="glass-card rounded-2xl p-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
               <h3 data-i18n="myResultsTitle" class="text-lg font-extrabold text-white">My Results &amp; Test History</h3>
@@ -938,7 +886,7 @@
 
       <!-- STUDENT TAB 3: STUDY MATERIAL & NOTES -->
       <div id="studentPanel-notes" class="hidden space-y-4">
-        <div class="glass-card rounded-2xl p-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="mb-4">
             <h3 data-i18n="notesTitle" class="text-lg font-extrabold text-white">Study Material &amp; PDF Notes</h3>
             <p data-i18n="notesSub" class="text-xs text-slate-400">Chapter notes, formulas, and PDFs shared by your teachers.</p>
@@ -949,7 +897,7 @@
 
       <!-- STUDENT TAB 4: NOTICE BOARD & UPCOMING TESTS -->
       <div id="studentPanel-notices" class="hidden space-y-4">
-        <div class="glass-card rounded-2xl p-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="mb-4">
             <h3 data-i18n="noticesTitle" class="text-lg font-extrabold text-white">Notice Board &amp; Upcoming Tests</h3>
             <p data-i18n="noticesSub" class="text-xs text-slate-400">Latest announcements, upcoming exam schedules, and coaching updates.</p>
@@ -959,7 +907,7 @@
       </div>
 
       <!-- ACTIVE EXAM RUNNER -->
-      <div id="examRunnerBox" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-5 max-w-3xl mx-auto">
+      <div id="examRunnerBox" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-5 max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
           <div>
             <span id="runnerSubjectBadge" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300"></span>
@@ -994,7 +942,7 @@
 
       <!-- POST-SUBMISSION SCORECARD & PDF DOWNLOAD -->
       <div id="examResultBox" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-6 text-center max-w-2xl mx-auto">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 text-center max-w-2xl mx-auto">
           <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3 border border-emerald-500/30">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -1003,18 +951,18 @@
           <h2 class="text-2xl font-extrabold text-white">Test Result &amp; Answer Key</h2>
           <p id="resultTestSubtitle" class="text-xs text-slate-400 mt-1"></p>
 
-          <div class="grid grid-cols-3 gap-3 my-5">
-            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
-              <div class="text-[11px] text-slate-400 uppercase font-bold">Score</div>
-              <div id="resScore" class="text-xl font-extrabold text-white mt-1">0/0</div>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 my-5">
+            <div class="p-3 sm:p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div class="text-[10px] sm:text-[11px] text-slate-400 uppercase font-bold">Score</div>
+              <div id="resScore" class="text-lg sm:text-xl font-extrabold text-white mt-1">0/0</div>
             </div>
-            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
-              <div class="text-[11px] text-slate-400 uppercase font-bold">Accuracy</div>
-              <div id="resAccuracy" class="text-xl font-extrabold text-emerald-400 mt-1">0%</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div class="text-[10px] sm:text-[11px] text-slate-400 uppercase font-bold">Accuracy</div>
+              <div id="resAccuracy" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">0%</div>
             </div>
-            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
-              <div class="text-[11px] text-slate-400 uppercase font-bold">Live Rank</div>
-              <div id="resRank" class="text-xl font-extrabold text-amber-400 mt-1">#1</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div class="text-[10px] sm:text-[11px] text-slate-400 uppercase font-bold">Live Rank</div>
+              <div id="resRank" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">#1</div>
             </div>
           </div>
 
@@ -1034,41 +982,26 @@
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="glass-card rounded-2xl p-4 sm:p-6">
           <h3 class="text-base font-bold text-white mb-1">Detailed Answer Sheet &amp; Solution Review</h3>
           <p class="text-xs text-slate-400 mb-4">Review your selected responses against the verified correct answers.</p>
           <div id="detailedAnswerReviewList" class="space-y-3"></div>
         </div>
       </div>
 
-      <!-- STUDENT TAB 5: LIVE LEADERBOARD -->
-      <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <!-- STUDENT TAB 5: LIVE LEADERBOARD (100% RESPONSIVE ON MOBILE & DESKTOP) -->
+      <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 data-i18n="leaderboardTitle" class="text-lg font-extrabold text-white">Live Leaderboard</h3>
             <p id="studentLeaderboardClassCaption" class="text-[11px] text-amber-400 font-semibold mt-0.5"></p>
           </div>
-          <select id="leaderboardTestFilter" onchange="renderStudentLeaderboard()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
+          <select id="leaderboardTestFilter" onchange="renderStudentLeaderboard()" class="w-full sm:w-auto px-3 py-2 rounded-xl input-dark text-xs font-semibold">
             <option value="ALL">All Tests Combined (Latest First)</option>
           </select>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                <th class="py-3 px-3">Rank</th>
-                <th class="py-3 px-3">Student Name</th>
-                <th class="py-3 px-3">Test &amp; Teacher</th>
-                <th class="py-3 px-3">Marks</th>
-                <th class="py-3 px-3">Accuracy</th>
-                <th class="py-3 px-3">Time</th>
-                <th id="studentLeaderboardAdminColHeader" class="hidden py-3 px-3 text-right">Admin</th>
-              </tr>
-            </thead>
-            <tbody id="studentLeaderboardBody" class="divide-y divide-slate-800/70"></tbody>
-          </table>
-        </div>
+        <div id="studentLeaderboardResponsiveContainer"></div>
       </div>
     </section>
 
@@ -1078,6 +1011,46 @@
   <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-1 py-1.5">
     <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
+
+  <!-- ==================== INTERACTIVE DP CROP & ADJUST MODAL ==================== -->
+  <div id="dpCropModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">Adjust &amp; Crop Profile Photo</h3>
+          <p class="text-[11px] text-slate-400">Drag photo to position &bull; Use slider to zoom</p>
+        </div>
+        <button type="button" onclick="closeDpCropModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="flex flex-col items-center justify-center">
+        <div class="relative rounded-2xl overflow-hidden border-2 border-indigo-500/50 bg-slate-950 shadow-inner">
+          <canvas id="dpCropCanvas" width="240" height="240" class="block"></canvas>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
+          <span>Zoom</span>
+          <span id="dpZoomPercentLabel" class="text-amber-400 font-mono">100%</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs text-slate-400 font-bold">&minus;</span>
+          <input type="range" id="dpZoomSlider" min="1" max="3" step="0.02" value="1" oninput="handleDpZoomInput(this.value)" class="w-full accent-indigo-500 cursor-pointer" />
+          <span class="text-xs text-slate-400 font-bold">+</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closeDpCropModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+          Cancel
+        </button>
+        <button type="button" id="saveCroppedDpBtn" onclick="saveCroppedProfileDp()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg transition">
+          Save Photo
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== VIEW PUBLISHED TEST QUESTIONS MODAL ==================== -->
   <div id="viewTestQuestionsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1315,6 +1288,17 @@
       teacher: null
     };
 
+    // ==================== INTERACTIVE DP CROPPER STATE ====================
+    let cropState = {
+      img: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      isDragging: false,
+      startX: 0,
+      startY: 0
+    };
+
     const CLASS_OPTIONS = [
       'All Classes',
       'Class 10',
@@ -1535,6 +1519,195 @@
       document.getElementById('viewTestQuestionsModal').classList.add('hidden');
     };
 
+    // ==================== INTERACTIVE DP CROPPER LOGIC ====================
+    function setupDpCropCanvasEvents() {
+      const canvas = document.getElementById('dpCropCanvas');
+      if (!canvas) return;
+
+      const onStart = (clientX, clientY) => {
+        cropState.isDragging = true;
+        cropState.startX = clientX - cropState.offsetX;
+        cropState.startY = clientY - cropState.offsetY;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!cropState.isDragging || !cropState.img) return;
+        cropState.offsetX = clientX - cropState.startX;
+        cropState.offsetY = clientY - cropState.startY;
+        clampDpOffsets();
+        drawDpCropPreview();
+      };
+
+      const onEnd = () => {
+        cropState.isDragging = false;
+      };
+
+      canvas.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          e.preventDefault();
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchend', onEnd);
+    }
+
+    setupDpCropCanvasEvents();
+
+    function clampDpOffsets() {
+      if (!cropState.img) return;
+      const boxSize = 240;
+      const baseScale = Math.max(boxSize / cropState.img.width, boxSize / cropState.img.height);
+      const drawW = cropState.img.width * baseScale * cropState.zoom;
+      const drawH = cropState.img.height * baseScale * cropState.zoom;
+      const maxX = Math.max(0, (drawW - boxSize) / 2);
+      const maxY = Math.max(0, (drawH - boxSize) / 2);
+      cropState.offsetX = Math.min(maxX, Math.max(-maxX, cropState.offsetX));
+      cropState.offsetY = Math.min(maxY, Math.max(-maxY, cropState.offsetY));
+    }
+
+    function drawDpCropPreview() {
+      const canvas = document.getElementById('dpCropCanvas');
+      if (!canvas || !cropState.img) return;
+      const ctx = canvas.getContext('2d');
+      const boxSize = 240;
+      ctx.clearRect(0, 0, boxSize, boxSize);
+
+      const baseScale = Math.max(boxSize / cropState.img.width, boxSize / cropState.img.height);
+      const drawW = cropState.img.width * baseScale * cropState.zoom;
+      const drawH = cropState.img.height * baseScale * cropState.zoom;
+      const x = (boxSize - drawW) / 2 + cropState.offsetX;
+      const y = (boxSize - drawH) / 2 + cropState.offsetY;
+
+      ctx.drawImage(cropState.img, x, y, drawW, drawH);
+
+      // Dim outside circular frame so user sees exact circular avatar crop
+      ctx.save();
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.58)';
+      ctx.beginPath();
+      ctx.rect(0, 0, boxSize, boxSize);
+      ctx.arc(boxSize / 2, boxSize / 2, boxSize / 2 - 4, 0, Math.PI * 2, true);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(boxSize / 2, boxSize / 2, boxSize / 2 - 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    window.handleDpZoomInput = function(val) {
+      cropState.zoom = parseFloat(val) || 1;
+      document.getElementById('dpZoomPercentLabel').textContent = `${Math.round(cropState.zoom * 100)}%`;
+      clampDpOffsets();
+      drawDpCropPreview();
+    };
+
+    window.closeDpCropModal = function() {
+      document.getElementById('dpCropModal').classList.add('hidden');
+      cropState.img = null;
+    };
+
+    window.handleProfileDpUpload = function(e) {
+      const file = e.target.files[0];
+      if (!file || !window.currentUser) return;
+      if (isMasterAdminSession && window.currentUser.role !== 'admin') {
+        alert("Switch back to Admin View to update Master Admin DP.");
+        e.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          cropState.img = img;
+          cropState.zoom = 1;
+          cropState.offsetX = 0;
+          cropState.offsetY = 0;
+          document.getElementById('dpZoomSlider').value = "1";
+          document.getElementById('dpZoomPercentLabel').textContent = "100%";
+          document.getElementById('dpCropModal').classList.remove('hidden');
+          pushNavState({ screen: 'modal_dp_crop' });
+          drawDpCropPreview();
+        };
+        img.onerror = () => alert("Could not load selected image.");
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    };
+
+    window.saveCroppedProfileDp = async function() {
+      if (!cropState.img || !window.currentUser) return;
+      const saveBtn = document.getElementById('saveCroppedDpBtn');
+      try {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        const outSize = 180;
+        const previewSize = 240;
+        const ratio = outSize / previewSize;
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outSize;
+        outCanvas.height = outSize;
+        const ctx = outCanvas.getContext('2d');
+
+        const baseScale = Math.max(previewSize / cropState.img.width, previewSize / cropState.img.height);
+        const drawW = cropState.img.width * baseScale * cropState.zoom * ratio;
+        const drawH = cropState.img.height * baseScale * cropState.zoom * ratio;
+        const x = ((previewSize - cropState.img.width * baseScale * cropState.zoom) / 2 + cropState.offsetX) * ratio;
+        const y = ((previewSize - cropState.img.height * baseScale * cropState.zoom) / 2 + cropState.offsetY) * ratio;
+
+        ctx.drawImage(cropState.img, x, y, drawW, drawH);
+        const compressedDataUrl = outCanvas.toDataURL('image/jpeg', 0.82);
+
+        const u = window.currentUser;
+        if (u.role === 'admin') {
+          await setDoc(doc(db, "portal_settings", "master_admin"), {
+            ...masterConfig,
+            photoUrl: compressedDataUrl
+          });
+          masterConfig.photoUrl = compressedDataUrl;
+          if (masterAdminProfile) masterAdminProfile.photoUrl = compressedDataUrl;
+        } else {
+          const collName = u.role === 'teacher' ? 'portal_teachers' : 'portal_students';
+          await updateDoc(doc(db, collName, u.id), { photoUrl: compressedDataUrl });
+          if (u.role === 'student') {
+            const myResults = resultsList.filter(r => r.studentLoginId === u.loginId);
+            for (const r of myResults) {
+              await updateDoc(doc(db, "portal_results", r.id), { studentPhotoUrl: compressedDataUrl });
+            }
+          }
+        }
+
+        window.currentUser.photoUrl = compressedDataUrl;
+        closeDpCropModal();
+        syncAvatarUI();
+        renderAllDashboards();
+      } catch (err) {
+        console.error(err);
+        alert("Could not save profile photo. Please try again.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Photo";
+      }
+    };
+
     // ==================== MASTER ADMIN ROLE PREVIEW SWITCHER ====================
     window.switchMasterPreviewRole = function(targetRole) {
       if (!isMasterAdminSession) return;
@@ -1734,7 +1907,7 @@
       }
     };
 
-    // ==================== SHARED CLASS-WISE LEADERBOARD RENDERER (ADMIN & TEACHER) ====================
+    // ==================== SHARED CLASS-WISE LEADERBOARD RENDERER (MOBILE + DESKTOP COMPATIBLE) ====================
     function renderClassWiseGroupedLeaderboard({ rowsSource, activeClassFilter, onFilterFnName, pillsContainerId, groupedContainerId, showAdminRemoveBtn, emptyMessage }) {
       const pillsEl = document.getElementById(pillsContainerId);
       const containerEl = document.getElementById(groupedContainerId);
@@ -1809,17 +1982,22 @@
           }))
           .sort((a, b) => b.createdAt - a.createdAt);
 
-        let tableRowsHtml = '';
+        let desktopRowsHtml = '';
+        let mobileCardsHtml = '';
+
         orderedTestGroups.forEach((group, gIdx) => {
           const sample = group.rows[0];
-          tableRowsHtml += `
+          const examBadge = gIdx === 0
+            ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 shrink-0">Latest Exam</span>`
+            : `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 shrink-0">Previous</span>`;
+
+          // Desktop Table Header Row
+          desktopRowsHtml += `
             <tr class="bg-slate-950/85 border-y border-indigo-500/25">
               <td colspan="${totalCols}" class="py-2 px-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    ${gIdx === 0
-                      ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">Latest Exam</span>`
-                      : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Previous Exam</span>`}
+                    ${examBadge}
                     <span class="text-xs font-extrabold text-white">${sample.testTitle}</span>
                     <span class="text-[11px] text-indigo-300">(${sample.subject}${showAdminRemoveBtn ? ` • ${sample.teacherName || 'Teacher'}` : ''})</span>
                   </div>
@@ -1829,8 +2007,22 @@
             </tr>
           `;
 
+          // Mobile Section Header
+          mobileCardsHtml += `
+            <div class="px-3 py-2 bg-slate-950/90 border-y border-indigo-500/25 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${examBadge}
+                  <span class="text-xs font-extrabold text-white truncate">${sample.testTitle}</span>
+                </div>
+                <div class="text-[10px] text-indigo-300 mt-0.5">${sample.subject}${showAdminRemoveBtn ? ` • ${sample.teacherName || 'Teacher'}` : ''}</div>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400 shrink-0">${group.rows.length}</span>
+            </div>
+          `;
+
           group.rows.forEach((r, idx) => {
-            tableRowsHtml += `
+            desktopRowsHtml += `
               <tr class="hover:bg-slate-800/40 transition">
                 <td class="py-2.5 px-3 font-extrabold text-amber-400">#${idx + 1}</td>
                 <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
@@ -1853,21 +2045,50 @@
                 ` : ''}
               </tr>
             `;
+
+            mobileCardsHtml += `
+              <div class="px-3 py-2.5 flex items-center justify-between gap-2 border-b border-slate-800/60 last:border-b-0">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  <span class="text-xs font-extrabold text-amber-400 w-6 shrink-0">#${idx + 1}</span>
+                  ${getStudentAvatarHtml(r.studentLoginId, r.studentName, r.studentPhotoUrl)}
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-white truncate">${r.studentName}</div>
+                    <div class="text-[10px] text-slate-400">${r.timeFormatted} &bull; ${r.accuracy}%</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs font-extrabold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-lg">${r.score}/${r.total}</span>
+                  ${showAdminRemoveBtn ? `
+                    <button type="button" onclick="adminRemoveLeaderboardEntry('${r.id}', '${(r.studentName || '').replace(/'/g, "\\'")}', '${(r.testTitle || '').replace(/'/g, "\\'")}')"
+                      class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-bold">
+                      Remove
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
           });
         });
 
         return `
           <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
-            <div class="px-4 py-2.5 bg-gradient-to-r from-indigo-950/90 to-slate-900 border-b border-slate-800 flex items-center justify-between">
+            <div class="px-3.5 py-2.5 bg-gradient-to-r from-indigo-950/90 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
                 <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">${clsLabel} Leaderboard</h4>
               </div>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                ${orderedTestGroups.length} Test${orderedTestGroups.length > 1 ? 's' : ''} • ${classRows.length} Submission${classRows.length > 1 ? 's' : ''}
+              <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
+                ${orderedTestGroups.length} Test${orderedTestGroups.length > 1 ? 's' : ''} • ${classRows.length}
               </span>
             </div>
-            <div class="overflow-x-auto">
+
+            <!-- Mobile Card View (Zero Horizontal Scroll) -->
+            <div class="sm:hidden">
+              ${mobileCardsHtml}
+            </div>
+
+            <!-- Tablet & Desktop Full Table View -->
+            <div class="hidden sm:block overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px] bg-slate-950/40">
@@ -1881,7 +2102,7 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/70">
-                  ${tableRowsHtml}
+                  ${desktopRowsHtml}
                 </tbody>
               </table>
             </div>
@@ -1970,16 +2191,39 @@
 
         return `
           <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
-            <div class="px-4 py-2.5 bg-gradient-to-r from-indigo-950/90 to-slate-900 border-b border-slate-800 flex items-center justify-between">
+            <div class="px-3.5 py-2.5 bg-gradient-to-r from-indigo-950/90 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
                 <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">${clsLabel} Tests</h4>
               </div>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
                 ${groupTests.length} Test${groupTests.length > 1 ? 's' : ''}
               </span>
             </div>
-            <div class="overflow-x-auto">
+
+            <!-- Mobile Card Layout (Fits 100% Width Without Horizontal Scroll) -->
+            <div class="sm:hidden divide-y divide-slate-800/70">
+              ${groupTests.map((t, idx) => `
+                <div class="p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-bold text-white">${t.title}</span>
+                      ${idx === 0 ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Latest</span>` : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">
+                      <span class="text-indigo-300 font-semibold">${t.subject}</span> &bull; ${t.questions?.length || 0} Qs &bull; ${t.duration} mins
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openViewTestModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 text-[11px] font-bold">View</button>
+                    <button type="button" onclick="deleteTest('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="px-2 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-bold">Del</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Tablet & Desktop Table Layout -->
+            <div class="hidden sm:block overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px] bg-slate-950/40">
@@ -2033,7 +2277,7 @@
       });
     };
 
-    // ==================== CLASS-WISE GROUPED STUDENTS RENDERER ====================
+    // ==================== CLASS-WISE GROUPED STUDENTS RENDERER (MOBILE + DESKTOP COMPATIBLE) ====================
     window.setAdminStudentClassFilter = function(clsLabel) {
       selectedAdminStudentClassFilter = clsLabel;
       renderAllDashboards();
@@ -2101,16 +2345,39 @@
         const groupStudents = [...classGroupsMap[lbl]].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         return `
           <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
-            <div class="px-4 py-2.5 bg-gradient-to-r from-indigo-950/80 to-slate-900 border-b border-slate-800 flex items-center justify-between">
+            <div class="px-3.5 py-2.5 bg-gradient-to-r from-indigo-950/80 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
                 <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">${lbl}</h4>
               </div>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
                 ${groupStudents.length} Student${groupStudents.length > 1 ? 's' : ''}
               </span>
             </div>
-            <div class="overflow-x-auto">
+
+            <!-- Mobile Card Layout (Zero Horizontal Cut-Off) -->
+            <div class="sm:hidden divide-y divide-slate-800/70">
+              ${groupStudents.map((s, idx) => `
+                <div class="p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-white truncate">${idx + 1}. ${s.name}</div>
+                    <div class="text-[11px] text-slate-300 font-mono mt-0.5">
+                      ID: <span class="text-indigo-300">${s.loginId}</span>${isAdminView ? ` • Pass: <span class="text-amber-300">${s.password}</span>` : ''}
+                    </div>
+                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">
+                      Mob: ${s.mobile || '-'}${isAdminView && s.addedBy ? ` • By ${s.addedBy}` : ''}
+                    </div>
+                  </div>
+                  <button onclick="deleteStudentRecord('${s.id}', '${s.name.replace(/'/g, "\\'")}', '${s.loginId}')"
+                    class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-bold shrink-0">
+                    Delete
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Tablet & Desktop Table Layout -->
+            <div class="hidden sm:block overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-slate-800/80 text-slate-400 uppercase text-[10px] bg-slate-950/40">
@@ -2141,31 +2408,6 @@
           </div>
         `;
       }).join('');
-    }
-
-    // ==================== PROFILE DP COMPRESSION & UPLOAD ====================
-    function compressImageToDataUrl(file, size = 150) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            resolve(canvas.toDataURL('image/jpeg', 0.78));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
     }
 
     function syncAvatarUI() {
@@ -2201,47 +2443,6 @@
         removeBtn.classList.add('hidden');
       }
     }
-
-    window.handleProfileDpUpload = async function(e) {
-      const file = e.target.files[0];
-      if (!file || !window.currentUser) return;
-      if (isMasterAdminSession && window.currentUser.role !== 'admin') {
-        alert("Switch back to Admin View to update Master Admin DP.");
-        e.target.value = "";
-        return;
-      }
-      try {
-        const compressedDataUrl = await compressImageToDataUrl(file, 150);
-        const u = window.currentUser;
-
-        if (u.role === 'admin') {
-          await setDoc(doc(db, "portal_settings", "master_admin"), {
-            ...masterConfig,
-            photoUrl: compressedDataUrl
-          });
-          masterConfig.photoUrl = compressedDataUrl;
-          if (masterAdminProfile) masterAdminProfile.photoUrl = compressedDataUrl;
-        } else {
-          const collName = u.role === 'teacher' ? 'portal_teachers' : 'portal_students';
-          await updateDoc(doc(db, collName, u.id), { photoUrl: compressedDataUrl });
-          if (u.role === 'student') {
-            const myResults = resultsList.filter(r => r.studentLoginId === u.loginId);
-            for (const r of myResults) {
-              await updateDoc(doc(db, "portal_results", r.id), { studentPhotoUrl: compressedDataUrl });
-            }
-          }
-        }
-
-        window.currentUser.photoUrl = compressedDataUrl;
-        syncAvatarUI();
-        renderAllDashboards();
-      } catch (err) {
-        console.error(err);
-        alert("Could not upload profile photo. Please try another image.");
-      } finally {
-        e.target.value = "";
-      }
-    };
 
     window.removeProfileDp = async function() {
       if (!window.currentUser) return;
@@ -2456,6 +2657,10 @@
       try {
         if (!document.getElementById('sideMenuDrawer').classList.contains('translate-x-full')) {
           closeSideMenu();
+          return;
+        }
+        if (!document.getElementById('dpCropModal').classList.contains('hidden')) {
+          closeDpCropModal();
           return;
         }
         if (!document.getElementById('viewTestQuestionsModal').classList.contains('hidden')) {
@@ -3832,8 +4037,8 @@
       }).join('');
 
       document.getElementById('runnerQuestionsContainer').innerHTML = `
-        <div class="p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3.5">
-          <div class="text-base font-bold text-white leading-relaxed">Q${idx + 1}. ${qItem.q}</div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3.5">
+          <div class="text-sm sm:text-base font-bold text-white leading-relaxed">Q${idx + 1}. ${qItem.q}</div>
           <div class="grid sm:grid-cols-2 gap-2.5">
             ${qItem.options.map((opt, oIdx) => {
               const isSelected = chosen === oIdx;
@@ -4074,28 +4279,76 @@
       closeOtpModal();
     };
 
-    // ==================== RENDER AUDIT LOGS WITH FILTER ====================
+    // ==================== RENDER AUDIT LOGS (MOBILE + DESKTOP COMPATIBLE) ====================
     window.renderAuditLogsTable = function() {
       const catFilter = document.getElementById('auditLogCategoryFilter')?.value || 'ALL';
       const filteredLogs = catFilter === 'ALL'
         ? auditLogsList
         : auditLogsList.filter(l => (l.category || 'ACCOUNT_ADMIN') === catFilter);
 
-      document.getElementById('adminLogsTable').innerHTML = filteredLogs.map(log => {
-        const badgeColor = log.category === 'LOGIN'
-          ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
-          : log.category === 'TEST_ACTIVITY'
-            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-            : 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        return `
-          <tr>
-            <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${log.dateStr}</td>
-            <td class="py-2.5 px-2 font-bold text-indigo-300">${log.actor}</td>
-            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded font-semibold ${badgeColor}">${log.actionType}</span></td>
-            <td class="py-2.5 px-2 text-slate-200">${log.details}</td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="4" class="py-4 text-center text-slate-500">No activity recorded for this filter yet.</td></tr>`;
+      const container = document.getElementById('adminLogsResponsiveList');
+      if (!container) return;
+
+      if (filteredLogs.length === 0) {
+        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">No activity recorded for this filter yet.</div>`;
+        return;
+      }
+
+      const mobileHtml = `
+        <div class="sm:hidden space-y-2.5">
+          ${filteredLogs.map(log => {
+            const badgeColor = log.category === 'LOGIN'
+              ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+              : log.category === 'TEST_ACTIVITY'
+                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            return `
+              <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-indigo-300 truncate">${log.actor}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor} shrink-0">${log.actionType}</span>
+                </div>
+                <div class="text-[11px] text-slate-200 leading-snug">${log.details}</div>
+                <div class="text-[10px] text-slate-400">${log.dateStr}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const desktopHtml = `
+        <div class="hidden sm:block overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                <th class="py-2.5 px-2">Date &amp; Time</th>
+                <th class="py-2.5 px-2">User (Role)</th>
+                <th class="py-2.5 px-2">Activity</th>
+                <th class="py-2.5 px-2">Details</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${filteredLogs.map(log => {
+                const badgeColor = log.category === 'LOGIN'
+                  ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                  : log.category === 'TEST_ACTIVITY'
+                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                return `
+                  <tr>
+                    <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${log.dateStr}</td>
+                    <td class="py-2.5 px-2 font-bold text-indigo-300">${log.actor}</td>
+                    <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded font-semibold ${badgeColor}">${log.actionType}</span></td>
+                    <td class="py-2.5 px-2 text-slate-200">${log.details}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      container.innerHTML = mobileHtml + desktopHtml;
     };
 
     // ==================== RENDER DASHBOARDS ====================
@@ -4105,17 +4358,59 @@
       document.getElementById('adminStatTests').textContent = testsList.length;
       document.getElementById('adminStatSubs').textContent = resultsList.length;
 
-      document.getElementById('adminTeachersTable').innerHTML = teachersList.map(t => `
-        <tr>
-          <td class="py-2.5 px-2 font-bold text-white">${t.name}</td>
-          <td class="py-2.5 px-2 text-slate-300">${t.mobile || '-'}</td>
-          <td class="py-2.5 px-2 font-mono text-emerald-300">${t.loginId}</td>
-          <td class="py-2.5 px-2 font-mono text-amber-300">${t.password}</td>
-          <td class="py-2.5 px-2 text-right">
-            <button onclick="deleteTeacher('${t.id}', '${t.name}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
-          </td>
-        </tr>
-      `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">No teachers added yet.</td></tr>`;
+      // Master Admin Teachers List (Mobile Cards + Desktop Table)
+      const adminTeachersContainer = document.getElementById('adminTeachersResponsiveList');
+      if (adminTeachersContainer) {
+        if (teachersList.length === 0) {
+          adminTeachersContainer.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">No teachers added yet.</div>`;
+        } else {
+          adminTeachersContainer.innerHTML = `
+            <div class="sm:hidden space-y-2.5">
+              ${teachersList.map(t => `
+                <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-white truncate">${t.name}</div>
+                    <div class="text-[11px] font-mono text-slate-300 mt-0.5">
+                      ID: <span class="text-emerald-300">${t.loginId}</span> &bull; Pass: <span class="text-amber-300">${t.password}</span>
+                    </div>
+                    <div class="text-[10px] font-mono text-slate-400 mt-0.5">Mob: ${t.mobile || '-'}</div>
+                  </div>
+                  <button onclick="deleteTeacher('${t.id}', '${t.name.replace(/'/g, "\\'")}')"
+                    class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-bold shrink-0">
+                    Delete
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+            <div class="hidden sm:block overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                    <th class="py-2.5 px-2">Teacher Name</th>
+                    <th class="py-2.5 px-2">Mobile</th>
+                    <th class="py-2.5 px-2">Login ID</th>
+                    <th class="py-2.5 px-2">Password</th>
+                    <th class="py-2.5 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${teachersList.map(t => `
+                    <tr>
+                      <td class="py-2.5 px-2 font-bold text-white">${t.name}</td>
+                      <td class="py-2.5 px-2 text-slate-300">${t.mobile || '-'}</td>
+                      <td class="py-2.5 px-2 font-mono text-emerald-300">${t.loginId}</td>
+                      <td class="py-2.5 px-2 font-mono text-amber-300">${t.password}</td>
+                      <td class="py-2.5 px-2 text-right">
+                        <button onclick="deleteTeacher('${t.id}', '${t.name.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      }
 
       const adminSearchVal = document.getElementById('adminStudentSearchInput')?.value || '';
       renderClassWiseStudentsUI({
@@ -4128,30 +4423,94 @@
         searchQuery: adminSearchVal
       });
 
-      document.getElementById('adminTestsTable').innerHTML = testsList.map(test => {
-        const currentClass = getStandardClassLabel(test.targetClass || 'All Classes');
-        const classSelectOptions = CLASS_OPTIONS.map(opt =>
-          `<option value="${opt}" ${opt === currentClass ? 'selected' : ''}>${opt}</option>`
-        ).join('');
-        return `
-          <tr>
-            <td class="py-2.5 px-2 font-bold text-white">${test.title}</td>
-            <td class="py-2.5 px-2">
-              <select onchange="adminChangeTestClass('${test.id}', this.value)"
-                class="px-2 py-1 rounded-lg bg-slate-900 border ${currentClass === 'All Classes' ? 'border-amber-500/60 text-amber-300' : 'border-slate-700 text-emerald-300'} text-xs font-bold focus:outline-none">
-                ${classSelectOptions}
-              </select>
-            </td>
-            <td class="py-2.5 px-2 text-indigo-300">${test.subject}</td>
-            <td class="py-2.5 px-2 text-slate-300">${test.teacherName}</td>
-            <td class="py-2.5 px-2">${test.questions?.length || 0} Qs</td>
-            <td class="py-2.5 px-2">${test.duration} mins</td>
-            <td class="py-2.5 px-2 text-right">
-              <button onclick="deleteTest('${test.id}', '${test.title.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
-            </td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No tests published yet.</td></tr>`;
+      // Master Admin All Published Tests (Mobile Cards + Desktop Table)
+      const adminTestsContainer = document.getElementById('adminTestsResponsiveList');
+      if (adminTestsContainer) {
+        if (testsList.length === 0) {
+          adminTestsContainer.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">No tests published yet.</div>`;
+        } else {
+          const mobileTestsHtml = `
+            <div class="sm:hidden space-y-2.5">
+              ${testsList.map(test => {
+                const currentClass = getStandardClassLabel(test.targetClass || 'All Classes');
+                const classSelectOptions = CLASS_OPTIONS.map(opt =>
+                  `<option value="${opt}" ${opt === currentClass ? 'selected' : ''}>${opt}</option>`
+                ).join('');
+                return `
+                  <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-white">${test.title}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">
+                          <span class="text-indigo-300 font-semibold">${test.subject}</span> &bull; By ${test.teacherName} &bull; ${test.questions?.length || 0} Qs (${test.duration}m)
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="openViewTestModal('${test.id}')" class="px-2 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 text-[10px] font-bold">View</button>
+                        <button type="button" onclick="deleteTest('${test.id}', '${test.title.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-bold">Del</button>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80">
+                      <span class="text-[10px] font-bold uppercase text-slate-400">Target Class:</span>
+                      <select onchange="adminChangeTestClass('${test.id}', this.value)"
+                        class="px-2.5 py-1 rounded-lg bg-slate-950 border ${currentClass === 'All Classes' ? 'border-amber-500/60 text-amber-300' : 'border-slate-700 text-emerald-300'} text-xs font-bold focus:outline-none">
+                        ${classSelectOptions}
+                      </select>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          const desktopTestsHtml = `
+            <div class="hidden sm:block overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                    <th class="py-2.5 px-2">Test Title</th>
+                    <th class="py-2.5 px-2">Target Class (Editable)</th>
+                    <th class="py-2.5 px-2">Subject</th>
+                    <th class="py-2.5 px-2">Created By</th>
+                    <th class="py-2.5 px-2">Questions</th>
+                    <th class="py-2.5 px-2">Duration</th>
+                    <th class="py-2.5 px-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${testsList.map(test => {
+                    const currentClass = getStandardClassLabel(test.targetClass || 'All Classes');
+                    const classSelectOptions = CLASS_OPTIONS.map(opt =>
+                      `<option value="${opt}" ${opt === currentClass ? 'selected' : ''}>${opt}</option>`
+                    ).join('');
+                    return `
+                      <tr>
+                        <td class="py-2.5 px-2 font-bold text-white">${test.title}</td>
+                        <td class="py-2.5 px-2">
+                          <select onchange="adminChangeTestClass('${test.id}', this.value)"
+                            class="px-2 py-1 rounded-lg bg-slate-900 border ${currentClass === 'All Classes' ? 'border-amber-500/60 text-amber-300' : 'border-slate-700 text-emerald-300'} text-xs font-bold focus:outline-none">
+                            ${classSelectOptions}
+                          </select>
+                        </td>
+                        <td class="py-2.5 px-2 text-indigo-300">${test.subject}</td>
+                        <td class="py-2.5 px-2 text-slate-300">${test.teacherName}</td>
+                        <td class="py-2.5 px-2">${test.questions?.length || 0} Qs</td>
+                        <td class="py-2.5 px-2">${test.duration} mins</td>
+                        <td class="py-2.5 px-2 text-right whitespace-nowrap space-x-2">
+                          <button type="button" onclick="openViewTestModal('${test.id}')" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold">View</button>
+                          <button type="button" onclick="deleteTest('${test.id}', '${test.title.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+
+          adminTestsContainer.innerHTML = mobileTestsHtml + desktopTestsHtml;
+        }
+      }
 
       renderAdminClassWiseLeaderboard();
 
@@ -4247,7 +4606,7 @@
       }
     }
 
-    // ==================== STUDENT LEADERBOARD (CLASS-ONLY + LATEST EXAM FIRST + ADMIN REMOVE) ====================
+    // ==================== STUDENT LEADERBOARD (100% MOBILE + DESKTOP COMPATIBLE) ====================
     window.renderStudentLeaderboard = function() {
       if (!window.currentUser || window.currentUser.role !== 'student') return;
 
@@ -4256,11 +4615,6 @@
       const captionEl = document.getElementById('studentLeaderboardClassCaption');
       if (captionEl) {
         captionEl.textContent = `Showing ${classLabel} Rankings • Latest Exam on Top`;
-      }
-
-      const adminColHeader = document.getElementById('studentLeaderboardAdminColHeader');
-      if (adminColHeader) {
-        adminColHeader.classList.toggle('hidden', !isMasterAdminSession);
       }
 
       const filterId = document.getElementById('leaderboardTestFilter').value;
@@ -4296,24 +4650,30 @@
         }))
         .sort((a, b) => b.createdAt - a.createdAt);
 
-      const tbody = document.getElementById('studentLeaderboardBody');
+      const container = document.getElementById('studentLeaderboardResponsiveContainer');
       const totalCols = isMasterAdminSession ? 7 : 6;
 
       if (orderedTestGroups.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${totalCols}" class="py-6 text-center text-slate-500">No test submissions recorded for ${classLabel} yet.</td></tr>`;
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">No test submissions recorded for ${classLabel} yet.</div>`;
         return;
       }
 
-      let htmlRows = '';
+      let desktopRowsHtml = '';
+      let mobileCardsHtml = '';
+
       orderedTestGroups.forEach((group, gIdx) => {
         const sampleRow = group.rows[0];
+        const examBadge = gIdx === 0
+          ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 shrink-0">Latest Exam</span>`
+          : `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 shrink-0">Previous Exam</span>`;
+
         if (filterId === 'ALL') {
-          htmlRows += `
+          desktopRowsHtml += `
             <tr class="bg-slate-900/95 border-y border-indigo-500/25">
               <td colspan="${totalCols}" class="py-2 px-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    ${gIdx === 0 ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">Latest Exam</span>` : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Previous Exam</span>`}
+                    ${examBadge}
                     <span class="text-xs font-extrabold text-white">${sampleRow.testTitle}</span>
                     <span class="text-[11px] text-indigo-300">(${sampleRow.subject} • ${sampleRow.teacherName || 'Teacher'})</span>
                   </div>
@@ -4322,11 +4682,24 @@
               </td>
             </tr>
           `;
+
+          mobileCardsHtml += `
+            <div class="px-3 py-2.5 bg-slate-950/90 border-y border-indigo-500/25 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${examBadge}
+                  <span class="text-xs font-extrabold text-white truncate">${sampleRow.testTitle}</span>
+                </div>
+                <div class="text-[10px] text-indigo-300 mt-0.5">${sampleRow.subject} &bull; ${sampleRow.teacherName || 'Teacher'}</div>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400 shrink-0">${group.rows.length}</span>
+            </div>
+          `;
         }
 
         group.rows.forEach((row, idx) => {
           const isMe = row.studentLoginId === u.loginId;
-          htmlRows += `
+          desktopRowsHtml += `
             <tr class="${isMe ? 'bg-indigo-500/15' : ''}">
               <td class="py-3 px-3 font-extrabold text-amber-400">#${idx + 1}</td>
               <td class="py-3 px-3 font-bold text-white">
@@ -4350,10 +4723,60 @@
               ` : ''}
             </tr>
           `;
+
+          mobileCardsHtml += `
+            <div class="px-3 py-2.5 flex items-center justify-between gap-2 border-b border-slate-800/60 last:border-b-0 ${isMe ? 'bg-indigo-500/15' : ''}">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="text-xs font-extrabold text-amber-400 w-6 shrink-0">#${idx + 1}</span>
+                ${getStudentAvatarHtml(row.studentLoginId, row.studentName, row.studentPhotoUrl)}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-white truncate">${row.studentName}</span>
+                    ${isMe ? '<span class="text-[9px] px-1.5 py-0.2 rounded-full bg-indigo-600 text-white font-bold uppercase shrink-0">YOU</span>' : ''}
+                  </div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">${row.accuracy}% &bull; ${row.timeFormatted}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-extrabold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-lg">${row.score}/${row.total}</span>
+                ${isMasterAdminSession ? `
+                  <button type="button" onclick="adminRemoveLeaderboardEntry('${row.id}', '${(row.studentName || '').replace(/'/g, "\\'")}', '${(row.testTitle || '').replace(/'/g, "\\'")}')"
+                    class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-bold">
+                    Remove
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
         });
       });
 
-      tbody.innerHTML = htmlRows;
+      container.innerHTML = `
+        <!-- Mobile Card View (Zero Horizontal Cut-Off) -->
+        <div class="sm:hidden rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
+          ${mobileCardsHtml}
+        </div>
+
+        <!-- Tablet & Desktop Full Table View -->
+        <div class="hidden sm:block overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                <th class="py-3 px-3">Rank</th>
+                <th class="py-3 px-3">Student Name</th>
+                <th class="py-3 px-3">Test &amp; Teacher</th>
+                <th class="py-3 px-3">Marks</th>
+                <th class="py-3 px-3">Accuracy</th>
+                <th class="py-3 px-3">Time</th>
+                ${isMasterAdminSession ? `<th class="py-3 px-3 text-right">Admin</th>` : ''}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${desktopRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
     };
   </script>
 </body>
