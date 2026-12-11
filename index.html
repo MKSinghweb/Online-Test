@@ -604,17 +604,19 @@
       <!-- TEACHER TAB 1: CREATE TEST -->
       <div id="teacherPanel-create" class="grid lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
-          <h3 class="text-base font-bold text-white">Build Subject Test</h3>
+          <h3 data-i18n="tBuildTitle" class="text-base font-bold text-white">Build Subject Test</h3>
           <div class="space-y-3">
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Test Title</label>
-              <input type="text" id="testTitleInput" placeholder="e.g. Trigonometry Chapter 8" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+              <label data-i18n="tTestTitleLbl" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Test Title</label>
+              <input type="text" id="testTitleInput" placeholder="e.g. Trigonometry Chapter 8" class="w-full px-3 py-2.5 rounded-xl input-dark text-xs" />
             </div>
-            <div class="grid grid-cols-3 gap-2">
+
+            <!-- Responsive 2-Row Grid so Class & Subject never truncate on mobile -->
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Target Class</label>
-                <select id="testTargetClassSelect" class="w-full px-2.5 py-2 rounded-xl input-dark text-xs font-semibold text-amber-300">
-                  <option value="All Classes">All Classes</option>
+                <label data-i18n="tTargetClassLbl" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Target Class *</label>
+                <select id="testTargetClassSelect" class="w-full px-3 py-2.5 rounded-xl input-dark text-xs font-bold text-amber-300">
+                  <option value="">-- Select Class --</option>
                   <option value="Class 10">Class 10</option>
                   <option value="Class 9">Class 9</option>
                   <option value="Class 8">Class 8</option>
@@ -624,11 +626,12 @@
                   <option value="Class 4">Class 4</option>
                   <option value="Class 3">Class 3</option>
                   <option value="Class 2">Class 2</option>
+                  <option value="All Classes">All Classes</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Subject</label>
-                <select id="testSubjectSelect" class="w-full px-2.5 py-2 rounded-xl input-dark text-xs">
+                <label data-i18n="tSubjectLbl" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Subject</label>
+                <select id="testSubjectSelect" class="w-full px-3 py-2.5 rounded-xl input-dark text-xs font-semibold">
                   <option value="Mathematics">Mathematics</option>
                   <option value="Science">Science</option>
                   <option value="Social Science">Social Science</option>
@@ -638,34 +641,49 @@
                   <option value="General Knowledge">General Knowledge</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Mins</label>
-                <input type="number" id="testDurationInput" value="15" min="1" max="180" class="w-full px-2.5 py-2 rounded-xl input-dark text-xs" />
+            </div>
+
+            <div>
+              <label data-i18n="tDurationLbl" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Duration (Minutes)</label>
+              <input type="number" id="testDurationInput" value="15" min="1" max="180" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            </div>
+          </div>
+
+          <!-- Compact Input Mode Switcher: Paste Questions vs Upload PDF/TXT -->
+          <div class="pt-2 border-t border-slate-800 space-y-2.5">
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
+              <button type="button" id="modeBtn-paste" onclick="switchTeacherInputMode('paste')" class="py-1.5 text-[11px] font-bold rounded-lg bg-emerald-600 text-white shadow transition">
+                <span data-i18n="tPasteTab">Paste Questions</span>
+              </button>
+              <button type="button" id="modeBtn-upload" onclick="switchTeacherInputMode('upload')" class="py-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition">
+                <span data-i18n="tUploadTab">Upload PDF / TXT</span>
+              </button>
+            </div>
+
+            <!-- Mode 1: Bulk Paste Box -->
+            <div id="teacherInputMode-paste" class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span data-i18n="tPasteHint" class="text-[11px] font-semibold text-emerald-300">Best for Hindi, Math, Sanskrit &amp; English:</span>
+                <button type="button" onclick="document.getElementById('bulkPasteInput').value=''" class="text-[11px] text-slate-400 hover:text-white">Clear</button>
               </div>
+              <textarea id="bulkPasteInput" rows="3" placeholder="Paste questions here (e.g. Q1. / 1. / प्रश्न 1. with A), (A), क) & Answer Key)..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+              <button type="button" onclick="handleBulkPaste()" class="w-full py-2.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 text-xs font-bold transition">
+                <span data-i18n="tAutoExtractBtn">Auto-Extract Questions &rarr;</span>
+              </button>
             </div>
-          </div>
 
-          <div class="p-3.5 rounded-xl border border-dashed border-indigo-500/40 bg-slate-900/50 text-center space-y-1.5">
-            <input type="file" id="pdfUploadInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" class="hidden" />
-            <button type="button" id="uploadFileBtn" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
-              Upload English PDF or .TXT File
-            </button>
-            <p id="ocrStatusText" class="text-[11px] text-slate-400">For Hindi, Sanskrit &amp; Math: Use Paste Box below for 100% accuracy</p>
-          </div>
-
-          <div class="pt-2 border-t border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-300">Paste Questions Directly (Best for Hindi/Math/Sanskrit):</span>
-              <button type="button" onclick="document.getElementById('bulkPasteInput').value=''" class="text-[11px] text-slate-400 hover:text-white">Clear Box</button>
+            <!-- Mode 2: File Upload Box -->
+            <div id="teacherInputMode-upload" class="hidden p-3.5 rounded-xl border border-dashed border-indigo-500/40 bg-slate-900/50 text-center space-y-1.5">
+              <input type="file" id="pdfUploadInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" class="hidden" />
+              <button type="button" id="uploadFileBtn" onclick="document.getElementById('pdfUploadInput').click()" class="w-full py-2.5 px-3.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-200 border border-indigo-500/40 transition">
+                Select English PDF or .TXT File
+              </button>
+              <p id="ocrStatusText" class="text-[11px] text-slate-400">For Hindi, Sanskrit &amp; Math: Use Paste Questions tab for highest accuracy</p>
             </div>
-            <textarea id="bulkPasteInput" rows="3" placeholder="Paste questions here (e.g. Q1. / 1. / प्रश्न 1. with A), (A), क) & Answer Key)..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
-            <button type="button" onclick="handleBulkPaste()" class="w-full py-2 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 text-xs font-bold transition">
-              Auto-Extract from Pasted Text &rarr;
-            </button>
           </div>
 
           <div class="pt-2 border-t border-slate-800 space-y-2.5">
-            <div class="text-xs font-bold text-slate-300">Or Add Single Question Manually:</div>
+            <div data-i18n="tManualTitle" class="text-xs font-bold text-slate-300">Or Add Single Question Manually:</div>
             <textarea id="manualQText" rows="2" placeholder="Enter question text..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
             <div class="grid grid-cols-2 gap-2">
               <input type="text" id="manualOptA" placeholder="Option A" class="px-2.5 py-1.5 rounded-lg input-dark text-xs" />
@@ -681,7 +699,7 @@
                 <option value="3">Correct: Option D</option>
               </select>
               <button type="button" onclick="addManualQuestion()" class="px-4 py-2 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 text-xs font-bold">
-                + Add to Draft
+                <span data-i18n="tAddDraftBtn">+ Add to Draft</span>
               </button>
             </div>
           </div>
@@ -691,13 +709,13 @@
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
               <div>
-                <h3 class="text-base font-bold text-white">Question Preview</h3>
+                <h3 data-i18n="tPreviewTitle" class="text-base font-bold text-white">Question Preview</h3>
                 <p class="text-xs text-slate-400"><span id="draftCount">0</span> question(s) in draft &bull; Tap option for answer &bull; Tap Edit to fix text</p>
               </div>
               <div class="flex gap-2">
                 <button type="button" onclick="clearDraft()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white">Clear</button>
                 <button type="button" onclick="publishTeacherTest()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20">
-                  Publish Live Test
+                  <span data-i18n="tPublishBtn">Publish Live Test</span>
                 </button>
               </div>
             </div>
@@ -709,7 +727,7 @@
       <!-- TEACHER TAB 2: MANAGE MY STUDENTS (CLASS-WISE SEPARATED) -->
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-5 h-fit">
-          <h3 class="text-base font-bold text-white mb-1">Add My Student</h3>
+          <h3 data-i18n="tAddStudentTitle" class="text-base font-bold text-white mb-1">Add My Student</h3>
           <p class="text-xs text-slate-400 mb-4">If a student is already registered by another teacher, duplicate mobile numbers are automatically prevented.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
             <input type="text" id="teacherSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -734,7 +752,7 @@
         <div class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-white">My Registered Students (Class-Wise)</h3>
+              <h3 data-i18n="tMyStudentsTitle" class="text-base font-bold text-white">My Registered Students (Class-Wise)</h3>
               <p class="text-[11px] text-slate-400">Separated automatically by class for easy viewing</p>
             </div>
             <input type="text" id="teacherStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
@@ -751,12 +769,12 @@
       <!-- TEACHER TAB 3: NOTES & NOTICES -->
       <div id="teacherPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
         <div class="glass-card rounded-2xl p-5 space-y-4">
-          <h3 class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
+          <h3 data-i18n="tPostNoticeTitle" class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
           <form onsubmit="publishNoticeItem(event, currentUser.name)" class="space-y-3">
             <input type="text" id="teacherNoticeTitle" required placeholder="Notice Title (e.g. Tomorrow Science Test)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <div class="grid grid-cols-2 gap-2">
-              <select id="teacherNoticeClass" class="px-3 py-2 rounded-xl input-dark text-xs">
-                <option value="All Classes">All Classes</option>
+              <select id="teacherNoticeClass" class="px-3 py-2 rounded-xl input-dark text-xs font-bold text-amber-300">
+                <option value="">-- Select Class --</option>
                 <option value="Class 10">Class 10</option>
                 <option value="Class 9">Class 9</option>
                 <option value="Class 8">Class 8</option>
@@ -766,6 +784,7 @@
                 <option value="Class 4">Class 4</option>
                 <option value="Class 3">Class 3</option>
                 <option value="Class 2">Class 2</option>
+                <option value="All Classes">All Classes</option>
               </select>
               <select id="teacherNoticeTag" class="px-3 py-2 rounded-xl input-dark text-xs">
                 <option value="Upcoming Test">Upcoming Test</option>
@@ -780,12 +799,12 @@
         </div>
 
         <div class="glass-card rounded-2xl p-5 space-y-4">
-          <h3 class="text-base font-bold text-white">Upload Study Notes / PDF Files</h3>
+          <h3 data-i18n="tUploadNotesTitle" class="text-base font-bold text-white">Upload Study Notes / PDF Files</h3>
           <form onsubmit="publishNoteItem(event, currentUser.name)" class="space-y-3">
             <input type="text" id="teacherNoteTitle" required placeholder="Note Title (e.g. Important Formulas PDF)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <div class="grid grid-cols-2 gap-2">
-              <select id="teacherNoteClass" class="px-3 py-2 rounded-xl input-dark text-xs">
-                <option value="All Classes">All Classes</option>
+              <select id="teacherNoteClass" class="px-3 py-2 rounded-xl input-dark text-xs font-bold text-amber-300">
+                <option value="">-- Select Class --</option>
                 <option value="Class 10">Class 10</option>
                 <option value="Class 9">Class 9</option>
                 <option value="Class 8">Class 8</option>
@@ -795,6 +814,7 @@
                 <option value="Class 4">Class 4</option>
                 <option value="Class 3">Class 3</option>
                 <option value="Class 2">Class 2</option>
+                <option value="All Classes">All Classes</option>
               </select>
               <select id="teacherNoteSubject" class="px-3 py-2 rounded-xl input-dark text-xs">
                 <option value="Mathematics">Mathematics</option>
@@ -835,8 +855,8 @@
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-white">My Published Subject Tests (Class-Wise)</h3>
-              <p class="text-[11px] text-slate-400">Separated by target class with latest tests on top</p>
+              <h3 data-i18n="tMyPublishedTestsTitle" class="text-base font-bold text-white">My Published Subject Tests (Class-Wise)</h3>
+              <p class="text-[11px] text-slate-400">Separated by target class with latest tests on top &bull; Tap View to inspect questions</p>
             </div>
           </div>
           <div id="teacherMyTestsClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
@@ -846,7 +866,7 @@
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-white">My Tests Live Leaderboard (Class-Wise)</h3>
+              <h3 data-i18n="tMyLeaderboardTitle" class="text-base font-bold text-white">My Tests Live Leaderboard (Class-Wise)</h3>
               <p class="text-[11px] text-slate-400">Separate class rankings with latest exam on top</p>
             </div>
           </div>
@@ -1058,6 +1078,20 @@
   <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-1 py-1.5">
     <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
+
+  <!-- ==================== VIEW PUBLISHED TEST QUESTIONS MODAL ==================== -->
+  <div id="viewTestQuestionsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3 shrink-0">
+        <div>
+          <h3 id="viewModalTestTitle" class="text-base font-extrabold text-white">Test Questions</h3>
+          <p id="viewModalTestMeta" class="text-[11px] text-amber-400 font-semibold mt-0.5"></p>
+        </div>
+        <button onclick="closeViewTestModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div id="viewModalQuestionsBody" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
 
   <!-- ==================== EDIT DRAFT QUESTION MODAL ==================== -->
   <div id="editDraftModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1326,7 +1360,35 @@
         notesSub: "Chapter notes, formulas, and PDFs shared by your teachers.",
         noticesTitle: "Notice Board & Upcoming Tests",
         noticesSub: "Latest announcements, upcoming exam schedules, and coaching updates.",
-        leaderboardTitle: "Live Leaderboard"
+        leaderboardTitle: "Live Leaderboard",
+        tMenuCreate: "Create & Publish Test",
+        tMenuStudents: "Manage My Students",
+        tMenuNotes: "Notes & Notice Board",
+        tMenuResults: "My Tests & Leaderboard",
+        tBotCreate: "Create",
+        tBotStudents: "Students",
+        tBotNotes: "Notes",
+        tBotResults: "Results",
+        tBotMenu: "Menu",
+        tBuildTitle: "Build Subject Test",
+        tTestTitleLbl: "Test Title",
+        tTargetClassLbl: "Target Class *",
+        tSubjectLbl: "Subject",
+        tDurationLbl: "Duration (Minutes)",
+        tPasteTab: "Paste Questions",
+        tUploadTab: "Upload PDF / TXT",
+        tPasteHint: "Best for Hindi, Math, Sanskrit & English:",
+        tAutoExtractBtn: "Auto-Extract Questions →",
+        tManualTitle: "Or Add Single Question Manually:",
+        tAddDraftBtn: "+ Add to Draft",
+        tPreviewTitle: "Question Preview",
+        tPublishBtn: "Publish Live Test",
+        tAddStudentTitle: "Add My Student",
+        tMyStudentsTitle: "My Registered Students (Class-Wise)",
+        tPostNoticeTitle: "Post Notice / Upcoming Test",
+        tUploadNotesTitle: "Upload Study Notes / PDF Files",
+        tMyPublishedTestsTitle: "My Published Subject Tests (Class-Wise)",
+        tMyLeaderboardTitle: "My Tests Live Leaderboard (Class-Wise)"
       },
       hi: {
         menuTitle: "ऑनलाइन टेस्ट मेनू",
@@ -1358,7 +1420,35 @@
         notesSub: "शिक्षकों द्वारा साझा किए गए अध्याय नोट्स, सूत्र और PDF यहाँ डाउनलोड करें।",
         noticesTitle: "सूचना पट्ट और आगामी टेस्ट",
         noticesSub: "कोचिंग की ताज़ा सूचनाएं, आगामी परीक्षा समय-सारणी और अपडेट्स।",
-        leaderboardTitle: "लाइव लीडरबोर्ड"
+        leaderboardTitle: "लाइव लीडरबोर्ड",
+        tMenuCreate: "नया टेस्ट बनाएं व पब्लिश करें",
+        tMenuStudents: "मेरे छात्र (Manage Students)",
+        tMenuNotes: "नोट्स व सूचना पट्ट",
+        tMenuResults: "मेरे टेस्ट व लीडरबोर्ड",
+        tBotCreate: "टेस्ट बनाएं",
+        tBotStudents: "छात्र",
+        tBotNotes: "नोट्स",
+        tBotResults: "रिजल्ट",
+        tBotMenu: "मेनू",
+        tBuildTitle: "नया विषय टेस्ट बनाएं",
+        tTestTitleLbl: "टेस्ट का नाम (Test Title)",
+        tTargetClassLbl: "कक्षा चुनें (Class) *",
+        tSubjectLbl: "विषय (Subject)",
+        tDurationLbl: "समय (मिनट में)",
+        tPasteTab: "प्रश्न पेस्ट करें",
+        tUploadTab: "PDF / TXT अपलोड",
+        tPasteHint: "हिंदी, गणित, संस्कृत और अंग्रेजी के लिए सबसे सटीक:",
+        tAutoExtractBtn: "प्रश्नों को ऑटो-एक्सट्रैक्ट करें →",
+        tManualTitle: "या एक-एक प्रश्न मैन्युअल जोड़ें:",
+        tAddDraftBtn: "+ ड्राफ्ट में जोड़ें",
+        tPreviewTitle: "प्रश्न प्रीव्यू (Question Preview)",
+        tPublishBtn: "लाइव टेस्ट पब्लिश करें",
+        tAddStudentTitle: "नया छात्र जोड़ें",
+        tMyStudentsTitle: "मेरे पंजीकृत छात्र (कक्षा-वार)",
+        tPostNoticeTitle: "सूचना / आगामी टेस्ट पोस्ट करें",
+        tUploadNotesTitle: "स्टडी नोट्स / PDF अपलोड करें",
+        tMyPublishedTestsTitle: "मेरे पब्लिश किए गए टेस्ट (कक्षा-वार)",
+        tMyLeaderboardTitle: "मेरे टेस्ट का लाइव लीडरबोर्ड (कक्षा-वार)"
       }
     };
 
@@ -1395,6 +1485,55 @@
         if (t[key]) el.textContent = t[key];
       });
     }
+
+    // ==================== TEACHER INPUT MODE SWITCHER (PASTE VS UPLOAD) ====================
+    window.switchTeacherInputMode = function(mode) {
+      const isPaste = mode === 'paste';
+      document.getElementById('teacherInputMode-paste').classList.toggle('hidden', !isPaste);
+      document.getElementById('teacherInputMode-upload').classList.toggle('hidden', isPaste);
+
+      document.getElementById('modeBtn-paste').className = isPaste
+        ? "py-1.5 text-[11px] font-bold rounded-lg bg-emerald-600 text-white shadow transition"
+        : "py-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition";
+
+      document.getElementById('modeBtn-upload').className = !isPaste
+        ? "py-1.5 text-[11px] font-bold rounded-lg bg-indigo-600 text-white shadow transition"
+        : "py-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition";
+    };
+
+    // ==================== VIEW PUBLISHED TEST QUESTIONS MODAL ====================
+    window.openViewTestModal = function(testId) {
+      const test = testsList.find(t => t.id === testId);
+      if (!test) return;
+      document.getElementById('viewModalTestTitle').textContent = test.title;
+      document.getElementById('viewModalTestMeta').textContent =
+        `${getStandardClassLabel(test.targetClass || 'All Classes')} • ${test.subject} • ${test.questions?.length || 0} Questions • ${test.duration} Mins`;
+
+      const qs = test.questions || [];
+      document.getElementById('viewModalQuestionsBody').innerHTML = qs.length > 0
+        ? qs.map((qItem, idx) => `
+            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+              <div class="text-xs font-bold text-white leading-relaxed">Q${idx + 1}. ${qItem.q}</div>
+              <div class="grid sm:grid-cols-2 gap-1.5 text-xs">
+                ${(qItem.options || []).map((opt, oIdx) => `
+                  <div class="px-2.5 py-1.5 rounded-lg border ${qItem.ans === oIdx
+                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200 font-bold'
+                    : 'bg-slate-950/60 border-slate-800 text-slate-300'}">
+                    ${['A', 'B', 'C', 'D'][oIdx]}. ${opt}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')
+        : `<div class="text-center py-6 text-xs text-slate-400">No questions found in this test.</div>`;
+
+      document.getElementById('viewTestQuestionsModal').classList.remove('hidden');
+      pushNavState({ screen: 'modal_view_test' });
+    };
+
+    window.closeViewTestModal = function() {
+      document.getElementById('viewTestQuestionsModal').classList.add('hidden');
+    };
 
     // ==================== MASTER ADMIN ROLE PREVIEW SWITCHER ====================
     window.switchMasterPreviewRole = function(targetRole) {
@@ -1848,7 +1987,7 @@
                     <th class="py-2 px-3">Subject</th>
                     <th class="py-2 px-3">Questions</th>
                     <th class="py-2 px-3">Duration</th>
-                    <th class="py-2 px-3 text-right">Action</th>
+                    <th class="py-2 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/70">
@@ -1863,8 +2002,9 @@
                       <td class="py-2.5 px-3 text-indigo-300">${t.subject}</td>
                       <td class="py-2.5 px-3">${t.questions?.length || 0} Qs</td>
                       <td class="py-2.5 px-3">${t.duration} mins</td>
-                      <td class="py-2.5 px-3 text-right">
-                        <button onclick="deleteTest('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
+                      <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
+                        <button type="button" onclick="openViewTestModal('${t.id}')" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold transition">View</button>
+                        <button type="button" onclick="deleteTest('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
                       </td>
                     </tr>
                   `).join('')}
@@ -2236,17 +2376,17 @@
         ];
       } else if (u.role === 'teacher') {
         menuItems = [
-          { id: 'create', label: 'Create & Publish Test', icon: 'M12 4v16m8-8H4', action: `switchTeacherTab('create')` },
-          { id: 'students', label: 'Manage My Students', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchTeacherTab('students')` },
-          { id: 'resources', label: 'Notes & Notice Board', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', action: `switchTeacherTab('resources')` },
-          { id: 'results', label: 'My Tests & Leaderboard', icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', action: `switchTeacherTab('results')` }
+          { id: 'create', label: t.tMenuCreate, icon: 'M12 4v16m8-8H4', action: `switchTeacherTab('create')` },
+          { id: 'students', label: t.tMenuStudents, icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchTeacherTab('students')` },
+          { id: 'resources', label: t.tMenuNotes, icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', action: `switchTeacherTab('resources')` },
+          { id: 'results', label: t.tMenuResults, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', action: `switchTeacherTab('results')` }
         ];
         bottomItems = [
-          { id: 'create', label: 'Create', icon: menuItems[0].icon, action: `switchTeacherTab('create')` },
-          { id: 'students', label: 'Students', icon: menuItems[1].icon, action: `switchTeacherTab('students')` },
-          { id: 'resources', label: 'Notes', icon: menuItems[2].icon, action: `switchTeacherTab('resources')` },
-          { id: 'results', label: 'Results', icon: menuItems[3].icon, action: `switchTeacherTab('results')` },
-          { id: 'menu', label: 'Menu', icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
+          { id: 'create', label: t.tBotCreate, icon: menuItems[0].icon, action: `switchTeacherTab('create')` },
+          { id: 'students', label: t.tBotStudents, icon: menuItems[1].icon, action: `switchTeacherTab('students')` },
+          { id: 'resources', label: t.tBotNotes, icon: menuItems[2].icon, action: `switchTeacherTab('resources')` },
+          { id: 'results', label: t.tBotResults, icon: menuItems[3].icon, action: `switchTeacherTab('results')` },
+          { id: 'menu', label: t.tBotMenu, icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
         ];
       } else if (u.role === 'admin') {
         menuItems = [
@@ -2316,6 +2456,10 @@
       try {
         if (!document.getElementById('sideMenuDrawer').classList.contains('translate-x-full')) {
           closeSideMenu();
+          return;
+        }
+        if (!document.getElementById('viewTestQuestionsModal').classList.contains('hidden')) {
+          closeViewTestModal();
           return;
         }
         if (!document.getElementById('editDraftModal').classList.contains('hidden')) {
@@ -2699,6 +2843,10 @@
       const tag = document.getElementById(prefix + 'Tag').value;
       const body = document.getElementById(prefix + 'Body').value.trim();
       if (!title || !body) return;
+      if (!targetClass) {
+        alert("Please select a Target Class first.");
+        return;
+      }
 
       await addDoc(collection(db, "portal_notices"), {
         title,
@@ -2730,6 +2878,10 @@
       const link = document.getElementById(prefix + 'Link').value.trim();
       const summary = document.getElementById(prefix + 'Summary').value.trim();
       if (!title || !summary) return;
+      if (!targetClass) {
+        alert("Please select a Target Class first.");
+        return;
+      }
 
       const submitBtn = document.getElementById(prefix + 'SubmitBtn');
       const attachedPdf = pendingNotePdfs[roleKey];
@@ -3023,10 +3175,10 @@
         parseQuestionsFromText(text);
       } catch (err) {
         console.error(err);
-        alert("Error reading file. Please paste the questions directly in the Paste Box below.");
+        alert("Error reading file. Please paste the questions directly in the Paste Questions tab.");
       } finally {
         uploadBtn.disabled = false;
-        statusEl.textContent = "For Hindi, Sanskrit & Math: Use Paste Box below for 100% accuracy";
+        statusEl.textContent = "For Hindi, Sanskrit & Math: Use Paste Questions tab for highest accuracy";
         e.target.value = "";
       }
     };
@@ -3239,6 +3391,11 @@
         alert("Please enter a Test Title.");
         return;
       }
+      if (!targetClass) {
+        alert("Please select a Target Class (e.g. Class 10, Class 9) before publishing.");
+        document.getElementById('testTargetClassSelect').focus();
+        return;
+      }
       if (draftQuestions.length === 0) {
         alert("Please add at least 1 question before publishing.");
         return;
@@ -3258,6 +3415,7 @@
       await writeAuditLog(`${window.currentUser.name} (Teacher)`, "Test Published", `Title: ${title} (${targetClass} • ${selectedSubject}) | Questions: ${draftQuestions.length}`, "ACCOUNT_ADMIN");
       draftQuestions = [];
       document.getElementById('testTitleInput').value = '';
+      document.getElementById('testTargetClassSelect').value = '';
       renderDraftQuestions();
       alert(`Test published live for ${targetClass}!`);
     };
@@ -3995,7 +4153,6 @@
         `;
       }).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No tests published yet.</td></tr>`;
 
-      // Render Class-Wise Separated Leaderboard for Master Admin
       renderAdminClassWiseLeaderboard();
 
       document.getElementById('adminNoticesList').innerHTML = noticesList.map(n => `
