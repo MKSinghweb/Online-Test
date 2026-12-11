@@ -433,12 +433,17 @@
       <!-- ADMIN TAB 3: ALL TESTS & RESULTS -->
       <div id="adminPanel-tests" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-5 overflow-x-auto">
-          <h3 class="text-base font-bold text-white mb-3">All Published Tests Across Teachers</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">All Published Tests Across Teachers</h3>
+              <p class="text-[11px] text-slate-400">You can change any test's target class anytime if a teacher selected "All Classes" by mistake.</p>
+            </div>
+          </div>
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
                 <th class="py-2.5 px-2">Test Title</th>
-                <th class="py-2.5 px-2">Class</th>
+                <th class="py-2.5 px-2">Target Class (Editable)</th>
                 <th class="py-2.5 px-2">Subject</th>
                 <th class="py-2.5 px-2">Created By</th>
                 <th class="py-2.5 px-2">Questions</th>
@@ -451,17 +456,23 @@
         </div>
 
         <div class="glass-card rounded-2xl p-5 overflow-x-auto">
-          <h3 class="text-base font-bold text-white mb-3">Complete Submissions & Results Monitor</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Complete Submissions &amp; Leaderboard Monitor</h3>
+              <p class="text-[11px] text-slate-400">Remove any student submission from the leaderboard using the Remove button.</p>
+            </div>
+          </div>
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
                 <th class="py-2.5 px-2">Student Name</th>
-                <th class="py-2.5 px-2">Login ID</th>
+                <th class="py-2.5 px-2">Class</th>
                 <th class="py-2.5 px-2">Test Title</th>
                 <th class="py-2.5 px-2">Score</th>
                 <th class="py-2.5 px-2">Accuracy</th>
                 <th class="py-2.5 px-2">Time Taken</th>
                 <th class="py-2.5 px-2">Submitted At</th>
+                <th class="py-2.5 px-2 text-right">Leaderboard</th>
               </tr>
             </thead>
             <tbody id="adminResultsTable" class="divide-y divide-slate-800/70"></tbody>
@@ -1057,6 +1068,7 @@
                 <th class="py-3 px-3">Marks</th>
                 <th class="py-3 px-3">Accuracy</th>
                 <th class="py-3 px-3">Time</th>
+                <th id="studentLeaderboardAdminColHeader" class="hidden py-3 px-3 text-right">Admin</th>
               </tr>
             </thead>
             <tbody id="studentLeaderboardBody" class="divide-y divide-slate-800/70"></tbody>
@@ -1291,6 +1303,19 @@
       teacher: null
     };
 
+    const CLASS_OPTIONS = [
+      'All Classes',
+      'Class 10',
+      'Class 9',
+      'Class 8',
+      'Class 7',
+      'Class 6',
+      'Class 5',
+      'Class 4',
+      'Class 3',
+      'Class 2'
+    ];
+
     // ==================== BILINGUAL DICTIONARY ====================
     const i18nDict = {
       en: {
@@ -1471,6 +1496,7 @@
     function getStandardClassLabel(val) {
       if (!val) return 'Other / Unassigned';
       const str = String(val).trim();
+      if (str.toLowerCase().includes('all')) return 'All Classes';
       const numMatch = str.match(/\d+/);
       if (numMatch) return `Class ${parseInt(numMatch[0], 10)}`;
       return str;
@@ -1532,6 +1558,47 @@
       }
       return 0;
     }
+
+    // ==================== MASTER ADMIN: UPDATE TEST TARGET CLASS & REMOVE LEADERBOARD ENTRY ====================
+    window.adminChangeTestClass = async function(testId, newTargetClass) {
+      if (!isMasterAdminSession) return;
+      const testObj = testsList.find(t => t.id === testId);
+      if (!testObj) return;
+      const oldClass = testObj.targetClass || 'All Classes';
+      if (oldClass === newTargetClass) return;
+
+      try {
+        await updateDoc(doc(db, "portal_tests", testId), {
+          targetClass: newTargetClass
+        });
+        await writeAuditLog(
+          "Master Admin",
+          "Test Class Updated",
+          `Test "${testObj.title}" changed from "${oldClass}" to "${newTargetClass}"`,
+          "ACCOUNT_ADMIN"
+        );
+      } catch (err) {
+        console.error(err);
+        alert("Failed to update test class. Please try again.");
+      }
+    };
+
+    window.adminRemoveLeaderboardEntry = async function(resultId, studentName, testTitle) {
+      if (!isMasterAdminSession) return;
+      if (!confirm(`Remove "${studentName}" from the leaderboard of "${testTitle}"?`)) return;
+      try {
+        await deleteDoc(doc(db, "portal_results", resultId));
+        await writeAuditLog(
+          "Master Admin",
+          "Removed from Leaderboard",
+          `Removed ${studentName} from "${testTitle}" leaderboard`,
+          "ACCOUNT_ADMIN"
+        );
+      } catch (err) {
+        console.error(err);
+        alert("Failed to remove student entry from leaderboard.");
+      }
+    };
 
     // ==================== CLASS-WISE GROUPED STUDENTS RENDERER ====================
     window.setAdminStudentClassFilter = function(clsLabel) {
@@ -3641,31 +3708,51 @@
         searchQuery: adminSearchVal
       });
 
-      document.getElementById('adminTestsTable').innerHTML = testsList.map(test => `
-        <tr>
-          <td class="py-2.5 px-2 font-bold text-white">${test.title}</td>
-          <td class="py-2.5 px-2 text-amber-300 font-semibold">${test.targetClass || 'All Classes'}</td>
-          <td class="py-2.5 px-2 text-indigo-300">${test.subject}</td>
-          <td class="py-2.5 px-2 text-slate-300">${test.teacherName}</td>
-          <td class="py-2.5 px-2">${test.questions?.length || 0} Qs</td>
-          <td class="py-2.5 px-2">${test.duration} mins</td>
-          <td class="py-2.5 px-2 text-right">
-            <button onclick="deleteTest('${test.id}', '${test.title}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
-          </td>
-        </tr>
-      `).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No tests published yet.</td></tr>`;
+      document.getElementById('adminTestsTable').innerHTML = testsList.map(test => {
+        const currentClass = getStandardClassLabel(test.targetClass || 'All Classes');
+        const classSelectOptions = CLASS_OPTIONS.map(opt =>
+          `<option value="${opt}" ${opt === currentClass ? 'selected' : ''}>${opt}</option>`
+        ).join('');
+        return `
+          <tr>
+            <td class="py-2.5 px-2 font-bold text-white">${test.title}</td>
+            <td class="py-2.5 px-2">
+              <select onchange="adminChangeTestClass('${test.id}', this.value)"
+                class="px-2 py-1 rounded-lg bg-slate-900 border ${currentClass === 'All Classes' ? 'border-amber-500/60 text-amber-300' : 'border-slate-700 text-emerald-300'} text-xs font-bold focus:outline-none">
+                ${classSelectOptions}
+              </select>
+            </td>
+            <td class="py-2.5 px-2 text-indigo-300">${test.subject}</td>
+            <td class="py-2.5 px-2 text-slate-300">${test.teacherName}</td>
+            <td class="py-2.5 px-2">${test.questions?.length || 0} Qs</td>
+            <td class="py-2.5 px-2">${test.duration} mins</td>
+            <td class="py-2.5 px-2 text-right">
+              <button onclick="deleteTest('${test.id}', '${test.title.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No tests published yet.</td></tr>`;
 
-      document.getElementById('adminResultsTable').innerHTML = resultsList.map(r => `
+      const sortedAdminResults = [...resultsList].sort((a, b) =>
+        getTestCreatedTimestamp(b.testId, [b]) - getTestCreatedTimestamp(a.testId, [a]) || b.score - a.score
+      );
+      document.getElementById('adminResultsTable').innerHTML = sortedAdminResults.map(r => `
         <tr>
           <td class="py-2.5 px-2 font-bold text-white">${r.studentName}</td>
-          <td class="py-2.5 px-2 font-mono text-slate-400">${r.studentLoginId}</td>
+          <td class="py-2.5 px-2 text-amber-300 font-semibold">${r.studentClass ? getStandardClassLabel(r.studentClass) : '-'}</td>
           <td class="py-2.5 px-2 text-indigo-300">${r.testTitle}</td>
           <td class="py-2.5 px-2 font-bold text-emerald-300">${r.score}/${r.total}</td>
           <td class="py-2.5 px-2">${r.accuracy}%</td>
           <td class="py-2.5 px-2">${r.timeFormatted}</td>
           <td class="py-2.5 px-2 text-slate-400">${r.submittedAt}</td>
+          <td class="py-2.5 px-2 text-right">
+            <button onclick="adminRemoveLeaderboardEntry('${r.id}', '${(r.studentName || '').replace(/'/g, "\\'")}', '${(r.testTitle || '').replace(/'/g, "\\'")}')"
+              class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-bold transition">
+              Remove
+            </button>
+          </td>
         </tr>
-      `).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-500">No submissions yet.</td></tr>`;
+      `).join('') || `<tr><td colspan="8" class="py-4 text-center text-slate-500">No submissions yet.</td></tr>`;
 
       document.getElementById('adminNoticesList').innerHTML = noticesList.map(n => `
         <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
@@ -3776,7 +3863,7 @@
       }
     }
 
-    // ==================== STUDENT LEADERBOARD (CLASS-ONLY + LATEST EXAM FIRST) ====================
+    // ==================== STUDENT LEADERBOARD (CLASS-ONLY + LATEST EXAM FIRST + ADMIN REMOVE) ====================
     window.renderStudentLeaderboard = function() {
       if (!window.currentUser || window.currentUser.role !== 'student') return;
 
@@ -3787,15 +3874,18 @@
         captionEl.textContent = `Showing ${classLabel} Rankings • Latest Exam on Top`;
       }
 
+      const adminColHeader = document.getElementById('studentLeaderboardAdminColHeader');
+      if (adminColHeader) {
+        adminColHeader.classList.toggle('hidden', !isMasterAdminSession);
+      }
+
       const filterId = document.getElementById('leaderboardTestFilter').value;
 
-      // 1. Filter results strictly to the logged-in student's own class
       const classOnlyResults = getClassScopedResultsForStudent(u);
       const rawFiltered = filterId === 'ALL'
         ? classOnlyResults
         : classOnlyResults.filter(r => r.testId === filterId);
 
-      // 2. Deduplicate per student + test
       const uniqueMap = new Map();
       rawFiltered.forEach(row => {
         const key = `${row.studentLoginId}_${row.testId}`;
@@ -3806,7 +3896,6 @@
 
       const dedupedRows = Array.from(uniqueMap.values());
 
-      // 3. Group by testId so the latest exam appears at the top and older tests below
       const groupsByTest = new Map();
       dedupedRows.forEach(row => {
         if (!groupsByTest.has(row.testId)) {
@@ -3824,9 +3913,10 @@
         .sort((a, b) => b.createdAt - a.createdAt);
 
       const tbody = document.getElementById('studentLeaderboardBody');
+      const totalCols = isMasterAdminSession ? 7 : 6;
 
       if (orderedTestGroups.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No test submissions recorded for ${classLabel} yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${totalCols}" class="py-6 text-center text-slate-500">No test submissions recorded for ${classLabel} yet.</td></tr>`;
         return;
       }
 
@@ -3836,7 +3926,7 @@
         if (filterId === 'ALL') {
           htmlRows += `
             <tr class="bg-slate-900/95 border-y border-indigo-500/25">
-              <td colspan="6" class="py-2 px-3">
+              <td colspan="${totalCols}" class="py-2 px-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
                     ${gIdx === 0 ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">Latest Exam</span>` : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Previous Exam</span>`}
@@ -3866,6 +3956,14 @@
               <td class="py-3 px-3 font-bold text-emerald-300">${row.score}/${row.total}</td>
               <td class="py-3 px-3 text-slate-200">${row.accuracy}%</td>
               <td class="py-3 px-3 text-slate-400">${row.timeFormatted}</td>
+              ${isMasterAdminSession ? `
+                <td class="py-3 px-3 text-right">
+                  <button type="button" onclick="adminRemoveLeaderboardEntry('${row.id}', '${(row.studentName || '').replace(/'/g, "\\'")}', '${(row.testTitle || '').replace(/'/g, "\\'")}')"
+                    class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-bold transition">
+                    Remove
+                  </button>
+                </td>
+              ` : ''}
             </tr>
           `;
         });
