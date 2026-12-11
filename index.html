@@ -93,7 +93,7 @@
         <button onclick="closeSideMenu()" class="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
 
-      <!-- Profile Card inside Drawer with DP Upload & Details -->
+      <!-- Profile Card inside Drawer with DP Zoom & Upload -->
       <div class="p-4 mx-3 mt-3.5 rounded-2xl bg-gradient-to-br from-indigo-950/70 to-slate-900 border border-indigo-500/25">
         <div class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-indigo-500/20">
           <span id="drawerProfileTitle" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Profile</span>
@@ -101,7 +101,7 @@
         </div>
         <div class="flex items-center gap-3">
           <div class="relative shrink-0">
-            <button type="button" onclick="document.getElementById('dpUploadInput').click()" title="Change Profile Photo" class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-extrabold text-base flex items-center justify-center overflow-hidden shadow border border-indigo-400/40 relative group">
+            <button type="button" onclick="openOwnDpLightbox()" title="View Full Photo" class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-extrabold text-base flex items-center justify-center overflow-hidden shadow border border-indigo-400/40 relative group">
               <img id="drawerAvatarImg" src="" alt="DP" class="hidden w-full h-full object-cover" />
               <span id="drawerAvatarInitial">U</span>
             </button>
@@ -128,11 +128,11 @@
 
         <!-- Extra ID & Mobile Info -->
         <div id="drawerUserMetaBox" class="mt-3 pt-2.5 border-t border-indigo-500/20 grid grid-cols-2 gap-2 text-[10px]">
-          <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+          <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80 min-w-0">
             <div class="text-slate-400 uppercase font-semibold">Login ID</div>
             <div id="drawerUserLoginId" class="text-indigo-300 font-mono font-bold truncate">-</div>
           </div>
-          <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+          <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80 min-w-0">
             <div class="text-slate-400 uppercase font-semibold">Mobile</div>
             <div id="drawerUserMobile" class="text-slate-200 font-mono font-bold truncate">-</div>
           </div>
@@ -346,19 +346,19 @@
     <!-- ==================== 2. MASTER ADMIN DASHBOARD ==================== -->
     <section id="adminView" class="hidden space-y-6">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="glass-card rounded-2xl p-4">
+        <div class="glass-card rounded-2xl p-4 min-w-0">
           <div class="text-xs text-slate-400 font-medium">Total Teachers</div>
           <div id="adminStatTeachers" class="text-2xl font-extrabold text-white mt-1">0</div>
         </div>
-        <div class="glass-card rounded-2xl p-4">
+        <div class="glass-card rounded-2xl p-4 min-w-0">
           <div class="text-xs text-slate-400 font-medium">Verified Students</div>
           <div id="adminStatStudents" class="text-2xl font-extrabold text-indigo-400 mt-1">0</div>
         </div>
-        <div class="glass-card rounded-2xl p-4">
+        <div class="glass-card rounded-2xl p-4 min-w-0">
           <div class="text-xs text-slate-400 font-medium">Published Tests</div>
           <div id="adminStatTests" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
         </div>
-        <div class="glass-card rounded-2xl p-4">
+        <div class="glass-card rounded-2xl p-4 min-w-0">
           <div class="text-xs text-slate-400 font-medium">Total Submissions</div>
           <div id="adminStatSubs" class="text-2xl font-extrabold text-amber-400 mt-1">0</div>
         </div>
@@ -366,7 +366,7 @@
 
       <!-- ADMIN TAB 1: MANAGE TEACHERS -->
       <div id="adminPanel-teachers" class="grid lg:grid-cols-3 gap-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
           <h3 class="text-base font-bold text-white mb-1">Add Teacher</h3>
           <p class="text-xs text-slate-400 mb-4">Create login credentials &amp; register mobile number for a teacher.</p>
           <form onsubmit="adminAddTeacher(event)" class="space-y-3">
@@ -378,7 +378,7 @@
           </form>
         </div>
 
-        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5 min-w-0">
           <h3 class="text-base font-bold text-white mb-3">Registered Teachers</h3>
           <div id="adminTeachersResponsiveList"></div>
         </div>
@@ -386,7 +386,7 @@
 
       <!-- ADMIN TAB 2: MANAGE STUDENTS (CLASS-WISE SEPARATED) -->
       <div id="adminPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
           <h3 class="text-base font-bold text-white mb-1">Add Verified Student</h3>
           <p class="text-xs text-slate-400 mb-4">Duplicate mobile numbers &amp; Login IDs are automatically blocked.</p>
           <form onsubmit="addStudentRecord(event, 'Master Admin')" class="space-y-3">
@@ -409,7 +409,7 @@
           </form>
         </div>
 
-        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-bold text-white">All Verified Students (Class-Wise)</h3>
@@ -418,14 +418,14 @@
             <input type="text" id="adminStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
           </div>
 
-          <div id="adminStudentClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="adminStudentClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
           <div id="adminStudentsGroupedContainer" class="space-y-4"></div>
         </div>
       </div>
 
       <!-- ADMIN TAB 3: ALL TESTS & CLASS-WISE LEADERBOARD -->
       <div id="adminPanel-tests" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
           <div>
             <h3 class="text-base font-bold text-white">All Published Tests Across Teachers</h3>
             <p class="text-[11px] text-slate-400">Change any test's target class anytime or tap View to inspect questions.</p>
@@ -434,19 +434,19 @@
         </div>
 
         <!-- CLASS-WISE SEPARATED LEADERBOARD FOR MASTER ADMIN -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div>
             <h3 class="text-base font-bold text-white">Class-Wise Leaderboard &amp; Submissions Monitor</h3>
             <p class="text-[11px] text-slate-400">Each class has its own separate leaderboard with latest exam on top &amp; Remove button.</p>
           </div>
-          <div id="adminLeaderboardClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="adminLeaderboardClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
           <div id="adminLeaderboardGroupedContainer" class="space-y-5"></div>
         </div>
       </div>
 
       <!-- ADMIN TAB 4: NOTES & NOTICES MANAGEMENT -->
       <div id="adminPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
           <form onsubmit="publishNoticeItem(event, 'Master Admin')" class="space-y-3">
             <input type="text" id="adminNoticeTitle" required placeholder="Notice Title (e.g. Sunday Mega Test Schedule)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -475,7 +475,7 @@
           <div id="adminNoticesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 class="text-base font-bold text-white">Share Study Material / PDF Notes</h3>
           <form onsubmit="publishNoteItem(event, 'Master Admin')" class="space-y-3">
             <input type="text" id="adminNoteTitle" required placeholder="Chapter / Note Title (e.g. Science Ch-1 Notes)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -526,7 +526,7 @@
       </div>
 
       <!-- ADMIN TAB 5: LIVE LOGIN & ACTIVITY LOGS -->
-      <div id="adminPanel-logs" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div id="adminPanel-logs" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-white">Live Login &amp; Activity Logs</h3>
@@ -564,7 +564,7 @@
     <section id="teacherView" class="hidden space-y-6">
       <!-- TEACHER TAB 1: CREATE TEST -->
       <div id="teacherPanel-create" class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 data-i18n="tBuildTitle" class="text-base font-bold text-white">Build Subject Test</h3>
           <div class="space-y-3">
             <div>
@@ -662,7 +662,7 @@
           </div>
         </div>
 
-        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
               <div>
@@ -683,7 +683,7 @@
 
       <!-- TEACHER TAB 2: MANAGE MY STUDENTS (CLASS-WISE SEPARATED) -->
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
           <h3 data-i18n="tAddStudentTitle" class="text-base font-bold text-white mb-1">Add My Student</h3>
           <p class="text-xs text-slate-400 mb-4">If a student is already registered by another teacher, duplicate mobile numbers are automatically prevented.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
@@ -706,7 +706,7 @@
           </form>
         </div>
 
-        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 data-i18n="tMyStudentsTitle" class="text-base font-bold text-white">My Registered Students (Class-Wise)</h3>
@@ -715,14 +715,14 @@
             <input type="text" id="teacherStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
           </div>
 
-          <div id="teacherStudentClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="teacherStudentClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
           <div id="teacherStudentsGroupedContainer" class="space-y-4"></div>
         </div>
       </div>
 
       <!-- TEACHER TAB 3: NOTES & NOTICES -->
       <div id="teacherPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 data-i18n="tPostNoticeTitle" class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
           <form onsubmit="publishNoticeItem(event, currentUser.name)" class="space-y-3">
             <input type="text" id="teacherNoticeTitle" required placeholder="Notice Title (e.g. Tomorrow Science Test)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -752,7 +752,7 @@
           <div id="teacherNoticesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 data-i18n="tUploadNotesTitle" class="text-base font-bold text-white">Upload Study Notes / PDF Files</h3>
           <form onsubmit="publishNoteItem(event, currentUser.name)" class="space-y-3">
             <input type="text" id="teacherNoteTitle" required placeholder="Note Title (e.g. Important Formulas PDF)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
@@ -805,21 +805,21 @@
 
       <!-- TEACHER TAB 4: MY TESTS & MY LIVE LEADERBOARD (CLASS-WISE SEPARATED) -->
       <div id="teacherPanel-results" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div>
             <h3 data-i18n="tMyPublishedTestsTitle" class="text-base font-bold text-white">My Published Subject Tests (Class-Wise)</h3>
             <p class="text-[11px] text-slate-400">Separated by target class with latest tests on top &bull; Tap View to inspect questions</p>
           </div>
-          <div id="teacherMyTestsClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="teacherMyTestsClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
           <div id="teacherMyTestsGroupedContainer" class="space-y-4"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div>
             <h3 data-i18n="tMyLeaderboardTitle" class="text-base font-bold text-white">My Tests Live Leaderboard (Class-Wise)</h3>
             <p class="text-[11px] text-slate-400">Separate class rankings with latest exam on top</p>
           </div>
-          <div id="teacherLeaderboardClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="teacherLeaderboardClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
           <div id="teacherLeaderboardGroupedContainer" class="space-y-5"></div>
         </div>
       </div>
@@ -841,7 +841,7 @@
             </button>
           </div>
 
-          <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full"></div>
         </div>
 
         <!-- Pending / Available Tests -->
@@ -989,7 +989,7 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 5: LIVE LEADERBOARD (100% RESPONSIVE ON MOBILE & DESKTOP) -->
+      <!-- STUDENT TAB 5: LIVE LEADERBOARD -->
       <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -1011,6 +1011,30 @@
   <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-1 py-1.5">
     <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
+
+  <!-- ==================== FULL-SIZE DP LIGHTBOX VIEWER MODAL ==================== -->
+  <div id="dpLightboxModal" onclick="if(event.target===this) closeDpLightboxModal()" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-xs w-full p-5 text-center space-y-4 border border-slate-700/80 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span id="dpLightboxRoleBadge" class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Profile</span>
+        <button type="button" onclick="closeDpLightboxModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-base font-bold flex items-center justify-center">&times;</button>
+      </div>
+
+      <div class="w-56 h-56 mx-auto rounded-3xl overflow-hidden bg-slate-900 border-2 border-amber-400/50 shadow-xl flex items-center justify-center">
+        <img id="dpLightboxImg" src="" alt="Full DP" class="hidden w-full h-full object-cover" />
+        <div id="dpLightboxInitial" class="text-6xl font-extrabold text-indigo-400">U</div>
+      </div>
+
+      <div>
+        <h3 id="dpLightboxName" class="text-base font-extrabold text-white">User Name</h3>
+        <p id="dpLightboxSub" class="text-xs text-slate-400 mt-0.5">Details</p>
+      </div>
+
+      <button id="dpLightboxChangeBtn" type="button" onclick="closeDpLightboxModal(); document.getElementById('dpUploadInput').click();" class="hidden w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white shadow-lg">
+        Change / Crop DP Photo
+      </button>
+    </div>
+  </div>
 
   <!-- ==================== INTERACTIVE DP CROP & ADJUST MODAL ==================== -->
   <div id="dpCropModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1470,6 +1494,65 @@
       });
     }
 
+    // ==================== FULL-SIZE DP LIGHTBOX VIEWER ====================
+    window.openDpLightboxModal = function({ name, sub, roleTag, photoUrl, canChangeOwn }) {
+      document.getElementById('dpLightboxName').textContent = name || 'User';
+      document.getElementById('dpLightboxSub').textContent = sub || '';
+      document.getElementById('dpLightboxRoleBadge').textContent = roleTag || 'Profile';
+
+      const imgEl = document.getElementById('dpLightboxImg');
+      const initEl = document.getElementById('dpLightboxInitial');
+      const changeBtn = document.getElementById('dpLightboxChangeBtn');
+
+      if (photoUrl) {
+        imgEl.src = photoUrl;
+        imgEl.classList.remove('hidden');
+        initEl.classList.add('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+        initEl.textContent = (name || 'U').charAt(0).toUpperCase();
+        initEl.classList.remove('hidden');
+      }
+
+      changeBtn.classList.toggle('hidden', !canChangeOwn);
+      document.getElementById('dpLightboxModal').classList.remove('hidden');
+      pushNavState({ screen: 'modal_dp_lightbox' });
+    };
+
+    window.closeDpLightboxModal = function() {
+      document.getElementById('dpLightboxModal').classList.add('hidden');
+    };
+
+    window.openOwnDpLightbox = function() {
+      if (!window.currentUser) return;
+      const u = window.currentUser;
+      const canEdit = !(isMasterAdminSession && u.role !== 'admin');
+      const roleTag = u.role === 'admin' ? 'Master Admin' : (u.role === 'teacher' ? 'Teacher' : 'Student');
+      const sub = u.studentClass ? `${getStandardClassLabel(u.studentClass)} • ID: ${u.loginId}` : `ID: ${u.loginId}`;
+      openDpLightboxModal({
+        name: u.name,
+        sub,
+        roleTag,
+        photoUrl: u.photoUrl || '',
+        canChangeOwn: canEdit
+      });
+    };
+
+    window.openStudentDpByLoginId = function(studentLoginId, fallbackName, fallbackPhoto) {
+      const stu = studentsList.find(s => s.loginId === studentLoginId);
+      const name = (stu && stu.name) || fallbackName || 'Student';
+      const photo = (stu && stu.photoUrl) || fallbackPhoto || '';
+      const cls = (stu && stu.studentClass) ? getStandardClassLabel(stu.studentClass) : 'Student';
+      const isMe = window.currentUser && window.currentUser.loginId === studentLoginId && !isMasterAdminSession;
+      openDpLightboxModal({
+        name,
+        sub: cls,
+        roleTag: 'Student Profile',
+        photoUrl: photo,
+        canChangeOwn: isMe
+      });
+    };
+
     // ==================== TEACHER INPUT MODE SWITCHER (PASTE VS UPLOAD) ====================
     window.switchTeacherInputMode = function(mode) {
       const isPaste = mode === 'paste';
@@ -1593,7 +1676,6 @@
 
       ctx.drawImage(cropState.img, x, y, drawW, drawH);
 
-      // Dim outside circular frame so user sees exact circular avatar crop
       ctx.save();
       ctx.fillStyle = 'rgba(2, 6, 23, 0.58)';
       ctx.beginPath();
@@ -1658,7 +1740,7 @@
         saveBtn.disabled = true;
         saveBtn.textContent = "Saving...";
 
-        const outSize = 180;
+        const outSize = 240;
         const previewSize = 240;
         const ratio = outSize / previewSize;
 
@@ -1674,7 +1756,7 @@
         const y = ((previewSize - cropState.img.height * baseScale * cropState.zoom) / 2 + cropState.offsetY) * ratio;
 
         ctx.drawImage(cropState.img, x, y, drawW, drawH);
-        const compressedDataUrl = outCanvas.toDataURL('image/jpeg', 0.82);
+        const compressedDataUrl = outCanvas.toDataURL('image/jpeg', 0.85);
 
         const u = window.currentUser;
         if (u.role === 'admin') {
@@ -1991,7 +2073,6 @@
             ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 shrink-0">Latest Exam</span>`
             : `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 shrink-0">Previous</span>`;
 
-          // Desktop Table Header Row
           desktopRowsHtml += `
             <tr class="bg-slate-950/85 border-y border-indigo-500/25">
               <td colspan="${totalCols}" class="py-2 px-3">
@@ -2007,7 +2088,6 @@
             </tr>
           `;
 
-          // Mobile Section Header
           mobileCardsHtml += `
             <div class="px-3 py-2 bg-slate-950/90 border-y border-indigo-500/25 flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
@@ -2073,21 +2153,19 @@
         return `
           <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
             <div class="px-3.5 py-2.5 bg-gradient-to-r from-indigo-950/90 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-                <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">${clsLabel} Leaderboard</h4>
+                <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide truncate">${clsLabel} Leaderboard</h4>
               </div>
               <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
                 ${orderedTestGroups.length} Test${orderedTestGroups.length > 1 ? 's' : ''} • ${classRows.length}
               </span>
             </div>
 
-            <!-- Mobile Card View (Zero Horizontal Scroll) -->
             <div class="sm:hidden">
               ${mobileCardsHtml}
             </div>
 
-            <!-- Tablet & Desktop Full Table View -->
             <div class="hidden sm:block overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -2192,16 +2270,15 @@
         return `
           <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
             <div class="px-3.5 py-2.5 bg-gradient-to-r from-indigo-950/90 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-                <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">${clsLabel} Tests</h4>
+                <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide truncate">${clsLabel} Tests</h4>
               </div>
               <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
                 ${groupTests.length} Test${groupTests.length > 1 ? 's' : ''}
               </span>
             </div>
 
-            <!-- Mobile Card Layout (Fits 100% Width Without Horizontal Scroll) -->
             <div class="sm:hidden divide-y divide-slate-800/70">
               ${groupTests.map((t, idx) => `
                 <div class="p-3 flex items-center justify-between gap-2">
@@ -2222,7 +2299,6 @@
               `).join('')}
             </div>
 
-            <!-- Tablet & Desktop Table Layout -->
             <div class="hidden sm:block overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -2277,7 +2353,7 @@
       });
     };
 
-    // ==================== CLASS-WISE GROUPED STUDENTS RENDERER (MOBILE + DESKTOP COMPATIBLE) ====================
+    // ==================== CLASS-WISE GROUPED STUDENTS RENDERER (100% FITS MOBILE SCREEN) ====================
     window.setAdminStudentClassFilter = function(clsLabel) {
       selectedAdminStudentClassFilter = clsLabel;
       renderAllDashboards();
@@ -2318,15 +2394,15 @@
 
       const allPill = `
         <button type="button" onclick="${onFilterFnName}('ALL')"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${activeFilter === 'ALL'
+          class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition border shrink-0 ${activeFilter === 'ALL'
             ? 'bg-indigo-600 border-indigo-400 text-white shadow'
             : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white'}">
-          All Classes (${searchedStudents.length})
+          All (${searchedStudents.length})
         </button>
       `;
       const classPills = sortedClassLabels.map(lbl => `
         <button type="button" onclick="${onFilterFnName}('${lbl.replace(/'/g, "\\'")}')"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${activeFilter === lbl
+          class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition border shrink-0 ${activeFilter === lbl
             ? 'bg-indigo-600 border-indigo-400 text-white shadow'
             : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white'}">
           ${lbl} (${classGroupsMap[lbl].length})
@@ -2344,33 +2420,36 @@
       containerEl.innerHTML = visibleLabels.map(lbl => {
         const groupStudents = [...classGroupsMap[lbl]].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         return `
-          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
-            <div class="px-3.5 py-2.5 bg-gradient-to-r from-indigo-950/80 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden w-full">
+            <div class="px-3 py-2 bg-gradient-to-r from-indigo-950/80 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide">${lbl}</h4>
+                <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide truncate">${lbl}</h4>
               </div>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
-                ${groupStudents.length} Student${groupStudents.length > 1 ? 's' : ''}
+              <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
+                ${groupStudents.length} Students
               </span>
             </div>
 
-            <!-- Mobile Card Layout (Zero Horizontal Cut-Off) -->
+            <!-- Mobile Card Layout (100% Fits Narrow Mobile Screens Without Clipping) -->
             <div class="sm:hidden divide-y divide-slate-800/70">
               ${groupStudents.map((s, idx) => `
-                <div class="p-3 flex items-center justify-between gap-2">
-                  <div class="min-w-0 flex-1">
-                    <div class="text-xs font-bold text-white truncate">${idx + 1}. ${s.name}</div>
-                    <div class="text-[11px] text-slate-300 font-mono mt-0.5">
-                      ID: <span class="text-indigo-300">${s.loginId}</span>${isAdminView ? ` • Pass: <span class="text-amber-300">${s.password}</span>` : ''}
-                    </div>
-                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">
-                      Mob: ${s.mobile || '-'}${isAdminView && s.addedBy ? ` • By ${s.addedBy}` : ''}
+                <div class="p-2.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    ${getStudentAvatarHtml(s.loginId, s.name, s.photoUrl)}
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-bold text-white truncate">${idx + 1}. ${s.name}</div>
+                      <div class="text-[10px] text-slate-300 font-mono truncate mt-0.5">
+                        ID: <span class="text-indigo-300">${s.loginId}</span>${isAdminView ? ` • P: <span class="text-amber-300">${s.password}</span>` : ''}
+                      </div>
+                      <div class="text-[10px] text-slate-400 font-mono truncate">
+                        Mob: ${s.mobile || '-'}
+                      </div>
                     </div>
                   </div>
                   <button onclick="deleteStudentRecord('${s.id}', '${s.name.replace(/'/g, "\\'")}', '${s.loginId}')"
-                    class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-bold shrink-0">
-                    Delete
+                    class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-bold shrink-0">
+                    Del
                   </button>
                 </div>
               `).join('')}
@@ -2393,7 +2472,12 @@
                   ${groupStudents.map((s, idx) => `
                     <tr class="hover:bg-slate-800/40 transition">
                       <td class="py-2.5 px-3 text-slate-400 font-semibold">${idx + 1}</td>
-                      <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${s.name}</td>
+                      <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                          ${getStudentAvatarHtml(s.loginId, s.name, s.photoUrl)}
+                          <span>${s.name}</span>
+                        </div>
+                      </td>
                       <td class="py-2.5 px-3 text-slate-300 font-mono">${s.mobile || '-'}</td>
                       <td class="py-2.5 px-3 font-mono text-indigo-300">${s.loginId}</td>
                       ${isAdminView ? `<td class="py-2.5 px-3 font-mono text-amber-300">${s.password}</td><td class="py-2.5 px-3 text-slate-400">${s.addedBy || 'Admin'}</td>` : ''}
@@ -2474,10 +2558,13 @@
       const studentObj = studentsList.find(s => s.loginId === studentLoginId);
       const photo = (studentObj && studentObj.photoUrl) || fallbackPhoto || '';
       const initial = (studentName || 'S').charAt(0).toUpperCase();
+      const safeLoginId = String(studentLoginId || '').replace(/'/g, "\\'");
+      const safeName = String(studentName || 'Student').replace(/'/g, "\\'");
+      const safeFallback = String(fallbackPhoto || '').replace(/'/g, "\\'");
       if (photo) {
-        return `<img src="${photo}" alt="${studentName}" class="w-7 h-7 rounded-full object-cover border border-indigo-400/50 shrink-0" />`;
+        return `<button type="button" onclick="event.stopPropagation(); openStudentDpByLoginId('${safeLoginId}', '${safeName}', '${safeFallback}')" title="View Photo" class="w-7 h-7 rounded-full overflow-hidden border border-indigo-400/50 shrink-0 focus:outline-none"><img src="${photo}" alt="${studentName}" class="w-full h-full object-cover" /></button>`;
       }
-      return `<span class="w-7 h-7 rounded-full bg-indigo-600/80 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">${initial}</span>`;
+      return `<button type="button" onclick="event.stopPropagation(); openStudentDpByLoginId('${safeLoginId}', '${safeName}', '')" title="View Profile" class="w-7 h-7 rounded-full bg-indigo-600/80 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 focus:outline-none">${initial}</button>`;
     }
 
     // ==================== STUDENT QUICK STATS COMPUTATION (CLASS-SCOPED) ====================
@@ -2657,6 +2744,10 @@
       try {
         if (!document.getElementById('sideMenuDrawer').classList.contains('translate-x-full')) {
           closeSideMenu();
+          return;
+        }
+        if (!document.getElementById('dpLightboxModal').classList.contains('hidden')) {
+          closeDpLightboxModal();
           return;
         }
         if (!document.getElementById('dpCropModal').classList.contains('hidden')) {
@@ -4358,7 +4449,6 @@
       document.getElementById('adminStatTests').textContent = testsList.length;
       document.getElementById('adminStatSubs').textContent = resultsList.length;
 
-      // Master Admin Teachers List (Mobile Cards + Desktop Table)
       const adminTeachersContainer = document.getElementById('adminTeachersResponsiveList');
       if (adminTeachersContainer) {
         if (teachersList.length === 0) {
@@ -4423,7 +4513,6 @@
         searchQuery: adminSearchVal
       });
 
-      // Master Admin All Published Tests (Mobile Cards + Desktop Table)
       const adminTestsContainer = document.getElementById('adminTestsResponsiveList');
       if (adminTestsContainer) {
         if (testsList.length === 0) {
@@ -4752,12 +4841,10 @@
       });
 
       container.innerHTML = `
-        <!-- Mobile Card View (Zero Horizontal Cut-Off) -->
         <div class="sm:hidden rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
           ${mobileCardsHtml}
         </div>
 
-        <!-- Tablet & Desktop Full Table View -->
         <div class="hidden sm:block overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
