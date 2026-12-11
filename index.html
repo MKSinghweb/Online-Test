@@ -131,15 +131,19 @@
           </div>
         </div>
 
-        <!-- Extra ID & Mobile Info -->
-        <div id="drawerUserMetaBox" class="mt-3 pt-2.5 border-t border-indigo-500/20 grid grid-cols-2 gap-2 text-[10px]">
-          <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80 min-w-0">
-            <div class="text-slate-400 uppercase font-semibold">Login ID</div>
+        <!-- Extra ID, Mobile & Secret PIN Info -->
+        <div id="drawerUserMetaBox" class="mt-3 pt-2.5 border-t border-indigo-500/20 grid grid-cols-3 gap-1.5 text-[10px]">
+          <div class="bg-slate-950/60 px-2 py-1.5 rounded-lg border border-slate-800/80 min-w-0">
+            <div class="text-slate-400 uppercase font-semibold text-[9px]">Login ID</div>
             <div id="drawerUserLoginId" class="text-indigo-300 font-mono font-bold truncate">-</div>
           </div>
-          <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80 min-w-0">
-            <div class="text-slate-400 uppercase font-semibold">Mobile</div>
+          <div class="bg-slate-950/60 px-2 py-1.5 rounded-lg border border-slate-800/80 min-w-0">
+            <div class="text-slate-400 uppercase font-semibold text-[9px]">Mobile</div>
             <div id="drawerUserMobile" class="text-slate-200 font-mono font-bold truncate">-</div>
+          </div>
+          <div class="bg-slate-950/60 px-2 py-1.5 rounded-lg border border-amber-500/25 min-w-0">
+            <div class="text-slate-400 uppercase font-semibold text-[9px]">Secret PIN</div>
+            <div id="drawerUserPin" class="text-amber-300 font-mono font-bold truncate">-</div>
           </div>
         </div>
       </div>
@@ -184,7 +188,7 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
         </svg>
-        <span id="drawerChangePassText">Change ID / Password</span>
+        <span id="drawerChangePassText">Change ID / Pass / PIN</span>
       </button>
       <button type="button" onclick="closeSideMenu(); logout();" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -342,7 +346,7 @@
         <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
           <span class="text-slate-400">Forgot or want to update?</span>
           <button type="button" onclick="openOtpModal()" class="text-indigo-400 hover:text-indigo-300 font-semibold underline underline-offset-2">
-            Change ID / Password (Mobile OTP)
+            Change ID / Password (PIN + OTP)
           </button>
         </div>
       </div>
@@ -373,12 +377,15 @@
       <div id="adminPanel-teachers" class="grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
           <h3 class="text-base font-bold text-white mb-1">Add Teacher</h3>
-          <p class="text-xs text-slate-400 mb-4">Create login credentials &amp; register mobile number for a teacher.</p>
+          <p class="text-xs text-slate-400 mb-4">Create login credentials, mobile &amp; 4-digit Secret PIN for a teacher.</p>
           <form onsubmit="adminAddTeacher(event)" class="space-y-3">
             <input type="text" id="tName" required placeholder="Teacher Name (e.g. Kashi Sir)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="tel" id="tMobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="tLoginId" required placeholder="Assign Login ID (e.g. kashi01)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <input type="text" id="tPassword" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="tPassword" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+              <input type="text" id="tPin" required pattern="[0-9]{4}" maxlength="4" placeholder="4-Digit Secret PIN" class="w-full px-3 py-2 rounded-xl input-dark text-xs font-mono text-amber-300" />
+            </div>
             <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">+ Create Teacher Account</button>
           </form>
         </div>
@@ -393,7 +400,7 @@
       <div id="adminPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
           <h3 class="text-base font-bold text-white mb-1">Add Verified Student</h3>
-          <p class="text-xs text-slate-400 mb-4">Duplicate mobile numbers &amp; Login IDs are automatically blocked.</p>
+          <p class="text-xs text-slate-400 mb-4">Set a 4-Digit Secret PIN so only this student can reset their password.</p>
           <form onsubmit="addStudentRecord(event, 'Master Admin')" class="space-y-3">
             <input type="text" id="adminSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <select id="adminSClass" required class="w-full px-3 py-2 rounded-xl input-dark text-xs">
@@ -409,7 +416,10 @@
             </select>
             <input type="tel" id="adminSMobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="adminSId" required placeholder="Assign Login ID" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <input type="text" id="adminSPass" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="adminSPass" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+              <input type="text" id="adminSPin" required pattern="[0-9]{4}" maxlength="4" placeholder="4-Digit Secret PIN" class="w-full px-3 py-2 rounded-xl input-dark text-xs font-mono text-amber-300" />
+            </div>
             <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">+ Add Student</button>
           </form>
         </div>
@@ -418,7 +428,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-bold text-white">All Verified Students (Class-Wise)</h3>
-              <p class="text-[11px] text-slate-400">Automatically grouped by class with full credentials</p>
+              <p class="text-[11px] text-slate-400">Automatically grouped by class with full credentials &amp; Secret PIN</p>
             </div>
             <input type="text" id="adminStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
           </div>
@@ -449,7 +459,7 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 4: NOTES & NOTICES MANAGEMENT (WITH NOTICE READ TRACKER) -->
+      <!-- ADMIN TAB 4: NOTES & NOTICES MANAGEMENT -->
       <div id="adminPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
@@ -556,7 +566,6 @@
             </div>
           </div>
 
-          <!-- 3 Clean Sub-Navigation Tabs so nothing mixes together -->
           <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
             <button type="button" id="logSubBtn-datewise" onclick="switchAdminLogSubTab('datewise')" class="py-2 px-2 text-[11px] sm:text-xs font-bold rounded-lg bg-indigo-600 text-white shadow transition">
               Date-Wise Logs
@@ -588,7 +597,7 @@
             <div id="adminLogsResponsiveList" class="space-y-4"></div>
           </div>
 
-          <!-- SUB-TAB B: DAILY LOGIN COUNT & ACTIVE TIME SPENT (PER STUDENT / TEACHER) -->
+          <!-- SUB-TAB B: DAILY LOGIN COUNT & ACTIVE TIME SPENT -->
           <div id="adminLogSubPanel-daily" class="hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
               <div class="flex items-center gap-2">
@@ -789,7 +798,7 @@
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
           <h3 data-i18n="tAddStudentTitle" class="text-base font-bold text-white mb-1">Add My Student</h3>
-          <p class="text-xs text-slate-400 mb-4">If a student is already registered by another teacher, duplicate mobile numbers are automatically prevented.</p>
+          <p class="text-xs text-slate-400 mb-4">Set a 4-Digit Secret PIN for password recovery protection.</p>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
             <input type="text" id="teacherSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <select id="teacherSClass" required class="w-full px-3 py-2 rounded-xl input-dark text-xs">
@@ -805,7 +814,10 @@
             </select>
             <input type="tel" id="teacherSMobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <input type="text" id="teacherSId" required placeholder="Assign Login ID" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <input type="text" id="teacherSPass" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="teacherSPass" required placeholder="Assign Password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+              <input type="text" id="teacherSPin" required pattern="[0-9]{4}" maxlength="4" placeholder="4-Digit Secret PIN" class="w-full px-3 py-2 rounded-xl input-dark text-xs font-mono text-amber-300" />
+            </div>
             <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">+ Add Student</button>
           </form>
         </div>
@@ -814,7 +826,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 data-i18n="tMyStudentsTitle" class="text-base font-bold text-white">My Registered Students (Class-Wise)</h3>
-              <p class="text-[11px] text-slate-400">Separated automatically by class for easy viewing</p>
+              <p class="text-[11px] text-slate-400">Separated automatically by class with Secret PIN</p>
             </div>
             <input type="text" id="teacherStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
           </div>
@@ -824,7 +836,7 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 3: NOTES & NOTICES (WITH NOTICE READ TRACKER) -->
+      <!-- TEACHER TAB 3: NOTES & NOTICES -->
       <div id="teacherPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 data-i18n="tPostNoticeTitle" class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
@@ -1036,7 +1048,7 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 5: LIVE LEADERBOARD -->
+      <!-- STUDENT TAB 5: LIVE LEADERBOARD (ONLY FOR TESTS ATTEMPTED BY THIS STUDENT) -->
       <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -1044,14 +1056,14 @@
             <p id="studentLeaderboardClassCaption" class="text-[11px] text-amber-400 font-semibold mt-0.5"></p>
           </div>
           <select id="leaderboardTestFilter" onchange="renderStudentLeaderboard()" class="w-full sm:w-auto px-3 py-2 rounded-xl input-dark text-xs font-semibold">
-            <option value="ALL">All Tests Combined (Latest First)</option>
+            <option value="ALL">My Attempted Tests (Latest First)</option>
           </select>
         </div>
 
         <div id="studentLeaderboardResponsiveContainer"></div>
       </div>
 
-      <!-- STUDENT TAB 6: ASK SUBJECT TEACHER DOUBT -->
+      <!-- STUDENT TAB 6: ASK SUBJECT TEACHER DOUBT (TEACHERS ONLY IN DROPDOWN) -->
       <div id="studentPanel-doubts" class="hidden grid lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 h-fit space-y-4">
           <div>
@@ -1120,7 +1132,7 @@
             <div class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-sm font-bold">
               Time Left: <span id="examTimerDisplay">00:00</span>
             </div>
-            <button onclick="submitActiveExam(false)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg">
+            <button id="topSubmitExamBtn" onclick="submitActiveExam(false)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg">
               Submit Test
             </button>
           </div>
@@ -1355,11 +1367,11 @@
     </div>
   </div>
 
-  <!-- ==================== IN-APP CREDENTIAL UPDATE MODAL ==================== -->
+  <!-- ==================== IN-APP CREDENTIAL & PIN UPDATE MODAL ==================== -->
   <div id="inAppPassModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-sm font-bold text-white">Update My Login ID / Password</h3>
+        <h3 class="text-sm font-bold text-white">Update Login ID / Password / PIN</h3>
         <button onclick="closeInAppPasswordModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
       <form onsubmit="handleInAppCredentialSave(event)" class="space-y-3">
@@ -1371,17 +1383,21 @@
           <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">New Password</label>
           <input type="text" id="inAppNewPass" required placeholder="Enter new password" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
         </div>
+        <div>
+          <label class="block text-[11px] font-bold text-amber-300 uppercase mb-1">4-Digit Secret Recovery PIN</label>
+          <input type="text" id="inAppNewPin" required pattern="[0-9]{4}" maxlength="4" placeholder="4-digit PIN (e.g. 4829)" class="w-full px-3 py-2 rounded-xl input-dark text-xs font-mono text-amber-300" />
+        </div>
         <div id="inAppPassError" class="hidden text-xs text-rose-400"></div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Save Changes</button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MOBILE OTP MODAL ==================== -->
+  <!-- ==================== SECRET PIN + OTP CREDENTIAL RESET MODAL ==================== -->
   <div id="otpModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">Change Login ID / Password</h3>
+        <h3 class="text-base font-bold text-white">Reset Login ID / Password</h3>
         <button onclick="closeOtpModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
 
@@ -1390,15 +1406,20 @@
           <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Registered 10-Digit Mobile Number</label>
           <input type="tel" id="otpMobileInput" maxlength="10" placeholder="Enter your registered mobile number" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
         </div>
+        <div>
+          <label class="block text-[11px] font-bold text-amber-300 uppercase mb-1">4-Digit Secret Security PIN *</label>
+          <input type="password" id="otpSecretPinInput" maxlength="4" placeholder="Enter your 4-digit Secret PIN" class="w-full px-3 py-2 rounded-xl input-dark text-xs font-mono" />
+          <p class="text-[10px] text-slate-400 mt-1">If you forgot your 4-digit PIN, ask your Teacher or Master Admin.</p>
+        </div>
         <div id="otpStep1Error" class="hidden text-xs text-rose-400"></div>
         <button type="button" onclick="sendVerificationOtp()" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">
-          Send Verification OTP
+          Verify PIN &amp; Generate OTP
         </button>
       </div>
 
       <div id="otpStep2" class="hidden space-y-3">
         <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200">
-          Mobile Verified (<span id="otpMatchedUser" class="font-bold"></span>).<br/>
+          Identity Verified (<span id="otpMatchedUser" class="font-bold"></span>).<br/>
           Your 6-Digit Verification OTP is: <span id="generatedOtpDisplay" class="font-mono font-extrabold text-base text-white tracking-widest"></span>
         </div>
         <div>
@@ -1415,7 +1436,7 @@
         </div>
         <div id="otpStep2Error" class="hidden text-xs text-rose-400"></div>
         <button type="button" onclick="verifyAndResetCredentials()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">
-          Verify OTP & Update Credentials
+          Verify OTP &amp; Update Credentials
         </button>
       </div>
     </div>
@@ -1486,7 +1507,8 @@
     window.currentUser = null;
     let isMasterAdminSession = false;
     let masterAdminProfile = null;
-    let masterConfig = { loginId: 'Mksir', password: 'MKSir@2026', photoUrl: '' };
+    // Loaded strictly from Firestore (no hardcoded password in client source)
+    let masterConfig = { loginId: '', password: '', photoUrl: '' };
     let teachersList = [];
     let studentsList = [];
     let testsList = [];
@@ -1502,6 +1524,7 @@
     let examTimerInterval = null;
     let examSecondsLeft = 0;
     let examStartTimestamp = 0;
+    let isSubmittingExam = false;
     let lastSubmissionData = null;
     let pendingOtpData = null;
     let isHandlingBack = false;
@@ -1604,7 +1627,7 @@
         noticesMenu: "Notice Board",
         doubtsMenu: "Ask Teacher / Doubts",
         leaderboardMenu: "Live Leaderboard",
-        changePassBtn: "Change ID / Password",
+        changePassBtn: "Change ID / Pass / PIN",
         logoutBtn: "Logout from Portal",
         bottomTests: "Tests",
         bottomResults: "Results",
@@ -1677,7 +1700,7 @@
         noticesMenu: "सूचना पट्ट (Notice Board)",
         doubtsMenu: "शिक्षक से प्रश्न पूछें (Doubts)",
         leaderboardMenu: "लाइव लीडरबोर्ड",
-        changePassBtn: "ID / पासवर्ड बदलें",
+        changePassBtn: "ID / पासवर्ड / PIN बदलें",
         logoutBtn: "पोर्टल से लॉगआउट करें",
         bottomTests: "टेस्ट",
         bottomResults: "रिजल्ट",
@@ -1799,7 +1822,6 @@
       const durStr = formatDurationSeconds(durationSec);
       const readQuality = durationSec < 4 ? 'Quick Exit (<4s)' : 'Read Properly';
 
-      // Save read receipt on each visible notice document so Teacher & Admin can inspect who read & for how long
       for (const nId of sess.noticeIds) {
         const noticeObj = noticesList.find(n => n.id === nId);
         if (!noticeObj) continue;
@@ -1987,7 +2009,7 @@
       }
     }
 
-    // ==================== STUDENT DOUBT / Q&A SYSTEM ====================
+    // ==================== STUDENT DOUBT / Q&A SYSTEM (TEACHERS ONLY IN DROPDOWN) ====================
     window.syncStudentDoubtTeacherOptions = function() {
       const sel = document.getElementById('studentDoubtTeacher');
       if (!sel) return;
@@ -2006,14 +2028,14 @@
       });
 
       if (sortedTeachers.length === 0) {
-        sel.innerHTML = `<option value="admin|Master Admin">Master Admin</option>`;
+        sel.innerHTML = `<option value="">No teachers available</option>`;
         return;
       }
 
       sel.innerHTML = sortedTeachers.map(t => {
         const tag = subjectTeacherIds.has(t.id) ? ` (${subj})` : '';
         return `<option value="${t.id}|${t.name}">${t.name}${tag}</option>`;
-      }).join('') + `<option value="admin|Master Admin">Master Admin</option>`;
+      }).join('');
 
       if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
         sel.value = prevVal;
@@ -2063,7 +2085,11 @@
       }
 
       const subject = document.getElementById('studentDoubtSubject').value;
-      const teacherRaw = document.getElementById('studentDoubtTeacher').value || 'admin|Master Admin';
+      const teacherRaw = document.getElementById('studentDoubtTeacher').value;
+      if (!teacherRaw) {
+        alert("Please select a Subject Teacher.");
+        return;
+      }
       const [teacherId, teacherName] = teacherRaw.split('|');
       const testTitle = document.getElementById('studentDoubtTestRef').value || '';
       const questionText = document.getElementById('studentDoubtQuestion').value.trim();
@@ -2721,6 +2747,7 @@
           name: 'Master Admin (Teacher View)',
           loginId: masterConfig.loginId,
           mobile: '9999999999',
+          securityPin: '0000',
           photoUrl: masterConfig.photoUrl || ''
         };
         document.getElementById('headerUserName').textContent = "Teacher Preview";
@@ -2735,6 +2762,7 @@
           studentClass: previewClass,
           loginId: masterConfig.loginId,
           mobile: '9999999999',
+          securityPin: '0000',
           photoUrl: masterConfig.photoUrl || ''
         };
         selectedStudentSubjectFilter = 'ALL';
@@ -3268,7 +3296,7 @@
       });
     };
 
-    // ==================== CLASS-WISE GROUPED STUDENTS RENDERER (100% FITS MOBILE SCREEN) ====================
+    // ==================== CLASS-WISE GROUPED STUDENTS RENDERER (WITH SECRET PIN DISPLAY) ====================
     window.setAdminStudentClassFilter = function(clsLabel) {
       selectedAdminStudentClassFilter = clsLabel;
       renderAllDashboards();
@@ -3354,7 +3382,7 @@
                     <div class="min-w-0 flex-1">
                       <div class="text-xs font-bold text-white truncate">${idx + 1}. ${s.name}</div>
                       <div class="text-[10px] text-slate-300 font-mono truncate mt-0.5">
-                        ID: <span class="text-indigo-300">${s.loginId}</span>${isAdminView ? ` • P: <span class="text-amber-300">${s.password}</span>` : ''}
+                        ID: <span class="text-indigo-300">${s.loginId}</span> • PIN: <span class="text-emerald-300">${s.securityPin || '1234'}</span>${isAdminView ? ` • P: <span class="text-amber-300">${s.password}</span>` : ''}
                       </div>
                       <div class="text-[10px] text-slate-400 font-mono truncate">
                         Mob: ${s.mobile || '-'}
@@ -3377,6 +3405,7 @@
                     <th class="py-2 px-3">Student Name</th>
                     <th class="py-2 px-3">Mobile</th>
                     <th class="py-2 px-3">Login ID</th>
+                    <th class="py-2 px-3">Secret PIN</th>
                     ${isAdminView ? `<th class="py-2 px-3">Password</th><th class="py-2 px-3">Added By</th>` : ''}
                     <th class="py-2 px-3 text-right">Action</th>
                   </tr>
@@ -3393,6 +3422,7 @@
                       </td>
                       <td class="py-2.5 px-3 text-slate-300 font-mono">${s.mobile || '-'}</td>
                       <td class="py-2.5 px-3 font-mono text-indigo-300">${s.loginId}</td>
+                      <td class="py-2.5 px-3 font-mono text-emerald-300 font-bold">${s.securityPin || '1234'}</td>
                       ${isAdminView ? `<td class="py-2.5 px-3 font-mono text-amber-300">${s.password}</td><td class="py-2.5 px-3 text-slate-400">${s.addedBy || 'Admin'}</td>` : ''}
                       <td class="py-2.5 px-3 text-right">
                         <button onclick="deleteStudentRecord('${s.id}', '${s.name.replace(/'/g, "\\'")}', '${s.loginId}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
@@ -3535,6 +3565,7 @@
       document.getElementById('drawerUserName').textContent = u.name || 'User';
       document.getElementById('drawerUserLoginId').textContent = u.loginId || '-';
       document.getElementById('drawerUserMobile').textContent = u.mobile || 'N/A';
+      document.getElementById('drawerUserPin').textContent = u.securityPin || '1234';
 
       const statsStrip = document.getElementById('drawerStudentStatsStrip');
       const metaBox = document.getElementById('drawerUserMetaBox');
@@ -3718,7 +3749,7 @@
               renderCurrentQuestion();
               pushNavState({ screen: 'exam_q', q: currentQuestionIndex });
             } else {
-              if (confirm("Leave active test and return to tests list? Your current progress will not be submitted.")) {
+              if (confirm("Leave active test? Your exam timer continues running in the background.")) {
                 if (examTimerInterval) clearInterval(examTimerInterval);
                 activeExam = null;
                 switchStudentTab('exams', true);
@@ -3767,16 +3798,14 @@
       try {
         const masterRef = doc(db, "portal_settings", "master_admin");
         const snap = await getDoc(masterRef);
-        if (!snap.exists()) {
-          await setDoc(masterRef, masterConfig);
-        } else {
+        if (snap.exists()) {
           masterConfig = { ...masterConfig, ...snap.data() };
         }
         onSnapshot(masterRef, (docSnap) => {
           if (docSnap.exists()) {
             masterConfig = { ...masterConfig, ...docSnap.data() };
-            document.getElementById('newMasterId').value = masterConfig.loginId;
-            document.getElementById('newMasterPass').value = masterConfig.password;
+            document.getElementById('newMasterId').value = masterConfig.loginId || '';
+            document.getElementById('newMasterPass').value = masterConfig.password || '';
             if (isMasterAdminSession && masterAdminProfile) {
               masterAdminProfile.photoUrl = masterConfig.photoUrl || '';
               if (window.currentUser && window.currentUser.role === 'admin') {
@@ -3893,18 +3922,27 @@
       document.getElementById('adminLoginModal').classList.add('hidden');
     };
 
-    window.handleSecretAdminLogin = function(e) {
+    window.handleSecretAdminLogin = async function(e) {
       e.preventDefault();
       const idVal = document.getElementById('secretAdminId').value.trim();
       const passVal = document.getElementById('secretAdminPass').value.trim();
-      if (idVal === masterConfig.loginId && passVal === masterConfig.password) {
+      const err = document.getElementById('secretAdminError');
+
+      // Fetch latest Master Admin record from Firestore if not yet loaded
+      if (!masterConfig.loginId || !masterConfig.password) {
+        try {
+          const snap = await getDoc(doc(db, "portal_settings", "master_admin"));
+          if (snap.exists()) masterConfig = { ...masterConfig, ...snap.data() };
+        } catch (fetchErr) {}
+      }
+
+      if (masterConfig.loginId && masterConfig.password && idVal === masterConfig.loginId && passVal === masterConfig.password) {
         isMasterAdminSession = true;
         masterAdminProfile = { role: 'admin', name: 'Master Admin', loginId: idVal, photoUrl: masterConfig.photoUrl || '' };
         window.currentUser = { ...masterAdminProfile };
         closeAdminModal();
         enterPortal();
       } else {
-        const err = document.getElementById('secretAdminError');
         err.textContent = "Invalid credentials.";
         err.classList.remove('hidden');
       }
@@ -4202,11 +4240,12 @@
       await deleteDoc(doc(db, "portal_notes", id));
     };
 
-    // ==================== IN-APP PASSWORD UPDATE ====================
+    // ==================== IN-APP CREDENTIAL & 4-DIGIT PIN UPDATE ====================
     window.openInAppPasswordModal = function() {
       if (!window.currentUser || window.currentUser.role === 'admin' || isMasterAdminSession) return;
       document.getElementById('inAppNewId').value = window.currentUser.loginId;
       document.getElementById('inAppNewPass').value = '';
+      document.getElementById('inAppNewPin').value = window.currentUser.securityPin || '1234';
       document.getElementById('inAppPassError').classList.add('hidden');
       document.getElementById('inAppPassModal').classList.remove('hidden');
       pushNavState({ screen: 'modal_inapp_pass' });
@@ -4221,6 +4260,7 @@
       if (!window.currentUser || isMasterAdminSession) return;
       const newId = document.getElementById('inAppNewId').value.trim();
       const newPass = document.getElementById('inAppNewPass').value.trim();
+      const newPin = document.getElementById('inAppNewPin').value.trim();
       const err = document.getElementById('inAppPassError');
 
       if (!newId || !newPass) {
@@ -4228,18 +4268,24 @@
         err.classList.remove('hidden');
         return;
       }
+      if (!/^[0-9]{4}$/.test(newPin)) {
+        err.textContent = "Secret Security PIN must be exactly 4 digits (0-9).";
+        err.classList.remove('hidden');
+        return;
+      }
 
       const collName = window.currentUser.role === 'teacher' ? 'portal_teachers' : 'portal_students';
       await updateDoc(doc(db, collName, window.currentUser.id), {
         loginId: newId,
-        password: newPass
+        password: newPass,
+        securityPin: newPin
       });
 
       const roleLabel = window.currentUser.role === 'teacher' ? 'Teacher' : 'Student';
       await writeAuditLog(
         `${window.currentUser.name} (${roleLabel})`,
-        "Password / ID Changed",
-        `Old ID: ${window.currentUser.loginId} -> New ID: ${newId} | New Password: ${newPass}`,
+        "Password / PIN Changed",
+        `Old ID: ${window.currentUser.loginId} -> New ID: ${newId} | PIN Updated`,
         "ACCOUNT_ADMIN",
         {
           userRole: window.currentUser.role,
@@ -4250,9 +4296,10 @@
 
       window.currentUser.loginId = newId;
       window.currentUser.password = newPass;
+      window.currentUser.securityPin = newPin;
       closeInAppPasswordModal();
       renderRoleNavigationMenu(currentStudentTab);
-      alert("Your Login ID and Password have been updated!");
+      alert("Your Login ID, Password and 4-Digit Secret PIN have been updated!");
     };
 
     // ==================== ADMIN ACTIONS & LOG ANALYTICS ====================
@@ -4301,7 +4348,12 @@
       const mobile = document.getElementById('tMobile').value.trim();
       const loginId = document.getElementById('tLoginId').value.trim();
       const password = document.getElementById('tPassword').value.trim();
+      const securityPin = document.getElementById('tPin').value.trim();
 
+      if (!/^[0-9]{4}$/.test(securityPin)) {
+        alert("Please enter a valid 4-digit Secret PIN.");
+        return;
+      }
       if (teachersList.some(t => t.mobile === mobile)) {
         const existingT = teachersList.find(t => t.mobile === mobile);
         alert(`Duplicate Mobile Number! This mobile number is already registered with teacher "${existingT.name}" (ID: ${existingT.loginId}).`);
@@ -4312,8 +4364,8 @@
         return;
       }
 
-      await addDoc(collection(db, "portal_teachers"), { name, mobile, loginId, password, photoUrl: '' });
-      await writeAuditLog("Master Admin", "Teacher Added", `Name: ${name} | Mobile: ${mobile} | ID: ${loginId} | Pass: ${password}`, "ACCOUNT_ADMIN");
+      await addDoc(collection(db, "portal_teachers"), { name, mobile, loginId, password, securityPin, photoUrl: '' });
+      await writeAuditLog("Master Admin", "Teacher Added", `Name: ${name} | Mobile: ${mobile} | ID: ${loginId} | PIN: ${securityPin}`, "ACCOUNT_ADMIN");
       e.target.reset();
     };
 
@@ -4336,7 +4388,7 @@
       alert("Master Admin Login ID & Password updated successfully!");
     };
 
-    // ==================== ADD STUDENT WITH DUPLICATE MOBILE & ID PROTECTION ====================
+    // ==================== ADD STUDENT WITH DUPLICATE MOBILE & 4-DIGIT PIN ====================
     window.addStudentRecord = async function(e, addedByLabel) {
       e.preventDefault();
       const isAdmin = addedByLabel === 'Master Admin';
@@ -4347,6 +4399,12 @@
       const mobile = document.getElementById(prefix + 'Mobile').value.trim();
       const loginId = document.getElementById(prefix + 'Id').value.trim();
       const password = document.getElementById(prefix + 'Pass').value.trim();
+      const securityPin = document.getElementById(prefix + 'Pin').value.trim();
+
+      if (!/^[0-9]{4}$/.test(securityPin)) {
+        alert("Please enter a valid 4-digit Secret Security PIN.");
+        return;
+      }
 
       const duplicateMobileStudent = studentsList.find(s => String(s.mobile || '').trim() === mobile);
       if (duplicateMobileStudent) {
@@ -4371,6 +4429,7 @@
         mobile,
         loginId,
         password,
+        securityPin,
         photoUrl: '',
         addedBy: addedByLabel,
         addedById: isAdmin ? 'admin' : window.currentUser.id
@@ -4378,7 +4437,7 @@
 
       await addDoc(collection(db, "portal_students"), payload);
 
-      await writeAuditLog(addedByLabel, "Student Added", `Student: ${name} (${studentClass}) | Mobile: ${mobile} | ID: ${loginId} | Pass: ${password}`, "ACCOUNT_ADMIN");
+      await writeAuditLog(addedByLabel, "Student Added", `Student: ${name} (${studentClass}) | Mobile: ${mobile} | ID: ${loginId} | PIN: ${securityPin}`, "ACCOUNT_ADMIN");
       e.target.reset();
     };
 
@@ -5055,7 +5114,7 @@
       }
     };
 
-    // ==================== STUDENT EXAM FLOW ====================
+    // ==================== STUDENT EXAM FLOW (WITH ANTI-REFRESH PERSISTENT TIMER) ====================
     window.switchStudentTab = async function(tab, skipHistory) {
       if (currentStudentTab === 'notices' && tab !== 'notices') {
         await endNoticeBoardSession();
@@ -5115,23 +5174,59 @@
 
       await endNoticeBoardSession();
 
+      // Anti-refresh timer lock: persist start timestamp per test + student in localStorage & Firestore
+      const lockStorageKey = `lakshya_exam_lock_${testId}_${window.currentUser.loginId}`;
+      const totalDurationSec = (test.duration || 15) * 60;
+      let startedAtMs = 0;
+
+      try {
+        const savedLocal = localStorage.getItem(lockStorageKey);
+        if (savedLocal) startedAtMs = Number(savedLocal) || 0;
+      } catch (e) {}
+
+      if (!startedAtMs) {
+        try {
+          const attemptRef = doc(db, "portal_active_attempts", `${testId}_${window.currentUser.loginId}`);
+          const attemptSnap = await getDoc(attemptRef);
+          if (attemptSnap.exists() && attemptSnap.data().startedAt) {
+            startedAtMs = Number(attemptSnap.data().startedAt);
+          } else {
+            startedAtMs = Date.now();
+            await setDoc(attemptRef, {
+              testId,
+              studentLoginId: window.currentUser.loginId,
+              startedAt: startedAtMs
+            });
+          }
+          localStorage.setItem(lockStorageKey, String(startedAtMs));
+        } catch (err) {
+          startedAtMs = Date.now();
+        }
+      }
+
+      const elapsedSinceStart = Math.max(0, Math.floor((Date.now() - startedAtMs) / 1000));
+      const remainingSec = totalDurationSec - elapsedSinceStart;
+
       activeExam = test;
       currentQuestionIndex = 0;
       examAnswers = {};
-      examSecondsLeft = (test.duration || 15) * 60;
-      examStartTimestamp = Date.now();
+      isSubmittingExam = false;
+      examStartTimestamp = startedAtMs;
+      examSecondsLeft = Math.max(0, remainingSec);
 
-      await writeAuditLog(
-        `${window.currentUser.name} (Student)`,
-        "Test Started",
-        `Started "${test.title}" (${test.subject} • By ${test.teacherName})`,
-        "TEST_ACTIVITY",
-        {
-          userRole: 'student',
-          userLoginId: window.currentUser.loginId,
-          userName: window.currentUser.name
-        }
-      );
+      if (elapsedSinceStart < 3) {
+        await writeAuditLog(
+          `${window.currentUser.name} (Student)`,
+          "Test Started",
+          `Started "${test.title}" (${test.subject} • By ${test.teacherName})`,
+          "TEST_ACTIVITY",
+          {
+            userRole: 'student',
+            userLoginId: window.currentUser.loginId,
+            userName: window.currentUser.name
+          }
+        );
+      }
 
       ['exams', 'myresults', 'notes', 'notices', 'doubts', 'leaderboard'].forEach(p => {
         document.getElementById('studentPanel-' + p).classList.add('hidden');
@@ -5145,6 +5240,11 @@
 
       pushNavState({ screen: 'exam_q', q: 0 });
       renderCurrentQuestion();
+
+      if (examSecondsLeft <= 0) {
+        submitActiveExam(true);
+        return;
+      }
 
       updateTimerDisplay();
       if (examTimerInterval) clearInterval(examTimerInterval);
@@ -5314,12 +5414,21 @@
     }
 
     window.submitActiveExam = async function(autoSubmitted) {
+      if (!activeExam || isSubmittingExam) return;
       if (!autoSubmitted && !confirm("Are you sure you want to submit your test? You can attempt each test only once.")) return;
+
+      isSubmittingExam = true;
+      const topBtn = document.getElementById('topSubmitExamBtn');
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      if (topBtn) { topBtn.disabled = true; topBtn.textContent = "Submitting..."; }
+      if (nextBtn) { nextBtn.disabled = true; }
+
       if (examTimerInterval) clearInterval(examTimerInterval);
 
-      const totalQ = activeExam.questions.length;
+      const currentTest = activeExam;
+      const totalQ = currentTest.questions.length;
       let correctCount = 0;
-      const reviewItems = activeExam.questions.map((qItem, idx) => {
+      const reviewItems = currentTest.questions.map((qItem, idx) => {
         const chosen = examAnswers[idx] !== undefined ? examAnswers[idx] : -1;
         const isCorrect = chosen === qItem.ans;
         if (isCorrect) correctCount++;
@@ -5333,7 +5442,8 @@
       });
 
       const accuracy = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
-      const elapsedSec = Math.max(1, Math.round((Date.now() - examStartTimestamp) / 1000));
+      const maxAllowedSec = (currentTest.duration || 15) * 60;
+      const elapsedSec = Math.min(maxAllowedSec, Math.max(1, Math.round((Date.now() - examStartTimestamp) / 1000)));
       const timeFormatted = `${Math.floor(elapsedSec / 60)}m ${elapsedSec % 60}s`;
 
       const submissionPayload = {
@@ -5342,11 +5452,11 @@
         studentLoginId: window.currentUser.loginId,
         studentPhotoUrl: window.currentUser.photoUrl || "",
         studentClass: window.currentUser.studentClass || "",
-        testId: activeExam.id,
-        testTitle: activeExam.title,
-        subject: activeExam.subject,
-        teacherId: activeExam.teacherId,
-        teacherName: activeExam.teacherName,
+        testId: currentTest.id,
+        testTitle: currentTest.title,
+        subject: currentTest.subject,
+        teacherId: currentTest.teacherId,
+        teacherName: currentTest.teacherName,
         score: correctCount,
         total: totalQ,
         accuracy,
@@ -5357,37 +5467,52 @@
         submittedAt: new Date().toLocaleString('en-IN')
       };
 
-      await addDoc(collection(db, "portal_results"), submissionPayload);
-      await writeAuditLog(
-        `${window.currentUser.name} (Student)`,
-        "Test Submitted",
-        `Completed "${activeExam.title}" (${activeExam.subject}) • Score: ${correctCount}/${totalQ} (${accuracy}%) • Time: ${timeFormatted}`,
-        "TEST_ACTIVITY",
-        {
-          userRole: 'student',
-          userLoginId: window.currentUser.loginId,
-          userName: window.currentUser.name
-        }
-      );
+      try {
+        // Deterministic document ID guarantees only 1 record per student per test
+        const deterministicId = `${currentTest.id}_${window.currentUser.loginId}`;
+        await setDoc(doc(db, "portal_results", deterministicId), submissionPayload);
+        try {
+          localStorage.removeItem(`lakshya_exam_lock_${currentTest.id}_${window.currentUser.loginId}`);
+        } catch (e) {}
 
-      lastSubmissionData = submissionPayload;
+        await writeAuditLog(
+          `${window.currentUser.name} (Student)`,
+          "Test Submitted",
+          `Completed "${currentTest.title}" (${currentTest.subject}) • Score: ${correctCount}/${totalQ} (${accuracy}%) • Time: ${timeFormatted}`,
+          "TEST_ACTIVITY",
+          {
+            userRole: 'student',
+            userLoginId: window.currentUser.loginId,
+            userName: window.currentUser.name
+          }
+        );
 
-      const classScopedSubs = getClassScopedResultsForStudent(window.currentUser);
-      const sameTestSubs = [...classScopedSubs.filter(r => r.testId === activeExam.id && r.studentLoginId !== window.currentUser.loginId), submissionPayload]
-        .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
-      const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
+        lastSubmissionData = { id: deterministicId, ...submissionPayload };
 
-      activeExam = null;
-      document.getElementById('examRunnerBox').classList.add('hidden');
-      document.getElementById('mobileBottomNav').classList.remove('hidden');
-      document.getElementById('examResultBox').classList.remove('hidden');
-      document.getElementById('resultTestSubtitle').textContent = `${submissionPayload.testTitle} • Subject: ${submissionPayload.subject} • Conducted By: ${submissionPayload.teacherName}`;
-      document.getElementById('resScore').textContent = `${correctCount}/${totalQ}`;
-      document.getElementById('resAccuracy').textContent = `${accuracy}%`;
-      document.getElementById('resRank').textContent = `#${myRank || 1}`;
+        const classScopedSubs = getClassScopedResultsForStudent(window.currentUser);
+        const sameTestSubs = [...classScopedSubs.filter(r => r.testId === currentTest.id && r.studentLoginId !== window.currentUser.loginId), submissionPayload]
+          .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+        const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
 
-      pushNavState({ screen: 'student_result' });
-      renderAnswerReviewList(reviewItems);
+        activeExam = null;
+        document.getElementById('examRunnerBox').classList.add('hidden');
+        document.getElementById('mobileBottomNav').classList.remove('hidden');
+        document.getElementById('examResultBox').classList.remove('hidden');
+        document.getElementById('resultTestSubtitle').textContent = `${submissionPayload.testTitle} • Subject: ${submissionPayload.subject} • Conducted By: ${submissionPayload.teacherName}`;
+        document.getElementById('resScore').textContent = `${correctCount}/${totalQ}`;
+        document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+        document.getElementById('resRank').textContent = `#${myRank || 1}`;
+
+        pushNavState({ screen: 'student_result' });
+        renderAnswerReviewList(reviewItems);
+      } catch (err) {
+        console.error(err);
+        alert("Submission failed. Please check your internet connection and tap Submit again.");
+      } finally {
+        isSubmittingExam = false;
+        if (topBtn) { topBtn.disabled = false; topBtn.textContent = "Submit Test"; }
+        if (nextBtn) { nextBtn.disabled = false; }
+      }
     };
 
     window.downloadResultPdf = function() {
@@ -5423,13 +5548,14 @@
       }).from(element).save();
     };
 
-    // ==================== MOBILE OTP CREDENTIAL RESET ====================
+    // ==================== 4-DIGIT SECRET PIN + OTP CREDENTIAL RESET ====================
     window.openOtpModal = function() {
       document.getElementById('otpStep1').classList.remove('hidden');
       document.getElementById('otpStep2').classList.add('hidden');
       document.getElementById('otpStep1Error').classList.add('hidden');
       document.getElementById('otpStep2Error').classList.add('hidden');
       document.getElementById('otpMobileInput').value = '';
+      document.getElementById('otpSecretPinInput').value = '';
       document.getElementById('otpModal').classList.remove('hidden');
       pushNavState({ screen: 'modal_otp' });
     };
@@ -5441,6 +5567,7 @@
     window.sendVerificationOtp = function() {
       const role = selectedRole;
       const mobile = document.getElementById('otpMobileInput').value.trim();
+      const enteredPin = document.getElementById('otpSecretPinInput').value.trim();
       const err = document.getElementById('otpStep1Error');
 
       const list = role === 'teacher' ? teachersList : studentsList;
@@ -5448,6 +5575,13 @@
 
       if (!matched) {
         err.textContent = "This mobile number is not registered under " + role + " accounts.";
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const storedPin = String(matched.securityPin || '1234').trim();
+      if (!enteredPin || enteredPin !== storedPin) {
+        err.textContent = "Incorrect 4-Digit Secret Security PIN. Please check your PIN or ask your Teacher.";
         err.classList.remove('hidden');
         return;
       }
@@ -5490,8 +5624,8 @@
       const roleLabel = pendingOtpData.role === 'teacher' ? 'Teacher' : 'Student';
       await writeAuditLog(
         `${pendingOtpData.user.name} (${roleLabel})`,
-        "OTP Credential Reset",
-        `Mobile: ${pendingOtpData.user.mobile} | Old ID: ${pendingOtpData.user.loginId} -> New ID: ${newId} | New Password: ${newPass}`,
+        "PIN + OTP Credential Reset",
+        `Mobile: ${pendingOtpData.user.mobile} | Old ID: ${pendingOtpData.user.loginId} -> New ID: ${newId}`,
         "ACCOUNT_ADMIN"
       );
 
@@ -5524,7 +5658,6 @@
         return;
       }
 
-      // Group logs strictly by dateKey (Latest date on top)
       const dateGroups = new Map();
       filteredLogs.forEach(log => {
         const dk = getLogDateKey(log);
@@ -5628,7 +5761,6 @@
         }
       });
 
-      // For sessions still open or where user closed tab without clicking logout, estimate up to last activity or now (if today)
       const isToday = dateKey === getLocalDateKey(Date.now());
       Object.values(userStatsMap).forEach(u => {
         if (u.openLoginTs) {
@@ -5738,7 +5870,6 @@
         (personObj && l.actor && l.actor.startsWith(personObj.name))
       );
 
-      // Compute total logins & active time across all recorded days
       const uniqueDates = Array.from(new Set(personLogs.map(l => getLogDateKey(l))));
       let totalLogins = 0;
       let totalTimeSec = 0;
@@ -5864,7 +5995,7 @@
                   <div class="min-w-0 flex-1">
                     <div class="text-xs font-bold text-white truncate">${t.name}</div>
                     <div class="text-[11px] font-mono text-slate-300 mt-0.5">
-                      ID: <span class="text-emerald-300">${t.loginId}</span> &bull; Pass: <span class="text-amber-300">${t.password}</span>
+                      ID: <span class="text-emerald-300">${t.loginId}</span> &bull; Pass: <span class="text-amber-300">${t.password}</span> &bull; PIN: <span class="text-sky-300">${t.securityPin || '1234'}</span>
                     </div>
                     <div class="text-[10px] font-mono text-slate-400 mt-0.5">Mob: ${t.mobile || '-'}</div>
                   </div>
@@ -5883,6 +6014,7 @@
                     <th class="py-2.5 px-2">Mobile</th>
                     <th class="py-2.5 px-2">Login ID</th>
                     <th class="py-2.5 px-2">Password</th>
+                    <th class="py-2.5 px-2">Secret PIN</th>
                     <th class="py-2.5 px-2 text-right">Action</th>
                   </tr>
                 </thead>
@@ -5893,6 +6025,7 @@
                       <td class="py-2.5 px-2 text-slate-300">${t.mobile || '-'}</td>
                       <td class="py-2.5 px-2 font-mono text-emerald-300">${t.loginId}</td>
                       <td class="py-2.5 px-2 font-mono text-amber-300">${t.password}</td>
+                      <td class="py-2.5 px-2 font-mono text-sky-300 font-bold">${t.securityPin || '1234'}</td>
                       <td class="py-2.5 px-2 text-right">
                         <button onclick="deleteTeacher('${t.id}', '${t.name.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
                       </td>
@@ -6087,15 +6220,19 @@
         renderStudentNoticesView(currentStudentTab === 'notices');
         renderStudentDoubtsView();
 
-        const classTests = testsList
-          .filter(t => doesItemMatchStudentClass(t, window.currentUser))
+        // Populate leaderboard test filter ONLY with tests this student has actually attempted
+        const myAttemptedTestIds = new Set(
+          resultsList.filter(r => r.studentLoginId === window.currentUser.loginId).map(r => r.testId)
+        );
+        const attemptedClassTests = testsList
+          .filter(t => myAttemptedTestIds.has(t.id) && doesItemMatchStudentClass(t, window.currentUser))
           .sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
 
         const filterSel = document.getElementById('leaderboardTestFilter');
         const currentFilter = filterSel.value;
-        filterSel.innerHTML = `<option value="ALL">All Tests Combined (Latest First)</option>` +
-          classTests.map((t, idx) => `<option value="${t.id}">${idx === 0 ? '★ ' : ''}${t.title} (${t.subject})</option>`).join('');
-        if (currentFilter && (currentFilter === 'ALL' || classTests.some(t => t.id === currentFilter))) {
+        filterSel.innerHTML = `<option value="ALL">My Attempted Tests (Latest First)</option>` +
+          attemptedClassTests.map((t, idx) => `<option value="${t.id}">${idx === 0 ? '★ ' : ''}${t.title} (${t.subject})</option>`).join('');
+        if (currentFilter && (currentFilter === 'ALL' || attemptedClassTests.some(t => t.id === currentFilter))) {
           filterSel.value = currentFilter;
         } else {
           filterSel.value = 'ALL';
@@ -6104,7 +6241,7 @@
       }
     }
 
-    // ==================== STUDENT LEADERBOARD (100% MOBILE + DESKTOP COMPATIBLE) ====================
+    // ==================== STUDENT LEADERBOARD (RESTRICTED TO ATTEMPTED TESTS ONLY) ====================
     window.renderStudentLeaderboard = function() {
       if (!window.currentUser || window.currentUser.role !== 'student') return;
 
@@ -6112,12 +6249,32 @@
       const classLabel = u.studentClass ? getStandardClassLabel(u.studentClass) : 'All Classes';
       const captionEl = document.getElementById('studentLeaderboardClassCaption');
       if (captionEl) {
-        captionEl.textContent = `Showing ${classLabel} Rankings • Latest Exam on Top`;
+        captionEl.textContent = `Showing ${classLabel} Rankings • Only for Tests Attempted by You`;
+      }
+
+      const container = document.getElementById('studentLeaderboardResponsiveContainer');
+      const myAttemptedTestIds = new Set(
+        resultsList.filter(r => r.studentLoginId === u.loginId).map(r => r.testId)
+      );
+
+      if (myAttemptedTestIds.size === 0 && !isMasterAdminSession) {
+        container.innerHTML = `
+          <div class="py-10 px-4 text-center space-y-2 border border-dashed border-slate-800 rounded-2xl">
+            <div class="text-sm font-bold text-white">Leaderboard Locked</div>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">
+              You can view the live leaderboard of a test only after attempting and submitting that test.
+            </p>
+          </div>
+        `;
+        return;
       }
 
       const filterId = document.getElementById('leaderboardTestFilter').value;
 
-      const classOnlyResults = getClassScopedResultsForStudent(u);
+      const classOnlyResults = getClassScopedResultsForStudent(u).filter(r =>
+        isMasterAdminSession || myAttemptedTestIds.has(r.testId)
+      );
+
       const rawFiltered = filterId === 'ALL'
         ? classOnlyResults
         : classOnlyResults.filter(r => r.testId === filterId);
@@ -6148,11 +6305,10 @@
         }))
         .sort((a, b) => b.createdAt - a.createdAt);
 
-      const container = document.getElementById('studentLeaderboardResponsiveContainer');
       const totalCols = isMasterAdminSession ? 7 : 6;
 
       if (orderedTestGroups.length === 0) {
-        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">No test submissions recorded for ${classLabel} yet.</div>`;
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">No leaderboard entries available for your attempted tests yet.</div>`;
         return;
       }
 
