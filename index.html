@@ -65,7 +65,8 @@
     #dpCropCanvas:active {
       cursor: grabbing;
     }
-    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+    input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
       cursor: pointer;
     }
@@ -448,7 +449,7 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 4: NOTES & NOTICES MANAGEMENT -->
+      <!-- ADMIN TAB 4: NOTES & NOTICES MANAGEMENT (WITH NOTICE READ TRACKER) -->
       <div id="adminPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
@@ -476,7 +477,7 @@
             <textarea id="adminNoticeBody" rows="3" required placeholder="Write full notice details..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
             <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">Publish Notice</button>
           </form>
-          <div id="adminNoticesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
+          <div id="adminNoticesList" class="space-y-2.5 pt-3 border-t border-slate-800 max-h-80 overflow-y-auto"></div>
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
@@ -529,24 +530,101 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 5: LIVE LOGIN & ACTIVITY LOGS -->
-      <div id="adminPanel-logs" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- ADMIN TAB 5: STUDENT DOUBTS & Q&A -->
+      <div id="adminPanel-doubts" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-bold text-white">Live Login &amp; Activity Logs</h3>
-            <p class="text-xs text-slate-400">Tracks every login, logout, test attempt, test creation, and password update.</p>
+            <h3 class="text-base font-bold text-white">Student Doubts &amp; Questions Monitor</h3>
+            <p class="text-xs text-slate-400">View and reply to student doubts across all subjects &amp; classes.</p>
           </div>
-          <select id="auditLogCategoryFilter" onchange="renderAuditLogsTable()" class="px-3 py-2 rounded-xl input-dark text-xs font-semibold">
-            <option value="ALL">All Activities</option>
-            <option value="LOGIN">Logins &amp; Logouts</option>
-            <option value="TEST_ACTIVITY">Student Test Activity</option>
-            <option value="ACCOUNT_ADMIN">Account &amp; Test Management</option>
+          <select id="adminDoubtStatusFilter" onchange="renderAdminDoubtsPanel()" class="px-3 py-1.5 rounded-xl input-dark text-xs font-semibold">
+            <option value="ALL">All Doubts</option>
+            <option value="OPEN">Pending Reply</option>
+            <option value="ANSWERED">Answered</option>
           </select>
         </div>
-        <div id="adminLogsResponsiveList"></div>
+        <div id="adminDoubtsList" class="space-y-3"></div>
       </div>
 
-      <!-- ADMIN TAB 6: CHANGE MASTER ADMIN CREDENTIALS -->
+      <!-- ADMIN TAB 6: DATE-WISE ACTIVITY LOGS, DAILY TIME & INDIVIDUAL USER ANALYTICS -->
+      <div id="adminPanel-logs" class="hidden space-y-4 min-w-0">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-white">Activity Logs &amp; Usage Analytics</h3>
+              <p class="text-xs text-slate-400">Separated into Date-Wise Feed, Daily Login/Time Summary, and Individual User Analysis.</p>
+            </div>
+          </div>
+
+          <!-- 3 Clean Sub-Navigation Tabs so nothing mixes together -->
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
+            <button type="button" id="logSubBtn-datewise" onclick="switchAdminLogSubTab('datewise')" class="py-2 px-2 text-[11px] sm:text-xs font-bold rounded-lg bg-indigo-600 text-white shadow transition">
+              Date-Wise Logs
+            </button>
+            <button type="button" id="logSubBtn-daily" onclick="switchAdminLogSubTab('daily')" class="py-2 px-2 text-[11px] sm:text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">
+              Daily Login &amp; Time
+            </button>
+            <button type="button" id="logSubBtn-user" onclick="switchAdminLogSubTab('user')" class="py-2 px-2 text-[11px] sm:text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">
+              User Deep Analysis
+            </button>
+          </div>
+
+          <!-- SUB-TAB A: DATE-WISE SEPARATED ACTIVITY FEED -->
+          <div id="adminLogSubPanel-datewise" class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5">
+                <label class="text-[11px] font-bold text-slate-400">Date:</label>
+                <input type="date" id="auditLogDateFilter" onchange="renderAuditLogsTable()" class="px-2.5 py-1.5 rounded-xl input-dark text-xs font-semibold" />
+                <button type="button" onclick="document.getElementById('auditLogDateFilter').value=''; renderAuditLogsTable();" class="px-2 py-1.5 rounded-lg bg-slate-800 text-[11px] text-slate-300 hover:text-white">All Dates</button>
+              </div>
+              <select id="auditLogCategoryFilter" onchange="renderAuditLogsTable()" class="px-3 py-1.5 rounded-xl input-dark text-xs font-semibold ml-auto">
+                <option value="ALL">All Categories</option>
+                <option value="LOGIN">Logins &amp; Logouts</option>
+                <option value="NOTICE_VIEW">Notice Board Views &amp; Time</option>
+                <option value="TEST_ACTIVITY">Tests &amp; Doubts</option>
+                <option value="ACCOUNT_ADMIN">Admin &amp; Account Changes</option>
+              </select>
+            </div>
+            <div id="adminLogsResponsiveList" class="space-y-4"></div>
+          </div>
+
+          <!-- SUB-TAB B: DAILY LOGIN COUNT & ACTIVE TIME SPENT (PER STUDENT / TEACHER) -->
+          <div id="adminLogSubPanel-daily" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-bold text-amber-300">Select Date:</label>
+                <input type="date" id="dailyStatsDateInput" onchange="renderDailyUserUsageStats()" class="px-3 py-1.5 rounded-xl input-dark text-xs font-bold" />
+              </div>
+              <select id="dailyStatsRoleFilter" onchange="renderDailyUserUsageStats()" class="px-3 py-1.5 rounded-xl input-dark text-xs font-semibold">
+                <option value="ALL">All Users (Students &amp; Teachers)</option>
+                <option value="student">Students Only</option>
+                <option value="teacher">Teachers Only</option>
+              </select>
+            </div>
+            <div id="dailyUserUsageContainer" class="space-y-2.5"></div>
+          </div>
+
+          <!-- SUB-TAB C: SPECIFIC STUDENT / TEACHER COMPLETE ANALYSIS -->
+          <div id="adminLogSubPanel-user" class="hidden space-y-4">
+            <div class="grid sm:grid-cols-2 gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">1. Select Role</label>
+                <select id="userAnalysisRoleSelect" onchange="populateUserAnalysisDropdown(); renderSpecificUserAnalysis();" class="w-full px-3 py-2 rounded-xl input-dark text-xs font-semibold">
+                  <option value="student">Student</option>
+                  <option value="teacher">Teacher</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">2. Select Specific Person</label>
+                <select id="userAnalysisPersonSelect" onchange="renderSpecificUserAnalysis()" class="w-full px-3 py-2 rounded-xl input-dark text-xs font-bold text-amber-300"></select>
+              </div>
+            </div>
+            <div id="specificUserAnalysisContainer" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 7: CHANGE MASTER ADMIN CREDENTIALS -->
       <div id="adminPanel-settings" class="hidden max-w-md glass-card rounded-2xl p-6">
         <h3 class="text-base font-bold text-white mb-1">Update Master Admin Credentials</h3>
         <p class="text-xs text-slate-400 mb-4">Manually change your Master Login ID and Password anytime.</p>
@@ -746,7 +824,7 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 3: NOTES & NOTICES -->
+      <!-- TEACHER TAB 3: NOTES & NOTICES (WITH NOTICE READ TRACKER) -->
       <div id="teacherPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 data-i18n="tPostNoticeTitle" class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
@@ -775,7 +853,7 @@
             <textarea id="teacherNoticeBody" rows="3" required placeholder="Write announcement details..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
             <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">Post Notice to Students</button>
           </form>
-          <div id="teacherNoticesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
+          <div id="teacherNoticesList" class="space-y-2.5 pt-3 border-t border-slate-800 max-h-80 overflow-y-auto"></div>
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
@@ -849,6 +927,22 @@
           <div id="teacherLeaderboardGroupedContainer" class="space-y-5"></div>
         </div>
       </div>
+
+      <!-- TEACHER TAB 5: STUDENT DOUBTS & Q&A -->
+      <div id="teacherPanel-doubts" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 data-i18n="tDoubtsTitle" class="text-base font-bold text-white">Student Doubts &amp; Questions</h3>
+            <p class="text-xs text-slate-400">Answer questions asked by students in your subject.</p>
+          </div>
+          <select id="teacherDoubtStatusFilter" onchange="renderTeacherDoubtsPanel()" class="px-3 py-1.5 rounded-xl input-dark text-xs font-semibold">
+            <option value="ALL">All Doubts</option>
+            <option value="OPEN">Unanswered</option>
+            <option value="ANSWERED">Answered</option>
+          </select>
+        </div>
+        <div id="teacherDoubtsList" class="space-y-3"></div>
+      </div>
     </section>
 
     <!-- ==================== 4. STUDENT DASHBOARD ==================== -->
@@ -856,15 +950,25 @@
       <!-- STUDENT TAB 1: EXAMS VIEW -->
       <div id="studentPanel-exams" class="space-y-5">
         <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
               <span class="text-xs font-bold text-white"><span data-i18n="yourClass">Your Class</span>: <span id="studentActiveClassBadge" class="text-amber-400">All Classes</span></span>
             </div>
-            <button type="button" onclick="switchStudentTab('notices')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
-              <span>Notice Board</span>
-              <span id="topNoticeBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[10px]">0</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="switchStudentTab('doubts')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span data-i18n="askDoubtBtn">Ask Doubt</span>
+                <span id="topDoubtReplyBadge" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-[10px]">0</span>
+              </button>
+
+              <button type="button" onclick="switchStudentTab('notices')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-1.5 transition">
+                <span>Notice Board</span>
+                <span id="topNoticeBadge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[10px]">0</span>
+              </button>
+            </div>
           </div>
 
           <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full"></div>
@@ -880,7 +984,7 @@
         </div>
 
         <!-- Completed Tests -->
-        <div id="studentCompletedSection" class="hidden space-y-3 pt-2 border-t border-slate-800/80">
+        <div id="studentCompletedSection" class="hidden space-y-3 pt-3 border-t border-slate-800/80">
           <div class="flex items-center justify-between">
             <h3 data-i18n="completedTests" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Completed Tests &amp; Answer Keys</h3>
             <span id="completedTestsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0</span>
@@ -929,6 +1033,79 @@
             <p data-i18n="noticesSub" class="text-xs text-slate-400">Latest announcements, upcoming exam schedules, and coaching updates.</p>
           </div>
           <div id="studentNoticesGrid" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- STUDENT TAB 5: LIVE LEADERBOARD -->
+      <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 data-i18n="leaderboardTitle" class="text-lg font-extrabold text-white">Live Leaderboard</h3>
+            <p id="studentLeaderboardClassCaption" class="text-[11px] text-amber-400 font-semibold mt-0.5"></p>
+          </div>
+          <select id="leaderboardTestFilter" onchange="renderStudentLeaderboard()" class="w-full sm:w-auto px-3 py-2 rounded-xl input-dark text-xs font-semibold">
+            <option value="ALL">All Tests Combined (Latest First)</option>
+          </select>
+        </div>
+
+        <div id="studentLeaderboardResponsiveContainer"></div>
+      </div>
+
+      <!-- STUDENT TAB 6: ASK SUBJECT TEACHER DOUBT -->
+      <div id="studentPanel-doubts" class="hidden grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 h-fit space-y-4">
+          <div>
+            <h3 data-i18n="askTeacherHeading" class="text-base font-extrabold text-white">Ask Your Subject Teacher</h3>
+            <p data-i18n="askTeacherSub" class="text-xs text-slate-400 mt-0.5">Select the subject and teacher to ask any test or chapter question.</p>
+          </div>
+
+          <form onsubmit="submitStudentDoubt(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Subject</label>
+                <select id="studentDoubtSubject" onchange="syncStudentDoubtTeacherOptions()" class="w-full px-3 py-2 rounded-xl input-dark text-xs font-semibold">
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science">Science</option>
+                  <option value="Social Science">Social Science</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Sanskrit">Sanskrit</option>
+                  <option value="English">English</option>
+                  <option value="General Knowledge">General Knowledge</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Subject Teacher</label>
+                <select id="studentDoubtTeacher" required class="w-full px-3 py-2 rounded-xl input-dark text-xs font-bold text-amber-300"></select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Related Test (Optional)</label>
+              <select id="studentDoubtTestRef" class="w-full px-3 py-2 rounded-xl input-dark text-xs">
+                <option value="">General Chapter / Topic Doubt</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Your Question / Doubt *</label>
+              <textarea id="studentDoubtQuestion" rows="4" required placeholder="Write your question clearly so your teacher can reply..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+            </div>
+
+            <button type="submit" id="studentDoubtSubmitBtn" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white shadow-lg">
+              Send Question to Teacher &rarr;
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h3 data-i18n="myDoubtsHistoryTitle" class="text-base font-extrabold text-white">My Asked Questions &amp; Replies</h3>
+              <p class="text-[11px] text-slate-400">Your teacher's answers appear directly below your question.</p>
+            </div>
+            <span id="studentDoubtsCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
+          </div>
+          <div id="studentDoubtsHistoryList" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
         </div>
       </div>
 
@@ -1009,25 +1186,14 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-6">
-          <h3 class="text-base font-bold text-white mb-1">Detailed Answer Sheet &amp; Solution Review</h3>
-          <p class="text-xs text-slate-400 mb-4">Review your selected responses against the verified correct answers.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Detailed Answer Sheet &amp; Solution Review</h3>
+              <p class="text-xs text-slate-400">Have a doubt on any question? Tap "Ask Teacher" on that question.</p>
+            </div>
+          </div>
           <div id="detailedAnswerReviewList" class="space-y-3"></div>
         </div>
-      </div>
-
-      <!-- STUDENT TAB 5: LIVE LEADERBOARD -->
-      <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 data-i18n="leaderboardTitle" class="text-lg font-extrabold text-white">Live Leaderboard</h3>
-            <p id="studentLeaderboardClassCaption" class="text-[11px] text-amber-400 font-semibold mt-0.5"></p>
-          </div>
-          <select id="leaderboardTestFilter" onchange="renderStudentLeaderboard()" class="w-full sm:w-auto px-3 py-2 rounded-xl input-dark text-xs font-semibold">
-            <option value="ALL">All Tests Combined (Latest First)</option>
-          </select>
-        </div>
-
-        <div id="studentLeaderboardResponsiveContainer"></div>
       </div>
     </section>
 
@@ -1037,6 +1203,20 @@
   <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-1 py-1.5">
     <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
+
+  <!-- ==================== NOTICE READERS MODAL (FOR TEACHER & ADMIN) ==================== -->
+  <div id="noticeReadersModal" onclick="if(event.target===this) closeNoticeReadersModal()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[82vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3 shrink-0">
+        <div>
+          <h3 id="noticeReadersModalTitle" class="text-base font-extrabold text-white">Notice Readers</h3>
+          <p id="noticeReadersModalMeta" class="text-[11px] text-amber-400 font-semibold mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeNoticeReadersModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div id="noticeReadersModalBody" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
 
   <!-- ==================== FULL-SIZE DP LIGHTBOX VIEWER MODAL ==================== -->
   <div id="dpLightboxModal" onclick="if(event.target===this) closeDpLightboxModal()" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
@@ -1313,6 +1493,7 @@
     let resultsList = [];
     let notesList = [];
     let noticesList = [];
+    let doubtsList = [];
     let auditLogsList = [];
     let draftQuestions = [];
     let activeExam = null;
@@ -1334,13 +1515,18 @@
     let scheduleTickerInterval = null;
     let currentLang = localStorage.getItem('lakshya_lang') || 'en';
     let currentStudentTab = 'exams';
+    let activeAdminLogSubTab = 'datewise';
+
+    // Session & Notice Board Dwell-Time Tracking State
+    let currentSessionLoginAt = 0;
+    let currentSessionDateKey = '';
+    let activeNoticeSession = null;
 
     let pendingNotePdfs = {
       admin: null,
       teacher: null
     };
 
-    // ==================== INTERACTIVE DP CROPPER STATE ====================
     let cropState = {
       img: null,
       zoom: 1,
@@ -1364,6 +1550,43 @@
       'Class 2'
     ];
 
+    // ==================== DATE & DURATION FORMATTERS ====================
+    function getLocalDateKey(ts = Date.now()) {
+      const d = new Date(Number(ts));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDateFromKey(dateKey) {
+      if (!dateKey || !dateKey.includes('-')) return dateKey || 'Unknown Date';
+      const todayKey = getLocalDateKey(Date.now());
+      const yestKey = getLocalDateKey(Date.now() - 86400000);
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const label = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', weekday: 'short' });
+      if (dateKey === todayKey) return `Today • ${label}`;
+      if (dateKey === yestKey) return `Yesterday • ${label}`;
+      return label;
+    }
+
+    function formatTimeOnly(ts) {
+      if (!ts) return '-';
+      return new Date(Number(ts)).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function formatDurationSeconds(sec) {
+      const s = Math.max(0, Math.round(Number(sec) || 0));
+      if (s < 60) return `${s} sec`;
+      const mins = Math.floor(s / 60);
+      const remSec = s % 60;
+      if (mins < 60) return remSec > 0 ? `${mins}m ${remSec}s` : `${mins} min`;
+      const hrs = Math.floor(mins / 60);
+      const remMin = mins % 60;
+      return `${hrs}h ${remMin}m`;
+    }
+
     // ==================== BILINGUAL DICTIONARY ====================
     const i18nDict = {
       en: {
@@ -1379,6 +1602,7 @@
         myResultsMenu: "My Results & History",
         notesMenu: "Study Material & Notes",
         noticesMenu: "Notice Board",
+        doubtsMenu: "Ask Teacher / Doubts",
         leaderboardMenu: "Live Leaderboard",
         changePassBtn: "Change ID / Password",
         logoutBtn: "Logout from Portal",
@@ -1388,6 +1612,7 @@
         bottomLeaderboard: "Rank",
         bottomMenu: "Menu",
         yourClass: "Your Class",
+        askDoubtBtn: "Ask Doubt",
         availableTests: "Available & Scheduled Tests",
         completedTests: "Completed Tests & Answer Keys",
         myResultsTitle: "My Results & Test History",
@@ -1397,10 +1622,14 @@
         noticesTitle: "Notice Board & Upcoming Tests",
         noticesSub: "Latest announcements, upcoming exam schedules, and coaching updates.",
         leaderboardTitle: "Live Leaderboard",
+        askTeacherHeading: "Ask Your Subject Teacher",
+        askTeacherSub: "Select the subject and teacher to ask any test or chapter question.",
+        myDoubtsHistoryTitle: "My Asked Questions & Replies",
         tMenuCreate: "Create & Publish Test",
         tMenuStudents: "Manage My Students",
         tMenuNotes: "Notes & Notice Board",
         tMenuResults: "My Tests & Leaderboard",
+        tMenuDoubts: "Student Doubts & Q&A",
         tBotCreate: "Create",
         tBotStudents: "Students",
         tBotNotes: "Notes",
@@ -1430,7 +1659,8 @@
         tPostNoticeTitle: "Post Notice / Upcoming Test",
         tUploadNotesTitle: "Upload Study Notes / PDF Files",
         tMyPublishedTestsTitle: "My Published Subject Tests (Class-Wise)",
-        tMyLeaderboardTitle: "My Tests Live Leaderboard (Class-Wise)"
+        tMyLeaderboardTitle: "My Tests Live Leaderboard (Class-Wise)",
+        tDoubtsTitle: "Student Doubts & Questions"
       },
       hi: {
         menuTitle: "ऑनलाइन टेस्ट मेनू",
@@ -1445,6 +1675,7 @@
         myResultsMenu: "मेरे परिणाम (Results)",
         notesMenu: "स्टडी मटेरियल व नोट्स",
         noticesMenu: "सूचना पट्ट (Notice Board)",
+        doubtsMenu: "शिक्षक से प्रश्न पूछें (Doubts)",
         leaderboardMenu: "लाइव लीडरबोर्ड",
         changePassBtn: "ID / पासवर्ड बदलें",
         logoutBtn: "पोर्टल से लॉगआउट करें",
@@ -1454,6 +1685,7 @@
         bottomLeaderboard: "रैंक",
         bottomMenu: "मेनू",
         yourClass: "आपकी कक्षा",
+        askDoubtBtn: "डाउट पूछें",
         availableTests: "उपलब्ध और शेड्यूल किए गए टेस्ट",
         completedTests: "पूर्ण किए गए टेस्ट और उत्तर कुंजी",
         myResultsTitle: "मेरे परिणाम और पिछले टेस्ट",
@@ -1463,10 +1695,14 @@
         noticesTitle: "सूचना पट्ट और आगामी टेस्ट",
         noticesSub: "कोचिंग की ताज़ा सूचनाएं, आगामी परीक्षा समय-सारणी और अपडेट्स।",
         leaderboardTitle: "लाइव लीडरबोर्ड",
+        askTeacherHeading: "अपने विषय शिक्षक से प्रश्न पूछें",
+        askTeacherSub: "किसी भी टेस्ट या अध्याय से जुड़ा अपना संदेह (Doubt) सीधे शिक्षक को भेजें।",
+        myDoubtsHistoryTitle: "मेरे पूछे गए प्रश्न और शिक्षक के उत्तर",
         tMenuCreate: "नया टेस्ट बनाएं व पब्लिश करें",
         tMenuStudents: "मेरे छात्र (Manage Students)",
         tMenuNotes: "नोट्स व सूचना पट्ट",
         tMenuResults: "मेरे टेस्ट व लीडरबोर्ड",
+        tMenuDoubts: "छात्रों के प्रश्न (Doubts)",
         tBotCreate: "टेस्ट बनाएं",
         tBotStudents: "छात्र",
         tBotNotes: "नोट्स",
@@ -1496,7 +1732,8 @@
         tPostNoticeTitle: "सूचना / आगामी टेस्ट पोस्ट करें",
         tUploadNotesTitle: "स्टडी नोट्स / PDF अपलोड करें",
         tMyPublishedTestsTitle: "मेरे पब्लिश किए गए टेस्ट (कक्षा-वार)",
-        tMyLeaderboardTitle: "मेरे टेस्ट का लाइव लीडरबोर्ड (कक्षा-वार)"
+        tMyLeaderboardTitle: "मेरे टेस्ट का लाइव लीडरबोर्ड (कक्षा-वार)",
+        tDoubtsTitle: "छात्रों के प्रश्न व उत्तर (Doubts)"
       }
     };
 
@@ -1535,6 +1772,506 @@
 
       updatePublishButtonLabel();
     }
+
+    // ==================== NOTICE BOARD DWELL-TIME & READ RECEIPT TRACKING ====================
+    function beginNoticeBoardSession(studentObj, matchedNotices) {
+      if (!studentObj || studentObj.role !== 'student' || isMasterAdminSession) return;
+      if (activeNoticeSession) return;
+      activeNoticeSession = {
+        openedAt: Date.now(),
+        studentName: studentObj.name,
+        studentLoginId: studentObj.loginId,
+        studentClass: studentObj.studentClass || 'All Classes',
+        noticeIds: matchedNotices.map(n => n.id),
+        noticeTitles: matchedNotices.map(n => n.title)
+      };
+    }
+
+    async function endNoticeBoardSession() {
+      if (!activeNoticeSession) return;
+      const sess = activeNoticeSession;
+      activeNoticeSession = null;
+
+      const closedAt = Date.now();
+      const durationSec = Math.max(1, Math.round((closedAt - sess.openedAt) / 1000));
+      const openTimeStr = formatTimeOnly(sess.openedAt);
+      const closeTimeStr = formatTimeOnly(closedAt);
+      const durStr = formatDurationSeconds(durationSec);
+      const readQuality = durationSec < 4 ? 'Quick Exit (<4s)' : 'Read Properly';
+
+      // Save read receipt on each visible notice document so Teacher & Admin can inspect who read & for how long
+      for (const nId of sess.noticeIds) {
+        const noticeObj = noticesList.find(n => n.id === nId);
+        if (!noticeObj) continue;
+        const existingReaders = Array.isArray(noticeObj.readReceipts) ? [...noticeObj.readReceipts] : [];
+        const prevIdx = existingReaders.findIndex(r => r.studentLoginId === sess.studentLoginId);
+        const receiptEntry = {
+          studentName: sess.studentName,
+          studentLoginId: sess.studentLoginId,
+          studentClass: sess.studentClass,
+          openedAt: sess.openedAt,
+          closedAt,
+          openTimeStr,
+          closeTimeStr,
+          durationSec: prevIdx >= 0 ? (Number(existingReaders[prevIdx].durationSec || 0) + durationSec) : durationSec,
+          lastDurationSec: durationSec,
+          readAtStr: new Date(sess.openedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ` (${openTimeStr} - ${closeTimeStr})`
+        };
+        if (prevIdx >= 0) {
+          existingReaders[prevIdx] = receiptEntry;
+        } else {
+          existingReaders.push(receiptEntry);
+        }
+        try {
+          await updateDoc(doc(db, "portal_notices", nId), { readReceipts: existingReaders });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      const titlesPreview = sess.noticeTitles.slice(0, 2).join(', ') + (sess.noticeTitles.length > 2 ? ` +${sess.noticeTitles.length - 2} more` : '');
+      await writeAuditLog(
+        `${sess.studentName} (Student)`,
+        "Notice Board Viewed",
+        `Opened: ${openTimeStr} | Closed: ${closeTimeStr} | Stayed: ${durStr} [${readQuality}] • Notices: ${titlesPreview || 'None'}`,
+        "NOTICE_VIEW",
+        {
+          userRole: 'student',
+          userLoginId: sess.studentLoginId,
+          userName: sess.studentName,
+          durationSec
+        }
+      );
+    }
+
+    window.openNoticeReadersModal = function(noticeId) {
+      const notice = noticesList.find(n => n.id === noticeId);
+      if (!notice) return;
+      document.getElementById('noticeReadersModalTitle').textContent = notice.title;
+      const readers = Array.isArray(notice.readReceipts) ? [...notice.readReceipts].sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0)) : [];
+      document.getElementById('noticeReadersModalMeta').textContent = `${notice.targetClass} • Read by ${readers.length} Student${readers.length === 1 ? '' : 's'}`;
+
+      const bodyEl = document.getElementById('noticeReadersModalBody');
+      if (readers.length === 0) {
+        bodyEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">No student has opened this notice yet.</div>`;
+      } else {
+        bodyEl.innerHTML = readers.map((r, idx) => {
+          const isQuick = (Number(r.lastDurationSec || r.durationSec) || 0) < 4;
+          return `
+            <div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-white">${idx + 1}. ${r.studentName}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${getStandardClassLabel(r.studentClass)}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">
+                  Time: <span class="text-slate-200">${r.readAtStr || '-'}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg ${isQuick ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">
+                  ${formatDurationSeconds(r.durationSec)}
+                </span>
+                <div class="text-[9px] text-slate-400 mt-0.5">${isQuick ? 'Quick Exit' : 'Read'}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('noticeReadersModal').classList.remove('hidden');
+      pushNavState({ screen: 'modal_notice_readers' });
+    };
+
+    window.closeNoticeReadersModal = function() {
+      document.getElementById('noticeReadersModal').classList.add('hidden');
+    };
+
+    // ==================== UNREAD NOTICE & DOUBT TRACKING (PER STUDENT) ====================
+    function getSeenNoticeIdsSet(studentLoginId) {
+      if (!studentLoginId) return new Set();
+      try {
+        const raw = localStorage.getItem(`lakshya_seen_notices_${studentLoginId}`);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function markNoticesAsReadForStudent(studentObj, matchedNotices) {
+      if (!studentObj || !studentObj.loginId) return;
+      const seenSet = getSeenNoticeIdsSet(studentObj.loginId);
+      let changed = false;
+      matchedNotices.forEach(n => {
+        if (!seenSet.has(n.id)) {
+          seenSet.add(n.id);
+          changed = true;
+        }
+      });
+      if (changed) {
+        try {
+          localStorage.setItem(`lakshya_seen_notices_${studentObj.loginId}`, JSON.stringify(Array.from(seenSet)));
+        } catch (e) {}
+      }
+      updateStudentUnreadBadges();
+    }
+
+    function getUnreadNoticesCountForStudent(studentObj) {
+      if (!studentObj) return 0;
+      const matched = noticesList.filter(n => doesItemMatchStudentClass(n, studentObj));
+      const seenSet = getSeenNoticeIdsSet(studentObj.loginId);
+      return matched.filter(n => !seenSet.has(n.id)).length;
+    }
+
+    function getSeenReplyIdsSet(studentLoginId) {
+      if (!studentLoginId) return new Set();
+      try {
+        const raw = localStorage.getItem(`lakshya_seen_replies_${studentLoginId}`);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function markDoubtRepliesAsReadForStudent(studentObj) {
+      if (!studentObj || !studentObj.loginId) return;
+      const myAnswered = doubtsList.filter(d => d.studentLoginId === studentObj.loginId && d.replyText);
+      const seenSet = getSeenReplyIdsSet(studentObj.loginId);
+      let changed = false;
+      myAnswered.forEach(d => {
+        const key = `${d.id}_${d.repliedAt || 1}`;
+        if (!seenSet.has(key)) {
+          seenSet.add(key);
+          changed = true;
+        }
+      });
+      if (changed) {
+        try {
+          localStorage.setItem(`lakshya_seen_replies_${studentObj.loginId}`, JSON.stringify(Array.from(seenSet)));
+        } catch (e) {}
+      }
+      updateStudentUnreadBadges();
+    }
+
+    function getUnreadDoubtRepliesCount(studentObj) {
+      if (!studentObj) return 0;
+      const myAnswered = doubtsList.filter(d => d.studentLoginId === studentObj.loginId && d.replyText);
+      const seenSet = getSeenReplyIdsSet(studentObj.loginId);
+      return myAnswered.filter(d => !seenSet.has(`${d.id}_${d.repliedAt || 1}`)).length;
+    }
+
+    function updateStudentUnreadBadges() {
+      if (!window.currentUser || window.currentUser.role !== 'student') return;
+      const unreadNotices = getUnreadNoticesCountForStudent(window.currentUser);
+      const noticeBadgeEl = document.getElementById('topNoticeBadge');
+      if (noticeBadgeEl) {
+        if (unreadNotices > 0) {
+          noticeBadgeEl.textContent = unreadNotices;
+          noticeBadgeEl.classList.remove('hidden');
+        } else {
+          noticeBadgeEl.textContent = '0';
+          noticeBadgeEl.classList.add('hidden');
+        }
+      }
+
+      const unreadReplies = getUnreadDoubtRepliesCount(window.currentUser);
+      const replyBadgeEl = document.getElementById('topDoubtReplyBadge');
+      if (replyBadgeEl) {
+        if (unreadReplies > 0) {
+          replyBadgeEl.textContent = unreadReplies;
+          replyBadgeEl.classList.remove('hidden');
+        } else {
+          replyBadgeEl.textContent = '0';
+          replyBadgeEl.classList.add('hidden');
+        }
+      }
+    }
+
+    // ==================== STUDENT DOUBT / Q&A SYSTEM ====================
+    window.syncStudentDoubtTeacherOptions = function() {
+      const sel = document.getElementById('studentDoubtTeacher');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const subj = document.getElementById('studentDoubtSubject')?.value || '';
+
+      const subjectTeacherIds = new Set(
+        testsList.filter(t => t.subject === subj && t.teacherId).map(t => t.teacherId)
+      );
+
+      const sortedTeachers = [...teachersList].sort((a, b) => {
+        const aMatch = subjectTeacherIds.has(a.id) ? 1 : 0;
+        const bMatch = subjectTeacherIds.has(b.id) ? 1 : 0;
+        if (aMatch !== bMatch) return bMatch - aMatch;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+
+      if (sortedTeachers.length === 0) {
+        sel.innerHTML = `<option value="admin|Master Admin">Master Admin</option>`;
+        return;
+      }
+
+      sel.innerHTML = sortedTeachers.map(t => {
+        const tag = subjectTeacherIds.has(t.id) ? ` (${subj})` : '';
+        return `<option value="${t.id}|${t.name}">${t.name}${tag}</option>`;
+      }).join('') + `<option value="admin|Master Admin">Master Admin</option>`;
+
+      if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+    };
+
+    window.askDoubtFromResultReview = function(idx) {
+      if (!lastSubmissionData || !lastSubmissionData.reviewItems || !lastSubmissionData.reviewItems[idx]) return;
+      const item = lastSubmissionData.reviewItems[idx];
+      const sub = lastSubmissionData;
+
+      switchStudentTab('doubts');
+      setTimeout(() => {
+        const subjSel = document.getElementById('studentDoubtSubject');
+        if (subjSel && sub.subject) {
+          subjSel.value = sub.subject;
+        }
+        syncStudentDoubtTeacherOptions();
+
+        const teacherSel = document.getElementById('studentDoubtTeacher');
+        if (teacherSel && sub.teacherId) {
+          const targetOpt = Array.from(teacherSel.options).find(o => o.value.startsWith(sub.teacherId + '|'));
+          if (targetOpt) teacherSel.value = targetOpt.value;
+        }
+
+        const testRefSel = document.getElementById('studentDoubtTestRef');
+        if (testRefSel && sub.testTitle) {
+          const matchTestOpt = Array.from(testRefSel.options).find(o => o.value === sub.testTitle);
+          if (matchTestOpt) testRefSel.value = matchTestOpt.value;
+        }
+
+        const qBox = document.getElementById('studentDoubtQuestion');
+        if (qBox) {
+          const corrAns = `${['A', 'B', 'C', 'D'][item.correctIdx]}. ${item.options[item.correctIdx]}`;
+          qBox.value = `Test: ${sub.testTitle}\nQ${idx + 1}. ${item.q}\n(Correct Answer shown: ${corrAns})\nMy Doubt: `;
+          qBox.focus();
+        }
+      }, 60);
+    };
+
+    window.submitStudentDoubt = async function(e) {
+      e.preventDefault();
+      if (!window.currentUser || window.currentUser.role !== 'student') return;
+      if (isMasterAdminSession) {
+        alert("Switch to a real Student login to submit doubts.");
+        return;
+      }
+
+      const subject = document.getElementById('studentDoubtSubject').value;
+      const teacherRaw = document.getElementById('studentDoubtTeacher').value || 'admin|Master Admin';
+      const [teacherId, teacherName] = teacherRaw.split('|');
+      const testTitle = document.getElementById('studentDoubtTestRef').value || '';
+      const questionText = document.getElementById('studentDoubtQuestion').value.trim();
+      if (!questionText) return;
+
+      const btn = document.getElementById('studentDoubtSubmitBtn');
+      try {
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+
+        await addDoc(collection(db, "portal_doubts"), {
+          studentName: window.currentUser.name,
+          studentLoginId: window.currentUser.loginId,
+          studentClass: window.currentUser.studentClass || 'All Classes',
+          subject,
+          teacherId,
+          teacherName,
+          testTitle,
+          questionText,
+          replyText: '',
+          repliedBy: '',
+          repliedAt: null,
+          createdAt: Date.now(),
+          dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
+            ' • ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+        });
+
+        await writeAuditLog(
+          `${window.currentUser.name} (Student)`,
+          "Doubt Asked",
+          `Asked ${teacherName} (${subject}): ${questionText.slice(0, 70)}`,
+          "TEST_ACTIVITY",
+          {
+            userRole: 'student',
+            userLoginId: window.currentUser.loginId,
+            userName: window.currentUser.name
+          }
+        );
+
+        document.getElementById('studentDoubtQuestion').value = '';
+        alert(`Your question has been sent to ${teacherName}!`);
+      } catch (err) {
+        console.error(err);
+        alert("Failed to send question. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Question to Teacher →";
+      }
+    };
+
+    window.renderStudentDoubtsView = function() {
+      if (!window.currentUser || window.currentUser.role !== 'student') return;
+      const u = window.currentUser;
+
+      syncStudentDoubtTeacherOptions();
+
+      const testRefSel = document.getElementById('studentDoubtTestRef');
+      if (testRefSel) {
+        const prevTest = testRefSel.value;
+        const classTests = testsList.filter(t => doesItemMatchStudentClass(t, u));
+        testRefSel.innerHTML = `<option value="">General Chapter / Topic Doubt</option>` +
+          classTests.map(t => `<option value="${t.title.replace(/"/g, '&quot;')}">${t.title} (${t.subject})</option>`).join('');
+        if (prevTest) testRefSel.value = prevTest;
+      }
+
+      const myDoubts = doubtsList.filter(d => d.studentLoginId === u.loginId);
+      document.getElementById('studentDoubtsCountBadge').textContent = myDoubts.length;
+
+      const listEl = document.getElementById('studentDoubtsHistoryList');
+      if (myDoubts.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-2xl">You haven't asked any doubt yet. Use the form to ask your subject teacher!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = myDoubts.map(d => `
+        <div class="p-4 rounded-2xl bg-slate-900/80 border ${d.replyText ? 'border-emerald-500/35' : 'border-slate-800'} space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${d.subject}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">To: ${d.teacherName}</span>
+            </div>
+            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${d.replyText ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+              ${d.replyText ? 'Answered' : 'Awaiting Reply'}
+            </span>
+          </div>
+          ${d.testTitle ? `<div class="text-[11px] text-indigo-300 font-semibold">Test: ${d.testTitle}</div>` : ''}
+          <div class="text-xs text-white leading-relaxed whitespace-pre-line bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Your Question (${d.dateStr || ''}):</span>
+            ${d.questionText}
+          </div>
+          ${d.replyText ? `
+            <div class="text-xs text-emerald-100 leading-relaxed whitespace-pre-line bg-emerald-950/35 p-3 rounded-xl border border-emerald-500/35">
+              <span class="text-[10px] font-extrabold uppercase text-emerald-300 block mb-1">Reply by ${d.repliedBy || d.teacherName}:</span>
+              ${d.replyText}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    };
+
+    window.replyToStudentDoubt = async function(doubtId, inputPrefix) {
+      const inputEl = document.getElementById(`${inputPrefix}_reply_${doubtId}`);
+      if (!inputEl) return;
+      const replyText = inputEl.value.trim();
+      if (!replyText) {
+        alert("Please write a reply first.");
+        return;
+      }
+      const responderName = window.currentUser.role === 'admin' ? 'Master Admin' : window.currentUser.name;
+      await updateDoc(doc(db, "portal_doubts", doubtId), {
+        replyText,
+        repliedBy: responderName,
+        repliedAt: Date.now()
+      });
+      await writeAuditLog(
+        responderName,
+        "Doubt Answered",
+        `Replied to student doubt: ${replyText.slice(0, 60)}`,
+        "TEST_ACTIVITY",
+        {
+          userRole: window.currentUser.role,
+          userLoginId: window.currentUser.loginId,
+          userName: responderName
+        }
+      );
+    };
+
+    window.deleteStudentDoubt = async function(doubtId) {
+      if (!confirm("Delete this doubt thread?")) return;
+      await deleteDoc(doc(db, "portal_doubts", doubtId));
+    };
+
+    function buildDoubtCardForStaff(d, inputPrefix) {
+      return `
+        <div class="p-4 rounded-2xl bg-slate-900/80 border ${d.replyText ? 'border-slate-800' : 'border-amber-500/40'} space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-white">${d.studentName}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">${getStandardClassLabel(d.studentClass)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${d.subject}</span>
+              ${inputPrefix === 'admin' ? `<span class="text-[10px] text-slate-400">To: ${d.teacherName}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-slate-400">${d.dateStr || ''}</span>
+              <button type="button" onclick="deleteStudentDoubt('${d.id}')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold">Delete</button>
+            </div>
+          </div>
+          ${d.testTitle ? `<div class="text-[11px] text-indigo-300 font-semibold">Related Test: ${d.testTitle}</div>` : ''}
+          <div class="text-xs text-slate-200 leading-relaxed whitespace-pre-line bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+            ${d.questionText}
+          </div>
+          ${d.replyText ? `
+            <div class="text-xs text-emerald-200 leading-relaxed whitespace-pre-line bg-emerald-950/30 p-3 rounded-xl border border-emerald-500/30">
+              <span class="text-[10px] font-extrabold uppercase text-emerald-400 block mb-0.5">Replied by ${d.repliedBy}:</span>
+              ${d.replyText}
+            </div>
+          ` : `
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <input type="text" id="${inputPrefix}_reply_${d.id}" placeholder="Write your answer for ${d.studentName}..." class="flex-1 px-3 py-2 rounded-xl input-dark text-xs" />
+              <button type="button" onclick="replyToStudentDoubt('${d.id}', '${inputPrefix}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shrink-0">
+                Send Reply
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    window.renderTeacherDoubtsPanel = function() {
+      if (!window.currentUser || window.currentUser.role !== 'teacher') return;
+      const listEl = document.getElementById('teacherDoubtsList');
+      if (!listEl) return;
+
+      const statusFilter = document.getElementById('teacherDoubtStatusFilter')?.value || 'ALL';
+      const myDoubts = isMasterAdminSession
+        ? doubtsList
+        : doubtsList.filter(d => d.teacherId === window.currentUser.id);
+
+      const filtered = statusFilter === 'OPEN'
+        ? myDoubts.filter(d => !d.replyText)
+        : statusFilter === 'ANSWERED'
+          ? myDoubts.filter(d => !!d.replyText)
+          : myDoubts;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No student doubts found for this filter.</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(d => buildDoubtCardForStaff(d, 'teacher')).join('');
+    };
+
+    window.renderAdminDoubtsPanel = function() {
+      const listEl = document.getElementById('adminDoubtsList');
+      if (!listEl) return;
+
+      const statusFilter = document.getElementById('adminDoubtStatusFilter')?.value || 'ALL';
+      const filtered = statusFilter === 'OPEN'
+        ? doubtsList.filter(d => !d.replyText)
+        : statusFilter === 'ANSWERED'
+          ? doubtsList.filter(d => !!d.replyText)
+          : doubtsList;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No student doubts recorded yet.</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(d => buildDoubtCardForStaff(d, 'admin')).join('');
+    };
 
     // ==================== TEST SCHEDULING HELPERS & LIVE AUTO-UNLOCK TICKER ====================
     function getEffectiveTestLiveTimestamp(testObj) {
@@ -2830,27 +3567,32 @@
       let bottomItems = [];
 
       if (u.role === 'student') {
-        const classNoticesCount = noticesList.filter(n => doesItemMatchStudentClass(n, u)).length;
+        const unreadNoticesCount = getUnreadNoticesCountForStudent(u);
+        const unreadRepliesCount = getUnreadDoubtRepliesCount(u);
         menuItems = [
           { id: 'exams', label: t.activeTestsMenu, icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2', action: `switchStudentTab('exams')` },
           { id: 'myresults', label: t.myResultsMenu, icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', action: `switchStudentTab('myresults')` },
           { id: 'notes', label: t.notesMenu, icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', action: `switchStudentTab('notes')` },
-          { id: 'notices', label: t.noticesMenu, badge: classNoticesCount, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', action: `switchStudentTab('notices')` },
+          { id: 'notices', label: t.noticesMenu, badge: unreadNoticesCount, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', action: `switchStudentTab('notices')` },
+          { id: 'doubts', label: t.doubtsMenu, badge: unreadRepliesCount, icon: 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', action: `switchStudentTab('doubts')` },
           { id: 'leaderboard', label: t.leaderboardMenu, icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', action: `switchStudentTab('leaderboard')` }
         ];
         bottomItems = [
           { id: 'exams', label: t.bottomTests, icon: menuItems[0].icon, action: `switchStudentTab('exams')` },
           { id: 'myresults', label: t.bottomResults, icon: menuItems[1].icon, action: `switchStudentTab('myresults')` },
           { id: 'notes', label: t.bottomNotes, icon: menuItems[2].icon, action: `switchStudentTab('notes')` },
-          { id: 'leaderboard', label: t.bottomLeaderboard, icon: menuItems[4].icon, action: `switchStudentTab('leaderboard')` },
+          { id: 'leaderboard', label: t.bottomLeaderboard, icon: menuItems[5].icon, action: `switchStudentTab('leaderboard')` },
           { id: 'menu', label: t.bottomMenu, icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
         ];
       } else if (u.role === 'teacher') {
+        const openTeacherDoubts = (isMasterAdminSession ? doubtsList : doubtsList.filter(d => d.teacherId === u.id))
+          .filter(d => !d.replyText).length;
         menuItems = [
           { id: 'create', label: t.tMenuCreate, icon: 'M12 4v16m8-8H4', action: `switchTeacherTab('create')` },
           { id: 'students', label: t.tMenuStudents, icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchTeacherTab('students')` },
           { id: 'resources', label: t.tMenuNotes, icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', action: `switchTeacherTab('resources')` },
-          { id: 'results', label: t.tMenuResults, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', action: `switchTeacherTab('results')` }
+          { id: 'results', label: t.tMenuResults, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', action: `switchTeacherTab('results')` },
+          { id: 'doubts', label: t.tMenuDoubts, badge: openTeacherDoubts, icon: 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', action: `switchTeacherTab('doubts')` }
         ];
         bottomItems = [
           { id: 'create', label: t.tBotCreate, icon: menuItems[0].icon, action: `switchTeacherTab('create')` },
@@ -2860,13 +3602,15 @@
           { id: 'menu', label: t.tBotMenu, icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
         ];
       } else if (u.role === 'admin') {
+        const openAdminDoubts = doubtsList.filter(d => !d.replyText).length;
         menuItems = [
           { id: 'teachers', label: '1. Manage Teachers', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z', action: `switchAdminTab('teachers')` },
           { id: 'students', label: '2. Manage Students', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', action: `switchAdminTab('students')` },
           { id: 'tests', label: '3. All Tests & Results', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2', action: `switchAdminTab('tests')` },
           { id: 'resources', label: '4. Notes & Notice Board', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', action: `switchAdminTab('resources')` },
-          { id: 'logs', label: '5. Login & Activity Logs', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', action: `switchAdminTab('logs')` },
-          { id: 'settings', label: '6. Master Credentials', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', action: `switchAdminTab('settings')` }
+          { id: 'doubts', label: '5. Student Doubts & Q&A', badge: openAdminDoubts, icon: 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', action: `switchAdminTab('doubts')` },
+          { id: 'logs', label: '6. Login & Activity Logs', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', action: `switchAdminTab('logs')` },
+          { id: 'settings', label: '7. Master Credentials', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', action: `switchAdminTab('settings')` }
         ];
         bottomItems = [
           { id: 'teachers', label: 'Teachers', icon: menuItems[0].icon, action: `switchAdminTab('teachers')` },
@@ -2927,6 +3671,10 @@
       try {
         if (!document.getElementById('sideMenuDrawer').classList.contains('translate-x-full')) {
           closeSideMenu();
+          return;
+        }
+        if (!document.getElementById('noticeReadersModal').classList.contains('hidden')) {
+          closeNoticeReadersModal();
           return;
         }
         if (!document.getElementById('dpLightboxModal').classList.contains('hidden')) {
@@ -3086,6 +3834,12 @@
           renderAllDashboards();
         });
 
+        onSnapshot(collection(db, "portal_doubts"), (snap) => {
+          doubtsList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          renderAllDashboards();
+        });
+
         onSnapshot(collection(db, "portal_audit_logs"), (snap) => {
           auditLogsList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -3098,17 +3852,21 @@
 
     initPortal();
 
-    async function writeAuditLog(actor, actionType, details, category = 'ACCOUNT_ADMIN') {
-      const now = new Date();
+    async function writeAuditLog(actor, actionType, details, category = 'ACCOUNT_ADMIN', extraMeta = {}) {
+      const nowTs = Date.now();
+      const now = new Date(nowTs);
+      const dateKey = getLocalDateKey(nowTs);
       const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
         ' • ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       await addDoc(collection(db, "portal_audit_logs"), {
-        timestamp: Date.now(),
+        timestamp: nowTs,
+        dateKey,
         dateStr,
         actor,
         actionType,
         details,
-        category
+        category,
+        ...extraMeta
       });
     }
 
@@ -3164,11 +3922,19 @@
           isMasterAdminSession = false;
           masterAdminProfile = null;
           window.currentUser = { role: 'teacher', ...found };
+          currentSessionLoginAt = Date.now();
+          currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
           await writeAuditLog(
             `${found.name} (Teacher)`,
             "Teacher Login",
-            `Logged into portal (ID: ${found.loginId} | Mobile: ${found.mobile || 'N/A'})`,
-            "LOGIN"
+            `Logged into portal at ${formatTimeOnly(currentSessionLoginAt)} (ID: ${found.loginId} | Mobile: ${found.mobile || 'N/A'})`,
+            "LOGIN",
+            {
+              userRole: 'teacher',
+              userLoginId: found.loginId,
+              userName: found.name,
+              eventKind: 'LOGIN'
+            }
           );
           enterPortal();
           return;
@@ -3179,12 +3945,21 @@
           isMasterAdminSession = false;
           masterAdminProfile = null;
           window.currentUser = { role: 'student', ...found };
+          currentSessionLoginAt = Date.now();
+          currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
           selectedStudentSubjectFilter = 'ALL';
           await writeAuditLog(
             `${found.name} (Student)`,
             "Student Login",
-            `Logged into portal (Class: ${found.studentClass || 'N/A'} | ID: ${found.loginId})`,
-            "LOGIN"
+            `Logged into portal at ${formatTimeOnly(currentSessionLoginAt)} (Class: ${found.studentClass || 'N/A'} | ID: ${found.loginId})`,
+            "LOGIN",
+            {
+              userRole: 'student',
+              userLoginId: found.loginId,
+              userName: found.name,
+              userClass: found.studentClass || '',
+              eventKind: 'LOGIN'
+            }
           );
           enterPortal();
           return;
@@ -3226,15 +4001,31 @@
     }
 
     window.logout = async function() {
+      await endNoticeBoardSession();
       if (window.currentUser && !isMasterAdminSession) {
         const roleLabel = window.currentUser.role === 'teacher' ? 'Teacher' : 'Student';
+        const logoutTs = Date.now();
+        const sessionDurationSec = currentSessionLoginAt > 0
+          ? Math.max(1, Math.round((logoutTs - currentSessionLoginAt) / 1000))
+          : 0;
+        const durNote = sessionDurationSec > 0 ? ` • Session Time: ${formatDurationSeconds(sessionDurationSec)}` : '';
         await writeAuditLog(
           `${window.currentUser.name} (${roleLabel})`,
           `${roleLabel} Logout`,
-          `Logged out from portal (ID: ${window.currentUser.loginId})`,
-          "LOGIN"
+          `Logged out at ${formatTimeOnly(logoutTs)} (ID: ${window.currentUser.loginId})${durNote}`,
+          "LOGIN",
+          {
+            userRole: window.currentUser.role,
+            userLoginId: window.currentUser.loginId,
+            userName: window.currentUser.name,
+            userClass: window.currentUser.studentClass || '',
+            eventKind: 'LOGOUT',
+            durationSec: sessionDurationSec
+          }
         );
       }
+      currentSessionLoginAt = 0;
+      currentSessionDateKey = '';
       window.currentUser = null;
       isMasterAdminSession = false;
       masterAdminProfile = null;
@@ -3334,6 +4125,7 @@
         body,
         authorName,
         authorId: isAdmin ? 'admin' : window.currentUser.id,
+        readReceipts: [],
         createdAt: Date.now(),
         dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
       });
@@ -3448,7 +4240,12 @@
         `${window.currentUser.name} (${roleLabel})`,
         "Password / ID Changed",
         `Old ID: ${window.currentUser.loginId} -> New ID: ${newId} | New Password: ${newPass}`,
-        "ACCOUNT_ADMIN"
+        "ACCOUNT_ADMIN",
+        {
+          userRole: window.currentUser.role,
+          userLoginId: newId,
+          userName: window.currentUser.name
+        }
       );
 
       window.currentUser.loginId = newId;
@@ -3458,14 +4255,43 @@
       alert("Your Login ID and Password have been updated!");
     };
 
-    // ==================== ADMIN ACTIONS ====================
+    // ==================== ADMIN ACTIONS & LOG ANALYTICS ====================
     window.switchAdminTab = function(tab, skipHistory) {
-      ['teachers', 'students', 'tests', 'resources', 'logs', 'settings'].forEach(t => {
+      ['teachers', 'students', 'tests', 'resources', 'doubts', 'logs', 'settings'].forEach(t => {
         document.getElementById('adminPanel-' + t).classList.toggle('hidden', t !== tab);
       });
       renderRoleNavigationMenu(tab);
+      if (tab === 'doubts') {
+        renderAdminDoubtsPanel();
+      } else if (tab === 'logs') {
+        switchAdminLogSubTab(activeAdminLogSubTab);
+      }
       if (!skipHistory && tab !== 'teachers') {
         pushNavState({ screen: 'admin_tab', tab });
+      }
+    };
+
+    window.switchAdminLogSubTab = function(subTab) {
+      activeAdminLogSubTab = subTab;
+      ['datewise', 'daily', 'user'].forEach(st => {
+        document.getElementById('adminLogSubPanel-' + st).classList.toggle('hidden', st !== subTab);
+        const btn = document.getElementById('logSubBtn-' + st);
+        btn.className = st === subTab
+          ? "py-2 px-2 text-[11px] sm:text-xs font-bold rounded-lg bg-indigo-600 text-white shadow transition"
+          : "py-2 px-2 text-[11px] sm:text-xs font-bold rounded-lg text-slate-400 hover:text-white transition";
+      });
+
+      if (subTab === 'datewise') {
+        renderAuditLogsTable();
+      } else if (subTab === 'daily') {
+        const dtInput = document.getElementById('dailyStatsDateInput');
+        if (dtInput && !dtInput.value) {
+          dtInput.value = getLocalDateKey(Date.now());
+        }
+        renderDailyUserUsageStats();
+      } else if (subTab === 'user') {
+        populateUserAnalysisDropdown();
+        renderSpecificUserAnalysis();
       }
     };
 
@@ -3563,12 +4389,15 @@
       await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`, "ACCOUNT_ADMIN");
     };
 
-    // ==================== TEACHER TEST BUILDER & PARSER ====================
+    // ==================== TEACHER TEST BUILDER & UNIVERSAL PARSER ====================
     window.switchTeacherTab = function(tab, skipHistory) {
-      ['create', 'students', 'resources', 'results'].forEach(t => {
+      ['create', 'students', 'resources', 'results', 'doubts'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
       });
       renderRoleNavigationMenu(tab);
+      if (tab === 'doubts') {
+        renderTeacherDoubtsPanel();
+      }
       if (!skipHistory && tab !== 'create') {
         pushNavState({ screen: 'teacher_tab', tab });
       }
@@ -3671,7 +4500,7 @@
       parseQuestionsFromText(raw);
     };
 
-    function normalizeMultiScriptText(str) {
+    function normalizeQuestionSectionText(str) {
       const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
       let out = str.normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
 
@@ -3693,29 +4522,39 @@
       return out;
     }
 
-    function parseQuestionsFromText(raw) {
-      const normalized = normalizeMultiScriptText(raw);
+    function parseAnswerKeySection(rawAnswerText) {
+      const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
+      const cleaned = rawAnswerText.normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
       const mapAns = { A: 0, B: 1, C: 2, D: 3, 'क': 0, 'ख': 1, 'ग': 2, 'घ': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
-      let questionSection = normalized;
-      let answerKeyMap = {};
+      const answerKeyMap = {};
 
-      const keySplitRegex = /(?:^|\n)\s*(?:Answer\s*Key|Answers|Answer\s*Sheet|उत्तरमाला|उत्तर\s*कुंजी|उत्तर)\s*[:\-]?\s*(?=\n|$|Q?1\b)/i;
-      const keyMatch = normalized.match(keySplitRegex);
-      if (keyMatch && keyMatch.index !== undefined) {
-        questionSection = normalized.slice(0, keyMatch.index);
-        const answerSection = normalized.slice(keyMatch.index + keyMatch[0].length);
-        const pairRegex = /Q?(\d{1,3})\s*[\.\)\:\-]?\s*[\(\[]?([A-Da-dकखगघ1-4])[\)\]]?/g;
-        let m;
-        while ((m = pairRegex.exec(answerSection)) !== null) {
-          const qNum = parseInt(m[1], 10);
-          const keyChar = m[2].toUpperCase();
-          if (mapAns[keyChar] !== undefined) {
-            answerKeyMap[qNum] = mapAns[keyChar];
-          }
+      const entryRegex = /(?:^|\n|,|;|\s{2,})\s*(?:Q\.?|प्रश्न|प्र\.?)?\s*(\d{1,3})\s*[\.\)\:\-]\s*[\(\[]?\s*([A-Da-dकखगघ1-4])\s*[\)\]\.]?(?=\s|$|,|;|\)|\]|\.)/g;
+      let m;
+      while ((m = entryRegex.exec(cleaned)) !== null) {
+        const qNum = parseInt(m[1], 10);
+        const keyChar = m[2].toUpperCase();
+        if (mapAns[keyChar] !== undefined && answerKeyMap[qNum] === undefined) {
+          answerKeyMap[qNum] = mapAns[keyChar];
         }
       }
+      return answerKeyMap;
+    }
 
-      const blocks = questionSection.split(/(?=\n?Q\d{1,3}\.\s)/g);
+    function parseQuestionsFromText(raw) {
+      const mapAns = { A: 0, B: 1, C: 2, D: 3, 'क': 0, 'ख': 1, 'ग': 2, 'घ': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+      let rawQuestionPart = raw;
+      let answerKeyMap = {};
+
+      const keyHeaderRegex = /(?:^|\n)\s*[\-\=\*\#\_\s]*(?:Answer\s*Key|Answers|Answer\s*Sheet|उत्तरमाला|उत्तर\s*कुंजी|उत्तर)\b[^\n]*/i;
+      const keyMatch = raw.match(keyHeaderRegex);
+      if (keyMatch && keyMatch.index !== undefined) {
+        rawQuestionPart = raw.slice(0, keyMatch.index);
+        const rawAnswerPart = raw.slice(keyMatch.index + keyMatch[0].length);
+        answerKeyMap = parseAnswerKeySection(rawAnswerPart);
+      }
+
+      const normalized = normalizeQuestionSectionText(rawQuestionPart);
+      const blocks = normalized.split(/(?=\n?Q\d{1,3}\.\s)/g);
       let added = 0;
 
       blocks.forEach((block) => {
@@ -3917,7 +4756,17 @@
         ? `Title: ${title} (${targetClass} • ${selectedSubject}) | Scheduled for: ${formatScheduledDateTime(scheduledAt)}`
         : `Title: ${title} (${targetClass} • ${selectedSubject}) | Questions: ${draftQuestions.length}`;
 
-      await writeAuditLog(`${window.currentUser.name} (Teacher)`, logAction, logDetail, "ACCOUNT_ADMIN");
+      await writeAuditLog(
+        `${window.currentUser.name} (Teacher)`,
+        logAction,
+        logDetail,
+        "ACCOUNT_ADMIN",
+        {
+          userRole: 'teacher',
+          userLoginId: window.currentUser.loginId,
+          userName: window.currentUser.name
+        }
+      );
 
       draftQuestions = [];
       document.getElementById('testTitleInput').value = '';
@@ -3997,8 +4846,7 @@
       const u = window.currentUser;
       document.getElementById('studentActiveClassBadge').textContent = u.studentClass ? getStandardClassLabel(u.studentClass) : 'All Classes';
 
-      const classMatchedNotices = noticesList.filter(n => doesItemMatchStudentClass(n, u));
-      document.getElementById('topNoticeBadge').textContent = classMatchedNotices.length;
+      updateStudentUnreadBadges();
 
       const classMatchedTests = testsList.filter(t => doesItemMatchStudentClass(t, u));
 
@@ -4036,20 +4884,30 @@
         ? classMatchedTests
         : classMatchedTests.filter(t => (t.subject || 'General') === selectedStudentSubjectFilter);
 
-      const pendingTests = [];
+      const livePendingTests = [];
+      const scheduledUpcomingTests = [];
       const completedTests = [];
+
       finalFilteredTests.forEach(test => {
         const myAttempt = resultsList.find(r => r.testId === test.id && r.studentLoginId === u.loginId);
         if (myAttempt) {
           completedTests.push({ test, myAttempt });
+        } else if (isTestScheduledForFuture(test)) {
+          scheduledUpcomingTests.push({ test, myAttempt: null });
         } else {
-          pendingTests.push({ test, myAttempt: null });
+          livePendingTests.push({ test, myAttempt: null });
         }
       });
 
-      document.getElementById('pendingTestsCountBadge').textContent = pendingTests.length;
-      document.getElementById('studentPendingExamsGrid').innerHTML = pendingTests.length > 0
-        ? pendingTests.map(item => buildStudentTestCardHtml(item.test, null)).join('')
+      livePendingTests.sort((a, b) => getEffectiveTestLiveTimestamp(b.test) - getEffectiveTestLiveTimestamp(a.test));
+      scheduledUpcomingTests.sort((a, b) => Number(a.test.scheduledAt) - Number(b.test.scheduledAt));
+      completedTests.sort((a, b) => (Number(b.myAttempt.submittedTimestamp) || 0) - (Number(a.myAttempt.submittedTimestamp) || 0));
+
+      const topSectionItems = [...livePendingTests, ...scheduledUpcomingTests];
+
+      document.getElementById('pendingTestsCountBadge').textContent = topSectionItems.length;
+      document.getElementById('studentPendingExamsGrid').innerHTML = topSectionItems.length > 0
+        ? topSectionItems.map(item => buildStudentTestCardHtml(item.test, null)).join('')
         : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
             No pending tests for <strong class="text-white">${u.studentClass || 'your class'}</strong>${selectedStudentSubjectFilter !== 'ALL' ? ` in <strong class="text-indigo-300">${selectedStudentSubjectFilter}</strong>` : ''}.
           </div>`;
@@ -4070,7 +4928,7 @@
       if (!window.currentUser || window.currentUser.role !== 'student') return;
       const u = window.currentUser;
       const mySubs = resultsList.filter(r => r.studentLoginId === u.loginId)
-        .sort((a, b) => getTestCreatedTimestamp(b.testId, [b]) - getTestCreatedTimestamp(a.testId, [a]));
+        .sort((a, b) => (Number(b.submittedTimestamp) || getTestCreatedTimestamp(b.testId, [b])) - (Number(a.submittedTimestamp) || getTestCreatedTimestamp(a.testId, [a])));
       const st = computeStudentStats(u);
 
       document.getElementById('historyTotalCount').textContent = st.count;
@@ -4160,45 +5018,58 @@
       `).join('');
     };
 
-    window.renderStudentNoticesView = function() {
+    window.renderStudentNoticesView = function(markReadNow = false) {
       if (!window.currentUser || window.currentUser.role !== 'student') return;
       const u = window.currentUser;
       const matchedNotices = noticesList.filter(n => doesItemMatchStudentClass(n, u));
+      const seenBeforeSet = getSeenNoticeIdsSet(u.loginId);
       const grid = document.getElementById('studentNoticesGrid');
 
       if (matchedNotices.length === 0) {
         grid.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-2xl">No active announcements on the notice board right now.</div>`;
-        return;
+      } else {
+        grid.innerHTML = matchedNotices.map(n => {
+          const isUnread = !seenBeforeSet.has(n.id);
+          return `
+            <div class="p-4 rounded-2xl bg-slate-900/80 border ${isUnread ? 'border-amber-400/60 shadow-md shadow-amber-500/10' : 'border-slate-800'} space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  ${isUnread ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">New</span>` : ''}
+                  <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">${n.tag || 'Notice'}</span>
+                  <span class="text-[10px] font-semibold text-slate-400">${n.targetClass}</span>
+                </div>
+                <span class="text-[11px] text-slate-400">${n.dateStr || ''}</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-white">${n.title}</h4>
+              <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${n.body}</p>
+              <div class="text-[10px] text-indigo-300 pt-1">Posted by: ${n.authorName}</div>
+            </div>
+          `;
+        }).join('');
       }
 
-      grid.innerHTML = matchedNotices.map(n => `
-        <div class="p-4 rounded-2xl bg-slate-900/80 border border-amber-500/25 space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">${n.tag || 'Notice'}</span>
-              <span class="text-[10px] font-semibold text-slate-400">${n.targetClass}</span>
-            </div>
-            <span class="text-[11px] text-slate-400">${n.dateStr || ''}</span>
-          </div>
-          <h4 class="text-sm font-extrabold text-white">${n.title}</h4>
-          <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${n.body}</p>
-          <div class="text-[10px] text-indigo-300 pt-1">Posted by: ${n.authorName}</div>
-        </div>
-      `).join('');
+      if (markReadNow) {
+        beginNoticeBoardSession(u, matchedNotices);
+        markNoticesAsReadForStudent(u, matchedNotices);
+        renderRoleNavigationMenu(currentStudentTab);
+      }
     };
 
     // ==================== STUDENT EXAM FLOW ====================
-    window.switchStudentTab = function(tab, skipHistory) {
+    window.switchStudentTab = async function(tab, skipHistory) {
+      if (currentStudentTab === 'notices' && tab !== 'notices') {
+        await endNoticeBoardSession();
+      }
+
       currentStudentTab = tab;
       document.getElementById('examRunnerBox').classList.add('hidden');
       document.getElementById('examResultBox').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.remove('hidden');
 
-      ['exams', 'myresults', 'notes', 'notices', 'leaderboard'].forEach(panel => {
+      ['exams', 'myresults', 'notes', 'notices', 'doubts', 'leaderboard'].forEach(panel => {
         document.getElementById('studentPanel-' + panel).classList.toggle('hidden', panel !== tab);
       });
 
-      renderRoleNavigationMenu(tab);
       if (tab === 'exams') {
         renderStudentExamsView();
       } else if (tab === 'myresults') {
@@ -4208,12 +5079,18 @@
         renderStudentNotesView();
         if (!skipHistory) pushNavState({ screen: 'student_tab', tab });
       } else if (tab === 'notices') {
-        renderStudentNoticesView();
+        renderStudentNoticesView(true);
+        if (!skipHistory) pushNavState({ screen: 'student_tab', tab });
+      } else if (tab === 'doubts') {
+        markDoubtRepliesAsReadForStudent(window.currentUser);
+        renderStudentDoubtsView();
         if (!skipHistory) pushNavState({ screen: 'student_tab', tab });
       } else if (tab === 'leaderboard') {
         renderStudentLeaderboard();
         if (!skipHistory) pushNavState({ screen: 'student_leaderboard' });
       }
+
+      renderRoleNavigationMenu(tab);
     };
 
     window.startStudentExam = async function(testId) {
@@ -4236,6 +5113,8 @@
         return;
       }
 
+      await endNoticeBoardSession();
+
       activeExam = test;
       currentQuestionIndex = 0;
       examAnswers = {};
@@ -4246,10 +5125,15 @@
         `${window.currentUser.name} (Student)`,
         "Test Started",
         `Started "${test.title}" (${test.subject} • By ${test.teacherName})`,
-        "TEST_ACTIVITY"
+        "TEST_ACTIVITY",
+        {
+          userRole: 'student',
+          userLoginId: window.currentUser.loginId,
+          userName: window.currentUser.name
+        }
       );
 
-      ['exams', 'myresults', 'notes', 'notices', 'leaderboard'].forEach(p => {
+      ['exams', 'myresults', 'notes', 'notices', 'doubts', 'leaderboard'].forEach(p => {
         document.getElementById('studentPanel-' + p).classList.add('hidden');
       });
       document.getElementById('examResultBox').classList.add('hidden');
@@ -4297,7 +5181,7 @@
         .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
       const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
 
-      ['exams', 'myresults', 'notes', 'notices', 'leaderboard'].forEach(p => {
+      ['exams', 'myresults', 'notes', 'notices', 'doubts', 'leaderboard'].forEach(p => {
         document.getElementById('studentPanel-' + p).classList.add('hidden');
       });
       document.getElementById('examRunnerBox').classList.add('hidden');
@@ -4326,9 +5210,14 @@
           <div class="p-4 rounded-xl border ${item.isCorrect ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-rose-950/30 border-rose-500/40'}">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="text-xs font-bold text-white leading-relaxed flex-1 min-w-0">Q${idx + 1}. ${item.q}</div>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded shrink-0 ${item.isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                ${item.isCorrect ? 'Correct' : 'Incorrect'}
-              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${item.isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                  ${item.isCorrect ? 'Correct' : 'Incorrect'}
+                </span>
+                <button type="button" onclick="askDoubtFromResultReview(${idx})" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-500/35 transition">
+                  Ask Teacher
+                </button>
+              </div>
             </div>
             <div class="mt-2 text-xs space-y-1">
               <div class="${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'}"><strong>Your Answer:</strong> ${userAnsText}</div>
@@ -4473,7 +5362,12 @@
         `${window.currentUser.name} (Student)`,
         "Test Submitted",
         `Completed "${activeExam.title}" (${activeExam.subject}) • Score: ${correctCount}/${totalQ} (${accuracy}%) • Time: ${timeFormatted}`,
-        "TEST_ACTIVITY"
+        "TEST_ACTIVITY",
+        {
+          userRole: 'student',
+          userLoginId: window.currentUser.loginId,
+          userName: window.currentUser.name
+        }
       );
 
       lastSubmissionData = submissionPayload;
@@ -4605,77 +5499,351 @@
       closeOtpModal();
     };
 
-    // ==================== RENDER AUDIT LOGS (MOBILE + DESKTOP COMPATIBLE) ====================
+    // ==================== DATE-WISE AUDIT LOGS, DAILY TIME & USER ANALYSIS ====================
+    function getLogDateKey(log) {
+      if (log.dateKey) return log.dateKey;
+      if (log.timestamp) return getLocalDateKey(log.timestamp);
+      return 'Unknown';
+    }
+
     window.renderAuditLogsTable = function() {
       const catFilter = document.getElementById('auditLogCategoryFilter')?.value || 'ALL';
-      const filteredLogs = catFilter === 'ALL'
-        ? auditLogsList
-        : auditLogsList.filter(l => (l.category || 'ACCOUNT_ADMIN') === catFilter);
+      const dateFilter = document.getElementById('auditLogDateFilter')?.value || '';
+
+      const filteredLogs = auditLogsList.filter(l => {
+        const catOk = catFilter === 'ALL' || (l.category || 'ACCOUNT_ADMIN') === catFilter;
+        const dateOk = !dateFilter || getLogDateKey(l) === dateFilter;
+        return catOk && dateOk;
+      });
 
       const container = document.getElementById('adminLogsResponsiveList');
       if (!container) return;
 
       if (filteredLogs.length === 0) {
-        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">No activity recorded for this filter yet.</div>`;
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No activity recorded for this date / filter.</div>`;
         return;
       }
 
-      const mobileHtml = `
-        <div class="sm:hidden space-y-2.5">
-          ${filteredLogs.map(log => {
-            const badgeColor = log.category === 'LOGIN'
-              ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+      // Group logs strictly by dateKey (Latest date on top)
+      const dateGroups = new Map();
+      filteredLogs.forEach(log => {
+        const dk = getLogDateKey(log);
+        if (!dateGroups.has(dk)) dateGroups.set(dk, []);
+        dateGroups.get(dk).push(log);
+      });
+
+      const sortedDates = Array.from(dateGroups.keys()).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedDates.map(dk => {
+        const dayLogs = dateGroups.get(dk);
+        const displayDateTitle = formatDisplayDateFromKey(dk);
+
+        const rowsHtml = dayLogs.map(log => {
+          const badgeColor = log.category === 'LOGIN'
+            ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+            : log.category === 'NOTICE_VIEW'
+              ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
               : log.category === 'TEST_ACTIVITY'
                 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                 : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-            return `
-              <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-indigo-300 truncate">${log.actor}</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor} shrink-0">${log.actionType}</span>
+          const timeOnly = log.timestamp ? formatTimeOnly(log.timestamp) : (log.dateStr || '');
+          return `
+            <div class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-slate-800/60 last:border-b-0 hover:bg-slate-800/30 transition">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[10px] font-mono text-slate-400">${timeOnly}</span>
+                  <span class="text-xs font-bold text-indigo-300">${log.actor}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${log.actionType}</span>
                 </div>
                 <div class="text-[11px] text-slate-200 leading-snug">${log.details}</div>
-                <div class="text-[10px] text-slate-400">${log.dateStr}</div>
               </div>
-            `;
-          }).join('')}
-        </div>
-      `;
+            </div>
+          `;
+        }).join('');
 
-      const desktopHtml = `
-        <div class="hidden sm:block overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                <th class="py-2.5 px-2">Date &amp; Time</th>
-                <th class="py-2.5 px-2">User (Role)</th>
-                <th class="py-2.5 px-2">Activity</th>
-                <th class="py-2.5 px-2">Details</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800/70">
-              ${filteredLogs.map(log => {
-                const badgeColor = log.category === 'LOGIN'
-                  ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
-                  : log.category === 'TEST_ACTIVITY'
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
-                return `
-                  <tr>
-                    <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${log.dateStr}</td>
-                    <td class="py-2.5 px-2 font-bold text-indigo-300">${log.actor}</td>
-                    <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded font-semibold ${badgeColor}">${log.actionType}</span></td>
-                    <td class="py-2.5 px-2 text-slate-200">${log.details}</td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-
-      container.innerHTML = mobileHtml + desktopHtml;
+        return `
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-gradient-to-r from-indigo-950/90 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <h4 class="text-xs sm:text-sm font-extrabold text-white">${displayDateTitle}</h4>
+              </div>
+              <span class="text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                ${dayLogs.length} Activit${dayLogs.length === 1 ? 'y' : 'ies'}
+              </span>
+            </div>
+            <div>${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
     };
+
+    function computeDailyUserSessionsForDate(dateKey) {
+      const dayLogs = auditLogsList
+        .filter(l => getLogDateKey(l) === dateKey && l.userLoginId)
+        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+
+      const userStatsMap = {};
+
+      const ensureEntry = (loginId, name, role, cls) => {
+        if (!userStatsMap[loginId]) {
+          userStatsMap[loginId] = {
+            loginId,
+            name: name || loginId,
+            role: role || 'student',
+            studentClass: cls || '',
+            loginCount: 0,
+            logoutCount: 0,
+            totalSec: 0,
+            noticeViews: 0,
+            noticeSec: 0,
+            openLoginTs: null,
+            lastSeenTs: null
+          };
+        }
+        return userStatsMap[loginId];
+      };
+
+      dayLogs.forEach(log => {
+        const ts = Number(log.timestamp) || 0;
+        const u = ensureEntry(log.userLoginId, log.userName, log.userRole, log.userClass);
+        u.lastSeenTs = ts;
+
+        if (log.eventKind === 'LOGIN' || (log.actionType && log.actionType.includes('Login'))) {
+          u.loginCount++;
+          u.openLoginTs = ts;
+        } else if (log.eventKind === 'LOGOUT' || (log.actionType && log.actionType.includes('Logout'))) {
+          u.logoutCount++;
+          if (log.durationSec && Number(log.durationSec) > 0) {
+            u.totalSec += Number(log.durationSec);
+          } else if (u.openLoginTs && ts > u.openLoginTs) {
+            u.totalSec += Math.round((ts - u.openLoginTs) / 1000);
+          }
+          u.openLoginTs = null;
+        } else {
+          if (log.category === 'NOTICE_VIEW') {
+            u.noticeViews++;
+            u.noticeSec += Number(log.durationSec) || 0;
+          }
+        }
+      });
+
+      // For sessions still open or where user closed tab without clicking logout, estimate up to last activity or now (if today)
+      const isToday = dateKey === getLocalDateKey(Date.now());
+      Object.values(userStatsMap).forEach(u => {
+        if (u.openLoginTs) {
+          const endRef = (u.lastSeenTs && u.lastSeenTs > u.openLoginTs)
+            ? u.lastSeenTs
+            : (isToday ? Date.now() : u.openLoginTs + 60000);
+          u.totalSec += Math.max(10, Math.round((endRef - u.openLoginTs) / 1000));
+        }
+      });
+
+      return Object.values(userStatsMap).sort((a, b) => b.totalSec - a.totalSec || b.loginCount - a.loginCount);
+    }
+
+    window.renderDailyUserUsageStats = function() {
+      const container = document.getElementById('dailyUserUsageContainer');
+      if (!container) return;
+      const dateKey = document.getElementById('dailyStatsDateInput')?.value || getLocalDateKey(Date.now());
+      const roleFilter = document.getElementById('dailyStatsRoleFilter')?.value || 'ALL';
+
+      let rows = computeDailyUserSessionsForDate(dateKey);
+      if (roleFilter !== 'ALL') {
+        rows = rows.filter(r => r.role === roleFilter);
+      }
+
+      if (rows.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No login or usage activity found on ${formatDisplayDateFromKey(dateKey)}.</div>`;
+        return;
+      }
+
+      container.innerHTML = rows.map(r => `
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-white">${r.name}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${r.role === 'teacher' ? 'bg-amber-500/20 text-amber-300' : 'bg-indigo-500/20 text-indigo-300'}">
+                ${r.role === 'teacher' ? 'Teacher' : (r.studentClass ? getStandardClassLabel(r.studentClass) : 'Student')}
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">
+              Logins: <strong class="text-sky-300">${r.loginCount}</strong> &bull;
+              Logouts: <strong class="text-slate-200">${r.logoutCount}</strong>
+              ${r.role === 'student' ? ` &bull; Notice Views: <strong class="text-purple-300">${r.noticeViews} (${formatDurationSeconds(r.noticeSec)})</strong>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+              <div class="text-[9px] uppercase font-bold text-slate-400">Time Spent</div>
+              <div class="text-xs font-extrabold text-emerald-300">${formatDurationSeconds(r.totalSec)}</div>
+            </div>
+            <button type="button" onclick="jumpToUserDeepAnalysis('${r.role}', '${r.loginId}')" class="px-2.5 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/35 text-[11px] font-bold">
+              Details &rarr;
+            </button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.jumpToUserDeepAnalysis = function(role, loginId) {
+      switchAdminLogSubTab('user');
+      const roleSel = document.getElementById('userAnalysisRoleSelect');
+      if (roleSel) roleSel.value = role === 'teacher' ? 'teacher' : 'student';
+      populateUserAnalysisDropdown();
+      const personSel = document.getElementById('userAnalysisPersonSelect');
+      if (personSel) personSel.value = loginId;
+      renderSpecificUserAnalysis();
+    };
+
+    window.populateUserAnalysisDropdown = function() {
+      const role = document.getElementById('userAnalysisRoleSelect')?.value || 'student';
+      const personSel = document.getElementById('userAnalysisPersonSelect');
+      if (!personSel) return;
+
+      const prev = personSel.value;
+      if (role === 'teacher') {
+        personSel.innerHTML = teachersList.map(t =>
+          `<option value="${t.loginId}">${t.name} (ID: ${t.loginId})</option>`
+        ).join('') || `<option value="">No teachers registered</option>`;
+      } else {
+        const sortedStudents = [...studentsList].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        personSel.innerHTML = sortedStudents.map(s =>
+          `<option value="${s.loginId}">${s.name} (${getStandardClassLabel(s.studentClass)} • ${s.loginId})</option>`
+        ).join('') || `<option value="">No students registered</option>`;
+      }
+
+      if (prev && Array.from(personSel.options).some(o => o.value === prev)) {
+        personSel.value = prev;
+      }
+    };
+
+    window.renderSpecificUserAnalysis = function() {
+      const container = document.getElementById('specificUserAnalysisContainer');
+      if (!container) return;
+      const role = document.getElementById('userAnalysisRoleSelect')?.value || 'student';
+      const loginId = document.getElementById('userAnalysisPersonSelect')?.value || '';
+      if (!loginId) {
+        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">Select a user above to inspect complete activity.</div>`;
+        return;
+      }
+
+      const personObj = role === 'teacher'
+        ? teachersList.find(t => t.loginId === loginId)
+        : studentsList.find(s => s.loginId === loginId);
+
+      const personLogs = auditLogsList.filter(l =>
+        l.userLoginId === loginId ||
+        (l.details && l.details.includes(`ID: ${loginId}`)) ||
+        (personObj && l.actor && l.actor.startsWith(personObj.name))
+      );
+
+      // Compute total logins & active time across all recorded days
+      const uniqueDates = Array.from(new Set(personLogs.map(l => getLogDateKey(l))));
+      let totalLogins = 0;
+      let totalTimeSec = 0;
+      uniqueDates.forEach(dk => {
+        const dayStats = computeDailyUserSessionsForDate(dk).find(r => r.loginId === loginId);
+        if (dayStats) {
+          totalLogins += dayStats.loginCount;
+          totalTimeSec += dayStats.totalSec;
+        }
+      });
+
+      const noticeViews = personLogs.filter(l => l.category === 'NOTICE_VIEW');
+      const totalNoticeSec = noticeViews.reduce((acc, l) => acc + (Number(l.durationSec) || 0), 0);
+
+      let roleSpecificStatHtml = '';
+      if (role === 'student') {
+        const mySubs = resultsList.filter(r => r.studentLoginId === loginId);
+        const avgAcc = mySubs.length > 0
+          ? Math.round(mySubs.reduce((acc, r) => acc + (Number(r.accuracy) || 0), 0) / mySubs.length)
+          : 0;
+        roleSpecificStatHtml = `
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Tests Taken</div>
+            <div class="text-lg font-extrabold text-indigo-300 mt-0.5">${mySubs.length} (${avgAcc}%)</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Notice Time</div>
+            <div class="text-lg font-extrabold text-purple-300 mt-0.5">${formatDurationSeconds(totalNoticeSec)}</div>
+          </div>
+        `;
+      } else {
+        const teacherTests = personObj ? testsList.filter(t => t.teacherId === personObj.id) : [];
+        const teacherDoubts = personObj ? doubtsList.filter(d => d.teacherId === personObj.id) : [];
+        const answeredCount = teacherDoubts.filter(d => !!d.replyText).length;
+        roleSpecificStatHtml = `
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Tests Created</div>
+            <div class="text-lg font-extrabold text-indigo-300 mt-0.5">${teacherTests.length}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Doubts Replied</div>
+            <div class="text-lg font-extrabold text-purple-300 mt-0.5">${answeredCount}/${teacherDoubts.length}</div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Total Logins</div>
+            <div class="text-lg font-extrabold text-sky-300 mt-0.5">${totalLogins}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Total App Time</div>
+            <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${formatDurationSeconds(totalTimeSec)}</div>
+          </div>
+          ${roleSpecificStatHtml}
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-white">Complete Activity History (${personObj ? personObj.name : loginId})</span>
+            <span class="text-[10px] font-bold text-slate-400">${personLogs.length} Events</span>
+          </div>
+          <div class="divide-y divide-slate-800/60 max-h-80 overflow-y-auto">
+            ${personLogs.length > 0 ? personLogs.map(log => `
+              <div class="p-3 space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-amber-300">${log.actionType}</span>
+                  <span class="text-[10px] text-slate-400">${log.dateStr}</span>
+                </div>
+                <div class="text-[11px] text-slate-200">${log.details}</div>
+              </div>
+            `).join('') : `<div class="p-6 text-center text-xs text-slate-500">No activity recorded for this user yet.</div>`}
+          </div>
+        </div>
+      `;
+    };
+
+    // ==================== RENDER NOTICE CARD FOR STAFF (WITH READ RECEIPT BUTTON) ====================
+    function buildStaffNoticeCardHtml(n) {
+      const readersCount = Array.isArray(n.readReceipts) ? n.readReceipts.length : 0;
+      return `
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-white">${n.title} <span class="text-[10px] text-amber-400">(${n.targetClass})</span></div>
+              <div class="text-slate-400 text-[11px] mt-0.5">${n.body}</div>
+            </div>
+            <button onclick="deleteNoticeItem('${n.id}')" class="text-rose-400 hover:text-rose-300 font-bold shrink-0">Delete</button>
+          </div>
+          <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-400">${n.dateStr || ''}</span>
+            <button type="button" onclick="openNoticeReadersModal('${n.id}')"
+              class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span>Seen by ${readersCount} Student${readersCount === 1 ? '' : 's'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
 
     // ==================== RENDER DASHBOARDS ====================
     function renderAllDashboards() {
@@ -4849,16 +6017,10 @@
       }
 
       renderAdminClassWiseLeaderboard();
+      renderAdminDoubtsPanel();
 
-      document.getElementById('adminNoticesList').innerHTML = noticesList.map(n => `
-        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
-          <div>
-            <div class="font-bold text-white">${n.title} <span class="text-[10px] text-amber-400">(${n.targetClass})</span></div>
-            <div class="text-slate-400 text-[11px]">${n.body}</div>
-          </div>
-          <button onclick="deleteNoticeItem('${n.id}')" class="text-rose-400 hover:text-rose-300 font-bold shrink-0">Delete</button>
-        </div>
-      `).join('') || `<div class="text-xs text-slate-500 text-center py-2">No notices posted yet.</div>`;
+      document.getElementById('adminNoticesList').innerHTML = noticesList.map(n => buildStaffNoticeCardHtml(n)).join('')
+        || `<div class="text-xs text-slate-500 text-center py-2">No notices posted yet.</div>`;
 
       document.getElementById('adminNotesList').innerHTML = notesList.map(n => `
         <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
@@ -4872,6 +6034,11 @@
       `).join('') || `<div class="text-xs text-slate-500 text-center py-2">No study notes shared yet.</div>`;
 
       renderAuditLogsTable();
+      if (activeAdminLogSubTab === 'daily') renderDailyUserUsageStats();
+      if (activeAdminLogSubTab === 'user') {
+        populateUserAnalysisDropdown();
+        renderSpecificUserAnalysis();
+      }
 
       if (window.currentUser && window.currentUser.role === 'teacher') {
         const myAddedByTag = `${window.currentUser.name} (Teacher)`;
@@ -4891,15 +6058,8 @@
         });
 
         const myNotices = isMasterAdminSession ? noticesList : noticesList.filter(n => n.authorId === window.currentUser.id);
-        document.getElementById('teacherNoticesList').innerHTML = myNotices.map(n => `
-          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2 text-xs">
-            <div>
-              <div class="font-bold text-white">${n.title} <span class="text-[10px] text-amber-400">(${n.targetClass})</span></div>
-              <div class="text-slate-400 text-[11px]">${n.body}</div>
-            </div>
-            <button onclick="deleteNoticeItem('${n.id}')" class="text-rose-400 hover:text-rose-300 font-bold shrink-0">Delete</button>
-          </div>
-        `).join('') || `<div class="text-xs text-slate-500 text-center py-2">No notices posted by you yet.</div>`;
+        document.getElementById('teacherNoticesList').innerHTML = myNotices.map(n => buildStaffNoticeCardHtml(n)).join('')
+          || `<div class="text-xs text-slate-500 text-center py-2">No notices posted by you yet.</div>`;
 
         const myNotes = isMasterAdminSession ? notesList : notesList.filter(n => n.authorId === window.currentUser.id);
         document.getElementById('teacherNotesList').innerHTML = myNotes.map(n => `
@@ -4916,6 +6076,7 @@
         const myTests = isMasterAdminSession ? testsList : testsList.filter(t => t.teacherId === window.currentUser.id);
         renderTeacherClassWiseTests(myTests);
         renderTeacherLeaderboard();
+        renderTeacherDoubtsPanel();
       }
 
       if (window.currentUser && window.currentUser.role === 'student') {
@@ -4923,7 +6084,8 @@
         renderStudentExamsView();
         renderStudentHistoryView();
         renderStudentNotesView();
-        renderStudentNoticesView();
+        renderStudentNoticesView(currentStudentTab === 'notices');
+        renderStudentDoubtsView();
 
         const classTests = testsList
           .filter(t => doesItemMatchStudentClass(t, window.currentUser))
