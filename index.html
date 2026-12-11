@@ -65,6 +65,10 @@
     #dpCropCanvas:active {
       cursor: grabbing;
     }
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
@@ -428,7 +432,7 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
           <div>
             <h3 class="text-base font-bold text-white">All Published Tests Across Teachers</h3>
-            <p class="text-[11px] text-slate-400">Change any test's target class anytime or tap View to inspect questions.</p>
+            <p class="text-[11px] text-slate-400">Change any test's target class anytime, publish scheduled tests early, or tap View to inspect questions.</p>
           </div>
           <div id="adminTestsResponsiveList"></div>
         </div>
@@ -607,6 +611,28 @@
               <label data-i18n="tDurationLbl" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Duration (Minutes)</label>
               <input type="number" id="testDurationInput" value="15" min="1" max="180" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             </div>
+
+            <!-- TEST PUBLISH / SCHEDULE DATE & TIME CONTROL -->
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-indigo-500/25 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span data-i18n="tScheduleModeLbl" class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Publish Timing</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+                <button type="button" id="schedBtn-now" onclick="setTestScheduleMode('now')" class="py-1.5 text-[11px] font-bold rounded-lg bg-emerald-600 text-white shadow transition">
+                  <span data-i18n="tPublishNowOpt">Publish Now (Live)</span>
+                </button>
+                <button type="button" id="schedBtn-later" onclick="setTestScheduleMode('later')" class="py-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition">
+                  <span data-i18n="tScheduleOpt">Schedule Date &amp; Time</span>
+                </button>
+              </div>
+              <div id="scheduleDateTimeBox" class="hidden space-y-1 pt-0.5">
+                <label data-i18n="tSelectDateTimeLbl" class="block text-[10px] font-bold uppercase text-amber-300">Select Public Date &amp; Time *</label>
+                <input type="datetime-local" id="testScheduleDateTimeInput" class="w-full px-3 py-2 rounded-xl input-dark text-xs font-semibold text-white" />
+                <p data-i18n="tScheduleHelp" class="text-[10px] text-slate-400 leading-snug">
+                  Students will see an Upcoming countdown and the test will unlock automatically at this exact date &amp; time.
+                </p>
+              </div>
+            </div>
           </div>
 
           <div class="pt-2 border-t border-slate-800 space-y-2.5">
@@ -671,8 +697,8 @@
               </div>
               <div class="flex gap-2">
                 <button type="button" onclick="clearDraft()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white">Clear</button>
-                <button type="button" onclick="publishTeacherTest()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20">
-                  <span data-i18n="tPublishBtn">Publish Live Test</span>
+                <button type="button" id="publishTeacherTestBtn" onclick="publishTeacherTest()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20">
+                  <span id="publishTeacherTestBtnText" data-i18n="tPublishBtn">Publish Live Test</span>
                 </button>
               </div>
             </div>
@@ -844,10 +870,10 @@
           <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full"></div>
         </div>
 
-        <!-- Pending / Available Tests -->
+        <!-- Pending / Scheduled / Available Tests -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 data-i18n="availableTests" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Available Tests to Attempt</h3>
+            <h3 data-i18n="availableTests" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Available &amp; Scheduled Tests</h3>
             <span id="pendingTestsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
           </div>
           <div id="studentPendingExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -1304,6 +1330,8 @@
     let selectedAdminLeaderboardClassFilter = 'ALL';
     let selectedTeacherMyTestsClassFilter = 'ALL';
     let selectedTeacherLeaderboardClassFilter = 'ALL';
+    let teacherScheduleMode = 'now';
+    let scheduleTickerInterval = null;
     let currentLang = localStorage.getItem('lakshya_lang') || 'en';
     let currentStudentTab = 'exams';
 
@@ -1360,7 +1388,7 @@
         bottomLeaderboard: "Rank",
         bottomMenu: "Menu",
         yourClass: "Your Class",
-        availableTests: "Available Tests to Attempt",
+        availableTests: "Available & Scheduled Tests",
         completedTests: "Completed Tests & Answer Keys",
         myResultsTitle: "My Results & Test History",
         myResultsSub: "Review your past scores, answer keys, and download official PDF scorecards.",
@@ -1383,6 +1411,11 @@
         tTargetClassLbl: "Target Class *",
         tSubjectLbl: "Subject",
         tDurationLbl: "Duration (Minutes)",
+        tScheduleModeLbl: "Publish Timing",
+        tPublishNowOpt: "Publish Now (Live)",
+        tScheduleOpt: "Schedule Date & Time",
+        tSelectDateTimeLbl: "Select Public Date & Time *",
+        tScheduleHelp: "Students will see an Upcoming countdown and the test will unlock automatically at this exact date & time.",
         tPasteTab: "Paste Questions",
         tUploadTab: "Upload PDF / TXT",
         tPasteHint: "Best for Hindi, Math, Sanskrit & English:",
@@ -1391,6 +1424,7 @@
         tAddDraftBtn: "+ Add to Draft",
         tPreviewTitle: "Question Preview",
         tPublishBtn: "Publish Live Test",
+        tScheduleBtn: "Schedule Test",
         tAddStudentTitle: "Add My Student",
         tMyStudentsTitle: "My Registered Students (Class-Wise)",
         tPostNoticeTitle: "Post Notice / Upcoming Test",
@@ -1420,7 +1454,7 @@
         bottomLeaderboard: "रैंक",
         bottomMenu: "मेनू",
         yourClass: "आपकी कक्षा",
-        availableTests: "देने के लिए उपलब्ध टेस्ट",
+        availableTests: "उपलब्ध और शेड्यूल किए गए टेस्ट",
         completedTests: "पूर्ण किए गए टेस्ट और उत्तर कुंजी",
         myResultsTitle: "मेरे परिणाम और पिछले टेस्ट",
         myResultsSub: "अपने पुराने स्कोर, सही-गलत उत्तर और PDF मार्कशीट यहाँ देखें।",
@@ -1443,6 +1477,11 @@
         tTargetClassLbl: "कक्षा चुनें (Class) *",
         tSubjectLbl: "विषय (Subject)",
         tDurationLbl: "समय (मिनट में)",
+        tScheduleModeLbl: "पब्लिश करने का समय",
+        tPublishNowOpt: "अभी लाइव करें (Now)",
+        tScheduleOpt: "तारीख व समय चुनें (Schedule)",
+        tSelectDateTimeLbl: "तारीख और समय चुनें (Date & Time) *",
+        tScheduleHelp: "तय समय से पहले छात्रों को उल्टी गिनती दिखेगी और समय पूरा होते ही टेस्ट अपने आप शुरू हो जाएगा।",
         tPasteTab: "प्रश्न पेस्ट करें",
         tUploadTab: "PDF / TXT अपलोड",
         tPasteHint: "हिंदी, गणित, संस्कृत और अंग्रेजी के लिए सबसे सटीक:",
@@ -1451,6 +1490,7 @@
         tAddDraftBtn: "+ ड्राफ्ट में जोड़ें",
         tPreviewTitle: "प्रश्न प्रीव्यू (Question Preview)",
         tPublishBtn: "लाइव टेस्ट पब्लिश करें",
+        tScheduleBtn: "टेस्ट शेड्यूल करें",
         tAddStudentTitle: "नया छात्र जोड़ें",
         tMyStudentsTitle: "मेरे पंजीकृत छात्र (कक्षा-वार)",
         tPostNoticeTitle: "सूचना / आगामी टेस्ट पोस्ट करें",
@@ -1492,9 +1532,124 @@
         const key = el.getAttribute('data-i18n');
         if (t[key]) el.textContent = t[key];
       });
+
+      updatePublishButtonLabel();
     }
 
-    // ==================== FULL-SIZE DP LIGHTBOX VIEWER ====================
+    // ==================== TEST SCHEDULING HELPERS & LIVE AUTO-UNLOCK TICKER ====================
+    function getEffectiveTestLiveTimestamp(testObj) {
+      if (!testObj) return 0;
+      if (testObj.scheduledAt && Number(testObj.scheduledAt) > 0) {
+        return Number(testObj.scheduledAt);
+      }
+      return Number(testObj.createdAt) || 0;
+    }
+
+    function isTestScheduledForFuture(testObj) {
+      if (!testObj || !testObj.scheduledAt) return false;
+      return Number(testObj.scheduledAt) > Date.now();
+    }
+
+    function formatScheduledDateTime(ts) {
+      if (!ts) return '';
+      const d = new Date(Number(ts));
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
+        ' • ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatCountdownDiff(msDiff) {
+      if (msDiff <= 0) return 'Live Now';
+      const totalSec = Math.floor(msDiff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (days > 0) return `${days}d ${hrs}h ${mins}m`;
+      if (hrs > 0) return `${hrs}h ${mins}m ${secs}s`;
+      return `${mins}m ${secs}s`;
+    }
+
+    function startScheduleAutoUnlockTicker() {
+      if (scheduleTickerInterval) clearInterval(scheduleTickerInterval);
+      scheduleTickerInterval = setInterval(() => {
+        if (!window.currentUser || window.currentUser.role !== 'student') return;
+        const hasScheduledTests = testsList.some(t => t.scheduledAt && Number(t.scheduledAt) > Date.now() - 3000);
+        if (hasScheduledTests && currentStudentTab === 'exams' && !activeExam) {
+          renderStudentExamsView();
+        }
+      }, 1000);
+    }
+
+    startScheduleAutoUnlockTicker();
+
+    function updatePublishButtonLabel() {
+      const t = i18nDict[currentLang] || i18nDict.en;
+      const btnTextEl = document.getElementById('publishTeacherTestBtnText');
+      const btnEl = document.getElementById('publishTeacherTestBtn');
+      if (!btnTextEl || !btnEl) return;
+
+      if (teacherScheduleMode === 'later') {
+        btnTextEl.textContent = t.tScheduleBtn;
+        btnEl.className = "px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 transition";
+      } else {
+        btnTextEl.textContent = t.tPublishBtn;
+        btnEl.className = "px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition";
+      }
+    }
+
+    window.setTestScheduleMode = function(mode) {
+      teacherScheduleMode = mode;
+      const isLater = mode === 'later';
+      document.getElementById('scheduleDateTimeBox').classList.toggle('hidden', !isLater);
+
+      document.getElementById('schedBtn-now').className = !isLater
+        ? "py-1.5 text-[11px] font-bold rounded-lg bg-emerald-600 text-white shadow transition"
+        : "py-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition";
+
+      document.getElementById('schedBtn-later').className = isLater
+        ? "py-1.5 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950 shadow transition"
+        : "py-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition";
+
+      if (isLater) {
+        const dtInput = document.getElementById('testScheduleDateTimeInput');
+        if (dtInput && !dtInput.value) {
+          const defaultDt = new Date(Date.now() + 15 * 60000);
+          const localIso = new Date(defaultDt.getTime() - defaultDt.getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 16);
+          dtInput.value = localIso;
+        }
+      }
+      updatePublishButtonLabel();
+    };
+
+    window.publishScheduledTestNow = async function(testId, title) {
+      if (!confirm(`Make "${title}" live immediately for students?`)) return;
+      try {
+        await updateDoc(doc(db, "portal_tests", testId), {
+          scheduledAt: null,
+          createdAt: Date.now()
+        });
+        const actor = window.currentUser.role === 'admin' ? 'Master Admin' : `${window.currentUser.name} (Teacher)`;
+        await writeAuditLog(actor, "Scheduled Test Made Live", `Made "${title}" public immediately`, "ACCOUNT_ADMIN");
+      } catch (err) {
+        console.error(err);
+        alert("Could not update test schedule.");
+      }
+    };
+
+    // ==================== FULL-SIZE DP LIGHTBOX VIEWER (WITH STRICT PRIVACY CONTROL) ====================
+    function canCurrentUserViewStudentDp(targetStudentLoginId) {
+      if (!window.currentUser) return false;
+      if (isMasterAdminSession || window.currentUser.role === 'admin' || window.currentUser.role === 'teacher') {
+        return true;
+      }
+      if (window.currentUser.role === 'student' && window.currentUser.loginId === targetStudentLoginId) {
+        return true;
+      }
+      return false;
+    }
+
     window.openDpLightboxModal = function({ name, sub, roleTag, photoUrl, canChangeOwn }) {
       document.getElementById('dpLightboxName').textContent = name || 'User';
       document.getElementById('dpLightboxSub').textContent = sub || '';
@@ -1539,6 +1694,9 @@
     };
 
     window.openStudentDpByLoginId = function(studentLoginId, fallbackName, fallbackPhoto) {
+      if (!canCurrentUserViewStudentDp(studentLoginId)) {
+        return;
+      }
       const stu = studentsList.find(s => s.loginId === studentLoginId);
       const name = (stu && stu.name) || fallbackName || 'Student';
       const photo = (stu && stu.photoUrl) || fallbackPhoto || '';
@@ -1573,8 +1731,11 @@
       const test = testsList.find(t => t.id === testId);
       if (!test) return;
       document.getElementById('viewModalTestTitle').textContent = test.title;
+      const schedInfo = isTestScheduledForFuture(test)
+        ? ` • Scheduled: ${formatScheduledDateTime(test.scheduledAt)}`
+        : '';
       document.getElementById('viewModalTestMeta').textContent =
-        `${getStandardClassLabel(test.targetClass || 'All Classes')} • ${test.subject} • ${test.questions?.length || 0} Questions • ${test.duration} Mins`;
+        `${getStandardClassLabel(test.targetClass || 'All Classes')} • ${test.subject} • ${test.questions?.length || 0} Questions • ${test.duration} Mins${schedInfo}`;
 
       const qs = test.questions || [];
       document.getElementById('viewModalQuestionsBody').innerHTML = qs.length > 0
@@ -1939,8 +2100,8 @@
 
     function getTestCreatedTimestamp(testId, fallbackRows) {
       const testObj = testsList.find(t => t.id === testId);
-      if (testObj && testObj.createdAt) {
-        return Number(testObj.createdAt) || 0;
+      if (testObj) {
+        return getEffectiveTestLiveTimestamp(testObj);
       }
       if (fallbackRows && fallbackRows.length > 0) {
         return Math.max(...fallbackRows.map(r => Number(r.submittedTimestamp) || 0));
@@ -2265,7 +2426,7 @@
 
       containerEl.innerHTML = visibleClassLabels.map(clsLabel => {
         const groupTests = [...classGroupsMap[clsLabel]]
-          .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+          .sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
 
         return `
           <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
@@ -2280,23 +2441,30 @@
             </div>
 
             <div class="sm:hidden divide-y divide-slate-800/70">
-              ${groupTests.map((t, idx) => `
-                <div class="p-3 flex items-center justify-between gap-2">
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="text-xs font-bold text-white">${t.title}</span>
-                      ${idx === 0 ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Latest</span>` : ''}
+              ${groupTests.map((t, idx) => {
+                const isSched = isTestScheduledForFuture(t);
+                return `
+                  <div class="p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-bold text-white">${t.title}</span>
+                        ${isSched
+                          ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-500/25 text-amber-300 border border-amber-500/40">Scheduled</span>`
+                          : (idx === 0 ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Live</span>` : '')}
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-0.5">
+                        <span class="text-indigo-300 font-semibold">${t.subject}</span> &bull; ${t.questions?.length || 0} Qs &bull; ${t.duration} mins
+                      </div>
+                      ${isSched ? `<div class="text-[10px] text-amber-300 font-semibold mt-0.5">Public at: ${formatScheduledDateTime(t.scheduledAt)}</div>` : ''}
                     </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">
-                      <span class="text-indigo-300 font-semibold">${t.subject}</span> &bull; ${t.questions?.length || 0} Qs &bull; ${t.duration} mins
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      ${isSched ? `<button type="button" onclick="publishScheduledTestNow('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="px-2 py-1.5 rounded-lg bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">Go Live</button>` : ''}
+                      <button type="button" onclick="openViewTestModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 text-[11px] font-bold">View</button>
+                      <button type="button" onclick="deleteTest('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="px-2 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-bold">Del</button>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openViewTestModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 text-[11px] font-bold">View</button>
-                    <button type="button" onclick="deleteTest('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="px-2 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-bold">Del</button>
-                  </div>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
 
             <div class="hidden sm:block overflow-x-auto">
@@ -2305,29 +2473,39 @@
                   <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px] bg-slate-950/40">
                     <th class="py-2 px-3">Test Title</th>
                     <th class="py-2 px-3">Subject</th>
+                    <th class="py-2 px-3">Status / Schedule</th>
                     <th class="py-2 px-3">Questions</th>
                     <th class="py-2 px-3">Duration</th>
                     <th class="py-2 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/70">
-                  ${groupTests.map((t, idx) => `
-                    <tr class="hover:bg-slate-800/40 transition">
-                      <td class="py-2.5 px-3 font-bold text-white">
-                        <div class="flex items-center gap-2">
-                          <span>${t.title}</span>
-                          ${idx === 0 ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Latest</span>` : ''}
-                        </div>
-                      </td>
-                      <td class="py-2.5 px-3 text-indigo-300">${t.subject}</td>
-                      <td class="py-2.5 px-3">${t.questions?.length || 0} Qs</td>
-                      <td class="py-2.5 px-3">${t.duration} mins</td>
-                      <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
-                        <button type="button" onclick="openViewTestModal('${t.id}')" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold transition">View</button>
-                        <button type="button" onclick="deleteTest('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
-                      </td>
-                    </tr>
-                  `).join('')}
+                  ${groupTests.map((t, idx) => {
+                    const isSched = isTestScheduledForFuture(t);
+                    return `
+                      <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-2.5 px-3 font-bold text-white">
+                          <div class="flex items-center gap-2">
+                            <span>${t.title}</span>
+                            ${!isSched && idx === 0 ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Latest</span>` : ''}
+                          </div>
+                        </td>
+                        <td class="py-2.5 px-3 text-indigo-300">${t.subject}</td>
+                        <td class="py-2.5 px-3">
+                          ${isSched
+                            ? `<span class="text-[11px] font-bold text-amber-300">Scheduled: ${formatScheduledDateTime(t.scheduledAt)}</span>`
+                            : `<span class="text-[11px] font-bold text-emerald-400">Live Now</span>`}
+                        </td>
+                        <td class="py-2.5 px-3">${t.questions?.length || 0} Qs</td>
+                        <td class="py-2.5 px-3">${t.duration} mins</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
+                          ${isSched ? `<button type="button" onclick="publishScheduledTestNow('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/35 text-[11px] font-bold transition">Publish Now</button>` : ''}
+                          <button type="button" onclick="openViewTestModal('${t.id}')" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold transition">View</button>
+                          <button type="button" onclick="deleteTest('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
@@ -2431,7 +2609,6 @@
               </span>
             </div>
 
-            <!-- Mobile Card Layout (100% Fits Narrow Mobile Screens Without Clipping) -->
             <div class="sm:hidden divide-y divide-slate-800/70">
               ${groupStudents.map((s, idx) => `
                 <div class="p-2.5 flex items-center justify-between gap-2">
@@ -2455,7 +2632,6 @@
               `).join('')}
             </div>
 
-            <!-- Tablet & Desktop Table Layout -->
             <div class="hidden sm:block overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -2561,10 +2737,17 @@
       const safeLoginId = String(studentLoginId || '').replace(/'/g, "\\'");
       const safeName = String(studentName || 'Student').replace(/'/g, "\\'");
       const safeFallback = String(fallbackPhoto || '').replace(/'/g, "\\'");
-      if (photo) {
-        return `<button type="button" onclick="event.stopPropagation(); openStudentDpByLoginId('${safeLoginId}', '${safeName}', '${safeFallback}')" title="View Photo" class="w-7 h-7 rounded-full overflow-hidden border border-indigo-400/50 shrink-0 focus:outline-none"><img src="${photo}" alt="${studentName}" class="w-full h-full object-cover" /></button>`;
+
+      const canView = canCurrentUserViewStudentDp(studentLoginId);
+      const innerImg = photo
+        ? `<img src="${photo}" alt="${studentName}" class="w-full h-full object-cover" />`
+        : `${initial}`;
+
+      if (!canView) {
+        return `<span class="w-7 h-7 rounded-full ${photo ? 'overflow-hidden border border-indigo-400/50' : 'bg-indigo-600/80 text-white font-extrabold text-[11px] flex items-center justify-center'} shrink-0 select-none">${innerImg}</span>`;
       }
-      return `<button type="button" onclick="event.stopPropagation(); openStudentDpByLoginId('${safeLoginId}', '${safeName}', '')" title="View Profile" class="w-7 h-7 rounded-full bg-indigo-600/80 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 focus:outline-none">${initial}</button>`;
+
+      return `<button type="button" onclick="event.stopPropagation(); openStudentDpByLoginId('${safeLoginId}', '${safeName}', '${safeFallback}')" title="View Photo" class="w-7 h-7 rounded-full ${photo ? 'overflow-hidden border border-indigo-400/50' : 'bg-indigo-600/80 text-white font-extrabold text-[11px] flex items-center justify-center'} shrink-0 focus:outline-none">${innerImg}</button>`;
     }
 
     // ==================== STUDENT QUICK STATS COMPUTATION (CLASS-SCOPED) ====================
@@ -2882,7 +3065,7 @@
 
         onSnapshot(collection(db, "portal_tests"), (snap) => {
           testsList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+            .sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
           renderAllDashboards();
         });
 
@@ -3697,6 +3880,26 @@
         return;
       }
 
+      let scheduledAt = null;
+      if (teacherScheduleMode === 'later') {
+        const dtVal = document.getElementById('testScheduleDateTimeInput').value;
+        if (!dtVal) {
+          alert("Please select the Date and Time to schedule this test.");
+          document.getElementById('testScheduleDateTimeInput').focus();
+          return;
+        }
+        const parsedMs = new Date(dtVal).getTime();
+        if (isNaN(parsedMs)) {
+          alert("Invalid date or time selected.");
+          return;
+        }
+        if (parsedMs <= Date.now()) {
+          alert("Please choose a future date and time (or switch to 'Publish Now').");
+          return;
+        }
+        scheduledAt = parsedMs;
+      }
+
       await addDoc(collection(db, "portal_tests"), {
         title,
         targetClass,
@@ -3705,15 +3908,29 @@
         teacherId: window.currentUser.id,
         teacherName: window.currentUser.name,
         questions: draftQuestions,
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        scheduledAt
       });
 
-      await writeAuditLog(`${window.currentUser.name} (Teacher)`, "Test Published", `Title: ${title} (${targetClass} • ${selectedSubject}) | Questions: ${draftQuestions.length}`, "ACCOUNT_ADMIN");
+      const logAction = scheduledAt ? "Test Scheduled" : "Test Published";
+      const logDetail = scheduledAt
+        ? `Title: ${title} (${targetClass} • ${selectedSubject}) | Scheduled for: ${formatScheduledDateTime(scheduledAt)}`
+        : `Title: ${title} (${targetClass} • ${selectedSubject}) | Questions: ${draftQuestions.length}`;
+
+      await writeAuditLog(`${window.currentUser.name} (Teacher)`, logAction, logDetail, "ACCOUNT_ADMIN");
+
       draftQuestions = [];
       document.getElementById('testTitleInput').value = '';
       document.getElementById('testTargetClassSelect').value = '';
+      document.getElementById('testScheduleDateTimeInput').value = '';
+      setTestScheduleMode('now');
       renderDraftQuestions();
-      alert(`Test published live for ${targetClass}!`);
+
+      if (scheduledAt) {
+        alert(`Test scheduled for ${targetClass}! It will become public automatically on ${formatScheduledDateTime(scheduledAt)}.`);
+      } else {
+        alert(`Test published live for ${targetClass}!`);
+      }
     };
 
     window.deleteTest = async function(testId, title) {
@@ -3731,8 +3948,11 @@
 
     function buildStudentTestCardHtml(test, myAttempt) {
       const classTag = test.targetClass || 'All Classes';
+      const isUpcoming = !myAttempt && isTestScheduledForFuture(test);
+      const countdownStr = isUpcoming ? formatCountdownDiff(Number(test.scheduledAt) - Date.now()) : '';
+
       return `
-        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${isUpcoming ? 'border-amber-500/35' : ''}">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
               <div class="flex items-center gap-1.5">
@@ -3743,6 +3963,11 @@
             </div>
             <h4 class="text-base font-extrabold text-white">${test.title}</h4>
             <p class="text-xs text-slate-400 mt-1">By ${test.teacherName} &bull; ${test.questions?.length || 0} Questions</p>
+            ${isUpcoming ? `
+              <div class="mt-2.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-300 font-semibold">
+                Scheduled: ${formatScheduledDateTime(test.scheduledAt)}
+              </div>
+            ` : ''}
           </div>
           ${myAttempt ? `
             <div class="space-y-2">
@@ -3753,6 +3978,10 @@
                 View Answer Sheet &amp; PDF &rarr;
               </button>
             </div>
+          ` : isUpcoming ? `
+            <button type="button" disabled class="w-full py-2.5 rounded-xl bg-slate-800/90 border border-amber-500/30 text-amber-300 text-xs font-bold cursor-not-allowed">
+              Starts in ${countdownStr}
+            </button>
           ` : `
             <button onclick="startStudentExam('${test.id}')" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">
               Start Test &rarr;
@@ -3993,14 +4222,20 @@
         return;
       }
 
+      const test = testsList.find(t => t.id === testId);
+      if (!test) return;
+
+      if (isTestScheduledForFuture(test)) {
+        alert(`This test is scheduled to become public on ${formatScheduledDateTime(test.scheduledAt)}. Please wait until the scheduled time.`);
+        return;
+      }
+
       const alreadySubmitted = resultsList.find(r => r.testId === testId && r.studentLoginId === window.currentUser.loginId);
       if (alreadySubmitted) {
         viewCompletedResult(testId);
         return;
       }
 
-      const test = testsList.find(t => t.id === testId);
-      if (!test) return;
       activeExam = test;
       currentQuestionIndex = 0;
       examAnswers = {};
@@ -4525,16 +4760,22 @@
                 const classSelectOptions = CLASS_OPTIONS.map(opt =>
                   `<option value="${opt}" ${opt === currentClass ? 'selected' : ''}>${opt}</option>`
                 ).join('');
+                const isSched = isTestScheduledForFuture(test);
                 return `
                   <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 space-y-2">
                     <div class="flex items-start justify-between gap-2">
                       <div class="min-w-0 flex-1">
-                        <div class="text-xs font-bold text-white">${test.title}</div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-bold text-white">${test.title}</span>
+                          ${isSched ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-500/25 text-amber-300 border border-amber-500/40">Scheduled</span>` : ''}
+                        </div>
                         <div class="text-[11px] text-slate-400 mt-0.5">
                           <span class="text-indigo-300 font-semibold">${test.subject}</span> &bull; By ${test.teacherName} &bull; ${test.questions?.length || 0} Qs (${test.duration}m)
                         </div>
+                        ${isSched ? `<div class="text-[10px] text-amber-300 font-semibold mt-0.5">Public: ${formatScheduledDateTime(test.scheduledAt)}</div>` : ''}
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
+                        ${isSched ? `<button type="button" onclick="publishScheduledTestNow('${test.id}', '${test.title.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">Live</button>` : ''}
                         <button type="button" onclick="openViewTestModal('${test.id}')" class="px-2 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 text-[10px] font-bold">View</button>
                         <button type="button" onclick="deleteTest('${test.id}', '${test.title.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-bold">Del</button>
                       </div>
@@ -4560,9 +4801,9 @@
                     <th class="py-2.5 px-2">Test Title</th>
                     <th class="py-2.5 px-2">Target Class (Editable)</th>
                     <th class="py-2.5 px-2">Subject</th>
+                    <th class="py-2.5 px-2">Status / Schedule</th>
                     <th class="py-2.5 px-2">Created By</th>
                     <th class="py-2.5 px-2">Questions</th>
-                    <th class="py-2.5 px-2">Duration</th>
                     <th class="py-2.5 px-2 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -4572,6 +4813,7 @@
                     const classSelectOptions = CLASS_OPTIONS.map(opt =>
                       `<option value="${opt}" ${opt === currentClass ? 'selected' : ''}>${opt}</option>`
                     ).join('');
+                    const isSched = isTestScheduledForFuture(test);
                     return `
                       <tr>
                         <td class="py-2.5 px-2 font-bold text-white">${test.title}</td>
@@ -4582,10 +4824,15 @@
                           </select>
                         </td>
                         <td class="py-2.5 px-2 text-indigo-300">${test.subject}</td>
+                        <td class="py-2.5 px-2">
+                          ${isSched
+                            ? `<span class="text-[11px] font-bold text-amber-300">Scheduled: ${formatScheduledDateTime(test.scheduledAt)}</span>`
+                            : `<span class="text-[11px] font-bold text-emerald-400">Live Now</span>`}
+                        </td>
                         <td class="py-2.5 px-2 text-slate-300">${test.teacherName}</td>
-                        <td class="py-2.5 px-2">${test.questions?.length || 0} Qs</td>
-                        <td class="py-2.5 px-2">${test.duration} mins</td>
+                        <td class="py-2.5 px-2">${test.questions?.length || 0} Qs (${test.duration}m)</td>
                         <td class="py-2.5 px-2 text-right whitespace-nowrap space-x-2">
+                          ${isSched ? `<button type="button" onclick="publishScheduledTestNow('${test.id}', '${test.title.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/35 text-[11px] font-bold">Publish Now</button>` : ''}
                           <button type="button" onclick="openViewTestModal('${test.id}')" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold">View</button>
                           <button type="button" onclick="deleteTest('${test.id}', '${test.title.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 font-semibold">Delete</button>
                         </td>
@@ -4680,7 +4927,7 @@
 
         const classTests = testsList
           .filter(t => doesItemMatchStudentClass(t, window.currentUser))
-          .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+          .sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
 
         const filterSel = document.getElementById('leaderboardTestFilter');
         const currentFilter = filterSel.value;
