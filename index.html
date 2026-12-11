@@ -70,6 +70,13 @@
       filter: invert(1);
       cursor: pointer;
     }
+    .exam-no-copy {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
@@ -443,7 +450,7 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
           <div>
             <h3 class="text-base font-bold text-white">All Published Tests Across Teachers</h3>
-            <p class="text-[11px] text-slate-400">Change any test's target class anytime, publish scheduled tests early, or tap View to inspect questions.</p>
+            <p class="text-[11px] text-slate-400">Change any test's target class anytime, publish scheduled tests early, or tap View to inspect questions &amp; answer key.</p>
           </div>
           <div id="adminTestsResponsiveList"></div>
         </div>
@@ -590,7 +597,7 @@
                 <option value="ALL">All Categories</option>
                 <option value="LOGIN">Logins &amp; Logouts</option>
                 <option value="NOTICE_VIEW">Notice Board Views &amp; Time</option>
-                <option value="TEST_ACTIVITY">Tests &amp; Doubts</option>
+                <option value="TEST_ACTIVITY">Tests, Tab-Warnings &amp; Doubts</option>
                 <option value="ACCOUNT_ADMIN">Admin &amp; Account Changes</option>
               </select>
             </div>
@@ -1121,12 +1128,17 @@
         </div>
       </div>
 
-      <!-- ACTIVE EXAM RUNNER -->
-      <div id="examRunnerBox" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-5 max-w-3xl mx-auto">
+      <!-- ACTIVE EXAM RUNNER (PROTECTED WITH COPY LOCK & TAB-SWITCH MONITOR) -->
+      <div id="examRunnerBox" oncontextmenu="return false;" oncopy="return false;" oncut="return false;" class="hidden exam-no-copy glass-card rounded-2xl p-4 sm:p-6 space-y-5 max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
           <div>
-            <span id="runnerSubjectBadge" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300"></span>
-            <h2 id="runnerTestTitle" class="text-lg sm:text-xl font-extrabold text-white mt-1"></h2>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="runnerSubjectBadge" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300"></span>
+              <span id="examAntiCheatBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                Anti-Cheat Active &bull; Warnings: <span id="tabSwitchCountDisplay">0</span>/3
+              </span>
+            </div>
+            <h2 id="runnerTestTitle" class="text-lg sm:text-xl font-extrabold text-white mt-1.5"></h2>
           </div>
           <div class="flex items-center gap-3">
             <div class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-sm font-bold">
@@ -1137,6 +1149,9 @@
             </button>
           </div>
         </div>
+
+        <!-- Tab Switch Warning Alert Banner -->
+        <div id="tabSwitchWarningBanner" class="hidden p-3 rounded-xl bg-rose-500/20 border border-rose-500/50 text-xs text-rose-200 font-semibold"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="questionCounterLabel" class="text-xs font-bold text-indigo-300">Question 1 of 10</span>
@@ -1490,6 +1505,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
+      getAuth, signInAnonymously
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
       getFirestore, collection, doc, setDoc, getDoc, addDoc, deleteDoc, updateDoc, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -1501,17 +1519,18 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
     let selectedRole = 'student';
     window.currentUser = null;
     let isMasterAdminSession = false;
     let masterAdminProfile = null;
-    // Loaded strictly from Firestore (no hardcoded password in client source)
     let masterConfig = { loginId: '', password: '', photoUrl: '' };
     let teachersList = [];
     let studentsList = [];
     let testsList = [];
+    let testKeysMap = {}; // Stored in separate collection 'portal_test_keys' so students never receive answers during live exam
     let resultsList = [];
     let notesList = [];
     let noticesList = [];
@@ -1525,6 +1544,8 @@
     let examSecondsLeft = 0;
     let examStartTimestamp = 0;
     let isSubmittingExam = false;
+    let tabSwitchWarnings = 0;
+    let lastTabWarningAt = 0;
     let lastSubmissionData = null;
     let pendingOtpData = null;
     let isHandlingBack = false;
@@ -1540,7 +1561,6 @@
     let currentStudentTab = 'exams';
     let activeAdminLogSubTab = 'datewise';
 
-    // Session & Notice Board Dwell-Time Tracking State
     let currentSessionLoginAt = 0;
     let currentSessionDateKey = '';
     let activeNoticeSession = null;
@@ -1572,6 +1592,55 @@
       'Class 3',
       'Class 2'
     ];
+
+    // ==================== ANTI-CHEATING: TAB-SWITCH & COPY-PASTE PROTECTION ====================
+    async function handleExamVisibilityViolation(reasonLabel) {
+      if (!activeExam || isSubmittingExam || isMasterAdminSession) return;
+      const now = Date.now();
+      if (now - lastTabWarningAt < 1800) return; // Debounce dual blur + visibilitychange events
+      lastTabWarningAt = now;
+
+      tabSwitchWarnings++;
+      const countEl = document.getElementById('tabSwitchCountDisplay');
+      if (countEl) countEl.textContent = String(tabSwitchWarnings);
+
+      const banner = document.getElementById('tabSwitchWarningBanner');
+      if (banner) {
+        banner.textContent = `⚠️ Warning ${tabSwitchWarnings}/3: Leaving the exam screen (${reasonLabel}) is not allowed! At 3 warnings, your test will auto-submit.`;
+        banner.classList.remove('hidden');
+      }
+
+      if (window.currentUser) {
+        await writeAuditLog(
+          `${window.currentUser.name} (Student)`,
+          `Tab Switch Warning (${tabSwitchWarnings}/3)`,
+          `Left exam screen during "${activeExam.title}" (${reasonLabel})`,
+          "TEST_ACTIVITY",
+          {
+            userRole: 'student',
+            userLoginId: window.currentUser.loginId,
+            userName: window.currentUser.name
+          }
+        );
+      }
+
+      if (tabSwitchWarnings >= 3) {
+        alert("⚠️ You switched tabs or minimized the exam 3 times. Your test is being submitted automatically.");
+        submitActiveExam(true);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && activeExam) {
+        handleExamVisibilityViolation('Tab / App Switched');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (activeExam) {
+        handleExamVisibilityViolation('Window Focus Lost');
+      }
+    });
 
     // ==================== DATE & DURATION FORMATTERS ====================
     function getLocalDateKey(ts = Date.now()) {
@@ -2489,8 +2558,8 @@
         : "py-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition";
     };
 
-    // ==================== VIEW PUBLISHED TEST QUESTIONS MODAL ====================
-    window.openViewTestModal = function(testId) {
+    // ==================== VIEW PUBLISHED TEST QUESTIONS MODAL (READS FROM SEPARATE KEYS COLLECTION) ====================
+    window.openViewTestModal = async function(testId) {
       const test = testsList.find(t => t.id === testId);
       if (!test) return;
       document.getElementById('viewModalTestTitle').textContent = test.title;
@@ -2500,22 +2569,38 @@
       document.getElementById('viewModalTestMeta').textContent =
         `${getStandardClassLabel(test.targetClass || 'All Classes')} • ${test.subject} • ${test.questions?.length || 0} Questions • ${test.duration} Mins${schedInfo}`;
 
+      let answersArr = testKeysMap[testId] || null;
+      if (!answersArr) {
+        try {
+          const keySnap = await getDoc(doc(db, "portal_test_keys", testId));
+          if (keySnap.exists() && Array.isArray(keySnap.data().answers)) {
+            answersArr = keySnap.data().answers;
+            testKeysMap[testId] = answersArr;
+          }
+        } catch (e) {}
+      }
+
       const qs = test.questions || [];
       document.getElementById('viewModalQuestionsBody').innerHTML = qs.length > 0
-        ? qs.map((qItem, idx) => `
-            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-              <div class="text-xs font-bold text-white leading-relaxed">Q${idx + 1}. ${qItem.q}</div>
-              <div class="grid sm:grid-cols-2 gap-1.5 text-xs">
-                ${(qItem.options || []).map((opt, oIdx) => `
-                  <div class="px-2.5 py-1.5 rounded-lg border ${qItem.ans === oIdx
-                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200 font-bold'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-300'}">
-                    ${['A', 'B', 'C', 'D'][oIdx]}. ${opt}
-                  </div>
-                `).join('')}
+        ? qs.map((qItem, idx) => {
+            const correctOptIdx = (answersArr && answersArr[idx] !== undefined)
+              ? answersArr[idx]
+              : (qItem.ans !== undefined ? qItem.ans : 0);
+            return `
+              <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                <div class="text-xs font-bold text-white leading-relaxed">Q${idx + 1}. ${qItem.q}</div>
+                <div class="grid sm:grid-cols-2 gap-1.5 text-xs">
+                  ${(qItem.options || []).map((opt, oIdx) => `
+                    <div class="px-2.5 py-1.5 rounded-lg border ${correctOptIdx === oIdx
+                      ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200 font-bold'
+                      : 'bg-slate-950/60 border-slate-800 text-slate-300'}">
+                      ${['A', 'B', 'C', 'D'][oIdx]}. ${opt}
+                    </div>
+                  `).join('')}
+                </div>
               </div>
-            </div>
-          `).join('')
+            `;
+          }).join('')
         : `<div class="text-center py-6 text-xs text-slate-400">No questions found in this test.</div>`;
 
       document.getElementById('viewTestQuestionsModal').classList.remove('hidden');
@@ -3796,6 +3881,9 @@
     async function initPortal() {
       applyLanguageUI();
       try {
+        // Sign in anonymously first so Firestore security rules (request.auth != null) allow authenticated portal operations
+        await signInAnonymously(auth);
+
         const masterRef = doc(db, "portal_settings", "master_admin");
         const snap = await getDoc(masterRef);
         if (snap.exists()) {
@@ -3928,7 +4016,6 @@
       const passVal = document.getElementById('secretAdminPass').value.trim();
       const err = document.getElementById('secretAdminError');
 
-      // Fetch latest Master Admin record from Firestore if not yet loaded
       if (!masterConfig.loginId || !masterConfig.password) {
         try {
           const snap = await getDoc(doc(db, "portal_settings", "master_admin"));
@@ -4759,6 +4846,7 @@
       renderDraftQuestions();
     };
 
+    // ==================== PUBLISH TEST WITH SEPARATE ANSWER KEY COLLECTION ====================
     window.publishTeacherTest = async function() {
       const title = document.getElementById('testTitleInput').value.trim();
       const targetClass = document.getElementById('testTargetClassSelect').value;
@@ -4798,17 +4886,32 @@
         scheduledAt = parsedMs;
       }
 
-      await addDoc(collection(db, "portal_tests"), {
+      // Strip 'ans' from public test questions so students cannot inspect answers in browser memory during exam
+      const sanitizedQuestions = draftQuestions.map(item => ({
+        q: item.q,
+        options: item.options
+      }));
+      const answerIndices = draftQuestions.map(item => Number(item.ans) || 0);
+
+      const testDocRef = await addDoc(collection(db, "portal_tests"), {
         title,
         targetClass,
         duration,
         subject: selectedSubject,
         teacherId: window.currentUser.id,
         teacherName: window.currentUser.name,
-        questions: draftQuestions,
+        questions: sanitizedQuestions,
+        hasSeparateKey: true,
         createdAt: Date.now(),
         scheduledAt
       });
+
+      await setDoc(doc(db, "portal_test_keys", testDocRef.id), {
+        testId: testDocRef.id,
+        answers: answerIndices,
+        createdAt: Date.now()
+      });
+      testKeysMap[testDocRef.id] = answerIndices;
 
       const logAction = scheduledAt ? "Test Scheduled" : "Test Published";
       const logDetail = scheduledAt
@@ -4845,6 +4948,9 @@
       if (!confirm(`Delete test "${title}"?`)) return;
       const actor = window.currentUser.role === 'admin' ? 'Master Admin' : `${window.currentUser.name} (Teacher)`;
       await deleteDoc(doc(db, "portal_tests", testId));
+      try {
+        await deleteDoc(doc(db, "portal_test_keys", testId));
+      } catch (e) {}
       await writeAuditLog(actor, "Test Deleted", `Deleted Test: ${title}`, "ACCOUNT_ADMIN");
     };
 
@@ -5114,7 +5220,7 @@
       }
     };
 
-    // ==================== STUDENT EXAM FLOW (WITH ANTI-REFRESH PERSISTENT TIMER) ====================
+    // ==================== STUDENT EXAM FLOW (WITH ANTI-REFRESH, TAB-SWITCH & SEPARATE ANSWER KEY) ====================
     window.switchStudentTab = async function(tab, skipHistory) {
       if (currentStudentTab === 'notices' && tab !== 'notices') {
         await endNoticeBoardSession();
@@ -5174,7 +5280,6 @@
 
       await endNoticeBoardSession();
 
-      // Anti-refresh timer lock: persist start timestamp per test + student in localStorage & Firestore
       const lockStorageKey = `lakshya_exam_lock_${testId}_${window.currentUser.loginId}`;
       const totalDurationSec = (test.duration || 15) * 60;
       let startedAtMs = 0;
@@ -5211,8 +5316,13 @@
       currentQuestionIndex = 0;
       examAnswers = {};
       isSubmittingExam = false;
+      tabSwitchWarnings = 0;
+      lastTabWarningAt = 0;
       examStartTimestamp = startedAtMs;
       examSecondsLeft = Math.max(0, remainingSec);
+
+      document.getElementById('tabSwitchCountDisplay').textContent = '0';
+      document.getElementById('tabSwitchWarningBanner').classList.add('hidden');
 
       if (elapsedSinceStart < 3) {
         await writeAuditLog(
@@ -5268,7 +5378,7 @@
         reviewItems = test.questions.map((qItem) => ({
           q: qItem.q,
           options: qItem.options,
-          correctIdx: qItem.ans,
+          correctIdx: qItem.ans !== undefined ? qItem.ans : 0,
           chosenIdx: -1,
           isCorrect: false
         }));
@@ -5413,6 +5523,7 @@
       document.getElementById('examTimerDisplay').textContent = `${m}:${s}`;
     }
 
+    // ==================== SUBMIT EXAM (FETCHES SEPARATE ANSWER KEY ONLY AT SUBMISSION) ====================
     window.submitActiveExam = async function(autoSubmitted) {
       if (!activeExam || isSubmittingExam) return;
       if (!autoSubmitted && !confirm("Are you sure you want to submit your test? You can attempt each test only once.")) return;
@@ -5427,15 +5538,28 @@
 
       const currentTest = activeExam;
       const totalQ = currentTest.questions.length;
+
+      // Fetch the protected answer key from 'portal_test_keys' only at submit time (with fallback for older tests)
+      let answerKeyArray = [];
+      try {
+        const keySnap = await getDoc(doc(db, "portal_test_keys", currentTest.id));
+        if (keySnap.exists() && Array.isArray(keySnap.data().answers)) {
+          answerKeyArray = keySnap.data().answers;
+        }
+      } catch (e) {}
+
       let correctCount = 0;
       const reviewItems = currentTest.questions.map((qItem, idx) => {
         const chosen = examAnswers[idx] !== undefined ? examAnswers[idx] : -1;
-        const isCorrect = chosen === qItem.ans;
+        const verifiedCorrectIdx = (answerKeyArray[idx] !== undefined)
+          ? Number(answerKeyArray[idx])
+          : (qItem.ans !== undefined ? Number(qItem.ans) : 0);
+        const isCorrect = chosen === verifiedCorrectIdx;
         if (isCorrect) correctCount++;
         return {
           q: qItem.q,
           options: qItem.options,
-          correctIdx: qItem.ans,
+          correctIdx: verifiedCorrectIdx,
           chosenIdx: chosen,
           isCorrect
         };
@@ -5462,23 +5586,24 @@
         accuracy,
         elapsedSec,
         timeFormatted,
+        tabSwitchWarnings,
         reviewItems,
         submittedTimestamp: Date.now(),
         submittedAt: new Date().toLocaleString('en-IN')
       };
 
       try {
-        // Deterministic document ID guarantees only 1 record per student per test
         const deterministicId = `${currentTest.id}_${window.currentUser.loginId}`;
         await setDoc(doc(db, "portal_results", deterministicId), submissionPayload);
         try {
           localStorage.removeItem(`lakshya_exam_lock_${currentTest.id}_${window.currentUser.loginId}`);
         } catch (e) {}
 
+        const warnTag = tabSwitchWarnings > 0 ? ` • Tab Warnings: ${tabSwitchWarnings}/3` : '';
         await writeAuditLog(
           `${window.currentUser.name} (Student)`,
           "Test Submitted",
-          `Completed "${currentTest.title}" (${currentTest.subject}) • Score: ${correctCount}/${totalQ} (${accuracy}%) • Time: ${timeFormatted}`,
+          `Completed "${currentTest.title}" (${currentTest.subject}) • Score: ${correctCount}/${totalQ} (${accuracy}%) • Time: ${timeFormatted}${warnTag}`,
           "TEST_ACTIVITY",
           {
             userRole: 'student',
@@ -6220,7 +6345,6 @@
         renderStudentNoticesView(currentStudentTab === 'notices');
         renderStudentDoubtsView();
 
-        // Populate leaderboard test filter ONLY with tests this student has actually attempted
         const myAttemptedTestIds = new Set(
           resultsList.filter(r => r.studentLoginId === window.currentUser.loginId).map(r => r.testId)
         );
