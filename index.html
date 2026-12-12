@@ -3374,18 +3374,18 @@
       renderAllDashboards();
     };
 
-    function renderClassWiseStudentsUI({ students, isAdminView, activeFilter, onFilterFnName, pillsContainerId, groupedContainerId, searchQuery }) {
+    function renderClassWiseStudentsUI({ students, isAdminView, activeFilter, onFilterFnName, pillsContainerId, groupedContainerId, searchText }) {
       const pillsEl = document.getElementById(pillsContainerId);
       const containerEl = document.getElementById(groupedContainerId);
       if (!pillsEl || !containerEl) return;
 
-      const query = (searchQuery || '').trim().toLowerCase();
-      const searchedStudents = query
+      const needle = (searchText || '').trim().toLowerCase();
+      const searchedStudents = needle
         ? students.filter(s =>
-            (s.name || '').toLowerCase().includes(query) ||
-            (s.mobile || '').toLowerCase().includes(query) ||
-            (s.loginId || '').toLowerCase().includes(query) ||
-            (s.studentClass || '').toLowerCase().includes(query)
+            (s.name || '').toLowerCase().includes(needle) ||
+            (s.mobile || '').toLowerCase().includes(needle) ||
+            (s.loginId || '').toLowerCase().includes(needle) ||
+            (s.studentClass || '').toLowerCase().includes(needle)
           )
         : students;
 
@@ -6115,7 +6115,7 @@
         onFilterFnName: 'setAdminStudentClassFilter',
         pillsContainerId: 'adminStudentClassPills',
         groupedContainerId: 'adminStudentsGroupedContainer',
-        searchQuery: adminSearchVal
+        searchText: adminSearchVal
       });
 
       const adminTestsContainer = document.getElementById('adminTestsResponsiveList');
@@ -6256,7 +6256,7 @@
           onFilterFnName: 'setTeacherStudentClassFilter',
           pillsContainerId: 'teacherStudentClassPills',
           groupedContainerId: 'teacherStudentsGroupedContainer',
-          searchQuery: teacherSearchVal
+          searchText: teacherSearchVal
         });
 
         const myNotices = isMasterAdminSession ? noticesList : noticesList.filter(n => n.authorId === window.currentUser.id);
