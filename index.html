@@ -81,7 +81,6 @@
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
 
-  <!-- Hidden File Input for Profile DP Upload -->
   <input type="file" id="dpUploadInput" accept="image/*" onchange="handleProfileDpUpload(event)" class="hidden" />
 
   <!-- ==================== SLIDE-OUT MENU DRAWER ==================== -->
@@ -105,7 +104,6 @@
         <button onclick="closeSideMenu()" class="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
 
-      <!-- Profile Card inside Drawer with DP Zoom & Upload -->
       <div class="p-4 mx-3 mt-3.5 rounded-2xl bg-gradient-to-br from-indigo-950/70 to-slate-900 border border-indigo-500/25">
         <div class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-indigo-500/20">
           <span id="drawerProfileTitle" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Profile</span>
@@ -138,7 +136,6 @@
           </div>
         </div>
 
-        <!-- Extra ID, Mobile & Secret PIN Info -->
         <div id="drawerUserMetaBox" class="mt-3 pt-2.5 border-t border-indigo-500/20 grid grid-cols-3 gap-1.5 text-[10px]">
           <div class="bg-slate-950/60 px-2 py-1.5 rounded-lg border border-slate-800/80 min-w-0">
             <div class="text-slate-400 uppercase font-semibold text-[9px]">Login ID</div>
@@ -155,7 +152,6 @@
         </div>
       </div>
 
-      <!-- Student Quick Stats Strip (Visible for Students) -->
       <div id="drawerStudentStatsStrip" class="hidden mx-3 mt-2.5 p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 grid grid-cols-3 gap-1.5 text-center">
         <div class="p-1.5 rounded-xl bg-slate-950/70">
           <div id="statStripTests" class="text-sm font-extrabold text-white">0</div>
@@ -171,13 +167,10 @@
         </div>
       </div>
 
-      <!-- Dynamic Role Menu Links -->
       <nav id="drawerMenuLinks" class="p-3 mt-1 space-y-1.5"></nav>
     </div>
 
-    <!-- Drawer Footer Actions -->
     <div class="p-3.5 border-t border-slate-800/90 space-y-2">
-      <!-- Language Switcher (English / हिंदी) -->
       <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
         <span id="langSwitchLabel" class="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -236,10 +229,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <div id="syncStatus" class="hidden items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Live Synced</span>
-        </div>
+        <button id="manualRefreshBtn" type="button" onclick="refreshPortalData(true)" title="Sync Latest Data" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="syncStatusLabel">Sync</span>
+        </button>
 
         <button id="secretAdminBtn" onclick="openAdminModal()" aria-label="System Access" class="p-2 rounded-lg text-slate-600 hover:text-slate-400 transition opacity-35 hover:opacity-90">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -258,7 +251,15 @@
     </div>
   </header>
 
-  <!-- MASTER ADMIN ROLE PREVIEW SWITCHER BAR (VISIBLE ONLY TO MASTER ADMIN) -->
+  <!-- QUOTA / STATUS BANNER -->
+  <div id="portalStatusBanner" class="hidden bg-amber-500/15 border-b border-amber-500/35 px-3.5 py-2">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 text-[11px] text-amber-200 font-semibold">
+      <span id="portalStatusBannerText">Firestore daily limit reached; local/saved data is shown.</span>
+      <button type="button" onclick="document.getElementById('portalStatusBanner').classList.add('hidden')" class="text-amber-300 hover:text-white font-bold">&times;</button>
+    </div>
+  </div>
+
+  <!-- MASTER ADMIN ROLE PREVIEW SWITCHER BAR -->
   <div id="adminRolePreviewBar" class="hidden bg-amber-500/10 border-b border-amber-500/30 px-3.5 py-2">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-[11px] font-extrabold text-amber-300">
@@ -375,12 +376,11 @@
           <div id="adminStatTests" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
         </div>
         <div class="glass-card rounded-2xl p-4 min-w-0">
-          <div class="text-xs text-slate-400 font-medium">Total Submissions</div>
+          <div class="text-xs text-slate-400 font-medium">Recent Submissions</div>
           <div id="adminStatSubs" class="text-2xl font-extrabold text-amber-400 mt-1">0</div>
         </div>
       </div>
 
-      <!-- ADMIN TAB 1: MANAGE TEACHERS -->
       <div id="adminPanel-teachers" class="grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
           <h3 class="text-base font-bold text-white mb-1">Add Teacher</h3>
@@ -403,7 +403,6 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 2: MANAGE STUDENTS (CLASS-WISE SEPARATED) -->
       <div id="adminPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
           <h3 class="text-base font-bold text-white mb-1">Add Verified Student</h3>
@@ -445,7 +444,6 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 3: ALL TESTS & CLASS-WISE LEADERBOARD -->
       <div id="adminPanel-tests" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
           <div>
@@ -455,7 +453,6 @@
           <div id="adminTestsResponsiveList"></div>
         </div>
 
-        <!-- CLASS-WISE SEPARATED LEADERBOARD FOR MASTER ADMIN -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div>
             <h3 class="text-base font-bold text-white">Class-Wise Leaderboard &amp; Submissions Monitor</h3>
@@ -466,7 +463,6 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 4: NOTES & NOTICES MANAGEMENT -->
       <div id="adminPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
@@ -547,7 +543,6 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 5: STUDENT DOUBTS & Q&A -->
       <div id="adminPanel-doubts" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -563,7 +558,6 @@
         <div id="adminDoubtsList" class="space-y-3"></div>
       </div>
 
-      <!-- ADMIN TAB 6: DATE-WISE ACTIVITY LOGS, DAILY TIME & INDIVIDUAL USER ANALYTICS -->
       <div id="adminPanel-logs" class="hidden space-y-4 min-w-0">
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -585,7 +579,6 @@
             </button>
           </div>
 
-          <!-- SUB-TAB A: DATE-WISE SEPARATED ACTIVITY FEED -->
           <div id="adminLogSubPanel-datewise" class="space-y-4">
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center gap-1.5">
@@ -604,7 +597,6 @@
             <div id="adminLogsResponsiveList" class="space-y-4"></div>
           </div>
 
-          <!-- SUB-TAB B: DAILY LOGIN COUNT & ACTIVE TIME SPENT -->
           <div id="adminLogSubPanel-daily" class="hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
               <div class="flex items-center gap-2">
@@ -620,7 +612,6 @@
             <div id="dailyUserUsageContainer" class="space-y-2.5"></div>
           </div>
 
-          <!-- SUB-TAB C: SPECIFIC STUDENT / TEACHER COMPLETE ANALYSIS -->
           <div id="adminLogSubPanel-user" class="hidden space-y-4">
             <div class="grid sm:grid-cols-2 gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
               <div>
@@ -640,7 +631,6 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 7: CHANGE MASTER ADMIN CREDENTIALS -->
       <div id="adminPanel-settings" class="hidden max-w-md glass-card rounded-2xl p-6">
         <h3 class="text-base font-bold text-white mb-1">Update Master Admin Credentials</h3>
         <p class="text-xs text-slate-400 mb-4">Manually change your Master Login ID and Password anytime.</p>
@@ -660,7 +650,6 @@
 
     <!-- ==================== 3. SUBJECT TEACHER DASHBOARD ==================== -->
     <section id="teacherView" class="hidden space-y-6">
-      <!-- TEACHER TAB 1: CREATE TEST -->
       <div id="teacherPanel-create" class="grid lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 data-i18n="tBuildTitle" class="text-base font-bold text-white">Build Subject Test</h3>
@@ -706,7 +695,6 @@
               <input type="number" id="testDurationInput" value="15" min="1" max="180" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             </div>
 
-            <!-- TEST PUBLISH / SCHEDULE DATE & TIME CONTROL -->
             <div class="p-3 rounded-xl bg-slate-900/80 border border-indigo-500/25 space-y-2.5">
               <div class="flex items-center justify-between">
                 <span data-i18n="tScheduleModeLbl" class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Publish Timing</span>
@@ -801,7 +789,6 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 2: MANAGE MY STUDENTS (CLASS-WISE SEPARATED) -->
       <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
           <h3 data-i18n="tAddStudentTitle" class="text-base font-bold text-white mb-1">Add My Student</h3>
@@ -843,7 +830,6 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 3: NOTES & NOTICES -->
       <div id="teacherPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 data-i18n="tPostNoticeTitle" class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
@@ -926,7 +912,6 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 4: MY TESTS & MY LIVE LEADERBOARD (CLASS-WISE SEPARATED) -->
       <div id="teacherPanel-results" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div>
@@ -947,7 +932,6 @@
         </div>
       </div>
 
-      <!-- TEACHER TAB 5: STUDENT DOUBTS & Q&A -->
       <div id="teacherPanel-doubts" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -966,7 +950,6 @@
 
     <!-- ==================== 4. STUDENT DASHBOARD ==================== -->
     <section id="studentView" class="hidden space-y-5">
-      <!-- STUDENT TAB 1: EXAMS VIEW -->
       <div id="studentPanel-exams" class="space-y-5">
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -993,7 +976,6 @@
           <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full"></div>
         </div>
 
-        <!-- Pending / Scheduled / Available Tests -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 data-i18n="availableTests" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Available &amp; Scheduled Tests</h3>
@@ -1002,7 +984,6 @@
           <div id="studentPendingExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- Completed Tests -->
         <div id="studentCompletedSection" class="hidden space-y-3 pt-3 border-t border-slate-800/80">
           <div class="flex items-center justify-between">
             <h3 data-i18n="completedTests" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Completed Tests &amp; Answer Keys</h3>
@@ -1012,7 +993,6 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 2: MY RESULTS & TEST HISTORY -->
       <div id="studentPanel-myresults" class="hidden space-y-4">
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -1033,7 +1013,6 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 3: STUDY MATERIAL & NOTES -->
       <div id="studentPanel-notes" class="hidden space-y-4">
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="mb-4">
@@ -1044,7 +1023,6 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 4: NOTICE BOARD & UPCOMING TESTS -->
       <div id="studentPanel-notices" class="hidden space-y-4">
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="mb-4">
@@ -1055,7 +1033,6 @@
         </div>
       </div>
 
-      <!-- STUDENT TAB 5: LIVE LEADERBOARD (ONLY FOR TESTS ATTEMPTED BY THIS STUDENT) -->
       <div id="studentPanel-leaderboard" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -1070,7 +1047,6 @@
         <div id="studentLeaderboardResponsiveContainer"></div>
       </div>
 
-      <!-- STUDENT TAB 6: ASK SUBJECT TEACHER DOUBT (TEACHERS ONLY IN DROPDOWN) -->
       <div id="studentPanel-doubts" class="hidden grid lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 h-fit space-y-4">
           <div>
@@ -1128,7 +1104,7 @@
         </div>
       </div>
 
-      <!-- ACTIVE EXAM RUNNER (PROTECTED WITH COPY LOCK & TAB-SWITCH MONITOR) -->
+      <!-- ACTIVE EXAM RUNNER -->
       <div id="examRunnerBox" oncontextmenu="return false;" oncopy="return false;" oncut="return false;" class="hidden exam-no-copy glass-card rounded-2xl p-4 sm:p-6 space-y-5 max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
           <div>
@@ -1150,7 +1126,6 @@
           </div>
         </div>
 
-        <!-- Tab Switch Warning Alert Banner -->
         <div id="tabSwitchWarningBanner" class="hidden p-3 rounded-xl bg-rose-500/20 border border-rose-500/50 text-xs text-rose-200 font-semibold"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1231,7 +1206,7 @@
     <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
 
-  <!-- ==================== NOTICE READERS MODAL (FOR TEACHER & ADMIN) ==================== -->
+  <!-- ==================== NOTICE READERS MODAL ==================== -->
   <div id="noticeReadersModal" onclick="if(event.target===this) closeNoticeReadersModal()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[82vh] flex flex-col">
       <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3 shrink-0">
@@ -1501,14 +1476,12 @@
     </div>
   </div>
 
-  <!-- FIREBASE & APPLICATION LOGIC -->
+  <!-- FIREBASE & LIMITED RESULTS LISTENER APPLICATION LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getAuth, signInAnonymously
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, setDoc, getDoc, addDoc, deleteDoc, updateDoc, onSnapshot
+      getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot, query, orderBy, limit
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1530,7 +1503,7 @@
     let teachersList = [];
     let studentsList = [];
     let testsList = [];
-    let testKeysMap = {}; // Stored in separate collection 'portal_test_keys' so students never receive answers during live exam
+    let testKeysMap = {};
     let resultsList = [];
     let notesList = [];
     let noticesList = [];
@@ -1560,6 +1533,8 @@
     let currentLang = localStorage.getItem('lakshya_lang') || 'en';
     let currentStudentTab = 'exams';
     let activeAdminLogSubTab = 'datewise';
+    let quotaAlertShown = false;
+    let resultsListenerStarted = false;
 
     let currentSessionLoginAt = 0;
     let currentSessionDateKey = '';
@@ -1593,11 +1568,29 @@
       'Class 2'
     ];
 
+    function handleFirestoreError(err, fallbackMsg) {
+      const code = String(err?.code || '').toLowerCase();
+      const msg = String(err?.message || '').toLowerCase();
+      if (code.includes('resource-exhausted') || msg.includes('quota') || msg.includes('resource exhausted')) {
+        if (!quotaAlertShown) {
+          quotaAlertShown = true;
+          const banner = document.getElementById('portalStatusBanner');
+          const txt = document.getElementById('portalStatusBannerText');
+          if (banner && txt) {
+            txt.textContent = fallbackMsg || "Firestore daily free quota reached for today. Your active exam/data stays safe; full cloud sync resumes after daily quota reset.";
+            banner.classList.remove('hidden');
+          }
+        }
+        return true;
+      }
+      return false;
+    }
+
     // ==================== ANTI-CHEATING: TAB-SWITCH & COPY-PASTE PROTECTION ====================
     async function handleExamVisibilityViolation(reasonLabel) {
       if (!activeExam || isSubmittingExam || isMasterAdminSession) return;
       const now = Date.now();
-      if (now - lastTabWarningAt < 1800) return; // Debounce dual blur + visibilitychange events
+      if (now - lastTabWarningAt < 1800) return;
       lastTabWarningAt = now;
 
       tabSwitchWarnings++;
@@ -1865,7 +1858,7 @@
       updatePublishButtonLabel();
     }
 
-    // ==================== NOTICE BOARD DWELL-TIME & READ RECEIPT TRACKING ====================
+    // ==================== NOTICE BOARD SEEN + STAY TIME TRACKING ====================
     function beginNoticeBoardSession(studentObj, matchedNotices) {
       if (!studentObj || studentObj.role !== 'student' || isMasterAdminSession) return;
       if (activeNoticeSession) return;
@@ -1891,32 +1884,32 @@
       const durStr = formatDurationSeconds(durationSec);
       const readQuality = durationSec < 4 ? 'Quick Exit (<4s)' : 'Read Properly';
 
-      for (const nId of sess.noticeIds) {
-        const noticeObj = noticesList.find(n => n.id === nId);
-        if (!noticeObj) continue;
-        const existingReaders = Array.isArray(noticeObj.readReceipts) ? [...noticeObj.readReceipts] : [];
-        const prevIdx = existingReaders.findIndex(r => r.studentLoginId === sess.studentLoginId);
-        const receiptEntry = {
-          studentName: sess.studentName,
-          studentLoginId: sess.studentLoginId,
-          studentClass: sess.studentClass,
-          openedAt: sess.openedAt,
-          closedAt,
-          openTimeStr,
-          closeTimeStr,
-          durationSec: prevIdx >= 0 ? (Number(existingReaders[prevIdx].durationSec || 0) + durationSec) : durationSec,
-          lastDurationSec: durationSec,
-          readAtStr: new Date(sess.openedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ` (${openTimeStr} - ${closeTimeStr})`
-        };
-        if (prevIdx >= 0) {
-          existingReaders[prevIdx] = receiptEntry;
-        } else {
-          existingReaders.push(receiptEntry);
-        }
-        try {
-          await updateDoc(doc(db, "portal_notices", nId), { readReceipts: existingReaders });
-        } catch (err) {
-          console.error(err);
+      const latestNoticeId = sess.noticeIds[0];
+      if (latestNoticeId) {
+        const noticeObj = noticesList.find(n => n.id === latestNoticeId);
+        if (noticeObj) {
+          const existingReaders = Array.isArray(noticeObj.readReceipts) ? [...noticeObj.readReceipts] : [];
+          const prevIdx = existingReaders.findIndex(r => r.studentLoginId === sess.studentLoginId);
+          const receiptEntry = {
+            studentName: sess.studentName,
+            studentLoginId: sess.studentLoginId,
+            studentClass: sess.studentClass,
+            openedAt: sess.openedAt,
+            closedAt,
+            openTimeStr,
+            closeTimeStr,
+            durationSec: prevIdx >= 0 ? (Number(existingReaders[prevIdx].durationSec || 0) + durationSec) : durationSec,
+            lastDurationSec: durationSec,
+            readAtStr: new Date(sess.openedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ` (${openTimeStr} - ${closeTimeStr})`
+          };
+          if (prevIdx >= 0) existingReaders[prevIdx] = receiptEntry;
+          else existingReaders.push(receiptEntry);
+          noticeObj.readReceipts = existingReaders;
+          try {
+            await updateDoc(doc(db, "portal_notices", latestNoticeId), { readReceipts: existingReaders });
+          } catch (err) {
+            handleFirestoreError(err);
+          }
         }
       }
 
@@ -1978,7 +1971,7 @@
       document.getElementById('noticeReadersModal').classList.add('hidden');
     };
 
-    // ==================== UNREAD NOTICE & DOUBT TRACKING (PER STUDENT) ====================
+    // ==================== UNREAD NOTICE & DOUBT TRACKING ====================
     function getSeenNoticeIdsSet(studentLoginId) {
       if (!studentLoginId) return new Set();
       try {
@@ -2078,7 +2071,7 @@
       }
     }
 
-    // ==================== STUDENT DOUBT / Q&A SYSTEM (TEACHERS ONLY IN DROPDOWN) ====================
+    // ==================== STUDENT DOUBT / Q&A SYSTEM ====================
     window.syncStudentDoubtTeacherOptions = function() {
       const sel = document.getElementById('studentDoubtTeacher');
       if (!sel) return;
@@ -2119,9 +2112,7 @@
       switchStudentTab('doubts');
       setTimeout(() => {
         const subjSel = document.getElementById('studentDoubtSubject');
-        if (subjSel && sub.subject) {
-          subjSel.value = sub.subject;
-        }
+        if (subjSel && sub.subject) subjSel.value = sub.subject;
         syncStudentDoubtTeacherOptions();
 
         const teacherSel = document.getElementById('studentDoubtTeacher');
@@ -2169,7 +2160,7 @@
         btn.disabled = true;
         btn.textContent = "Sending...";
 
-        await addDoc(collection(db, "portal_doubts"), {
+        const docRef = await addDoc(collection(db, "portal_doubts"), {
           studentName: window.currentUser.name,
           studentLoginId: window.currentUser.loginId,
           studentClass: window.currentUser.studentClass || 'All Classes',
@@ -2186,23 +2177,31 @@
             ' • ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
         });
 
-        await writeAuditLog(
-          `${window.currentUser.name} (Student)`,
-          "Doubt Asked",
-          `Asked ${teacherName} (${subject}): ${questionText.slice(0, 70)}`,
-          "TEST_ACTIVITY",
-          {
-            userRole: 'student',
-            userLoginId: window.currentUser.loginId,
-            userName: window.currentUser.name
-          }
-        );
+        doubtsList.unshift({
+          id: docRef.id,
+          studentName: window.currentUser.name,
+          studentLoginId: window.currentUser.loginId,
+          studentClass: window.currentUser.studentClass || 'All Classes',
+          subject,
+          teacherId,
+          teacherName,
+          testTitle,
+          questionText,
+          replyText: '',
+          repliedBy: '',
+          repliedAt: null,
+          createdAt: Date.now(),
+          dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
+            ' • ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+        });
 
         document.getElementById('studentDoubtQuestion').value = '';
+        renderStudentDoubtsView();
         alert(`Your question has been sent to ${teacherName}!`);
       } catch (err) {
         console.error(err);
-        alert("Failed to send question. Please try again.");
+        handleFirestoreError(err);
+        alert("Failed to send question. Please check quota/connection and try again.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Send Question to Teacher →";
@@ -2268,27 +2267,33 @@
         return;
       }
       const responderName = window.currentUser.role === 'admin' ? 'Master Admin' : window.currentUser.name;
-      await updateDoc(doc(db, "portal_doubts", doubtId), {
-        replyText,
-        repliedBy: responderName,
-        repliedAt: Date.now()
-      });
-      await writeAuditLog(
-        responderName,
-        "Doubt Answered",
-        `Replied to student doubt: ${replyText.slice(0, 60)}`,
-        "TEST_ACTIVITY",
-        {
-          userRole: window.currentUser.role,
-          userLoginId: window.currentUser.loginId,
-          userName: responderName
+      const repliedAt = Date.now();
+      try {
+        await updateDoc(doc(db, "portal_doubts", doubtId), {
+          replyText,
+          repliedBy: responderName,
+          repliedAt
+        });
+        const item = doubtsList.find(d => d.id === doubtId);
+        if (item) {
+          item.replyText = replyText;
+          item.repliedBy = responderName;
+          item.repliedAt = repliedAt;
         }
-      );
+        renderAdminDoubtsPanel();
+        renderTeacherDoubtsPanel();
+      } catch (err) {
+        handleFirestoreError(err);
+        alert("Could not save reply.");
+      }
     };
 
     window.deleteStudentDoubt = async function(doubtId) {
       if (!confirm("Delete this doubt thread?")) return;
       await deleteDoc(doc(db, "portal_doubts", doubtId));
+      doubtsList = doubtsList.filter(d => d.id !== doubtId);
+      renderAdminDoubtsPanel();
+      renderTeacherDoubtsPanel();
     };
 
     function buildDoubtCardForStaff(d, inputPrefix) {
@@ -2368,7 +2373,7 @@
       listEl.innerHTML = filtered.map(d => buildDoubtCardForStaff(d, 'admin')).join('');
     };
 
-    // ==================== TEST SCHEDULING HELPERS & LIVE AUTO-UNLOCK TICKER ====================
+    // ==================== TEST SCHEDULING HELPERS ====================
     function getEffectiveTestLiveTimestamp(testObj) {
       if (!testObj) return 0;
       if (testObj.scheduledAt && Number(testObj.scheduledAt) > 0) {
@@ -2462,15 +2467,14 @@
           scheduledAt: null,
           createdAt: Date.now()
         });
-        const actor = window.currentUser.role === 'admin' ? 'Master Admin' : `${window.currentUser.name} (Teacher)`;
-        await writeAuditLog(actor, "Scheduled Test Made Live", `Made "${title}" public immediately`, "ACCOUNT_ADMIN");
+        await fetchNonRealtimeCollections();
       } catch (err) {
-        console.error(err);
+        handleFirestoreError(err);
         alert("Could not update test schedule.");
       }
     };
 
-    // ==================== FULL-SIZE DP LIGHTBOX VIEWER (WITH STRICT PRIVACY CONTROL) ====================
+    // ==================== FULL-SIZE DP LIGHTBOX VIEWER ====================
     function canCurrentUserViewStudentDp(targetStudentLoginId) {
       if (!window.currentUser) return false;
       if (isMasterAdminSession || window.currentUser.role === 'admin' || window.currentUser.role === 'teacher') {
@@ -2526,9 +2530,7 @@
     };
 
     window.openStudentDpByLoginId = function(studentLoginId, fallbackName, fallbackPhoto) {
-      if (!canCurrentUserViewStudentDp(studentLoginId)) {
-        return;
-      }
+      if (!canCurrentUserViewStudentDp(studentLoginId)) return;
       const stu = studentsList.find(s => s.loginId === studentLoginId);
       const name = (stu && stu.name) || fallbackName || 'Student';
       const photo = (stu && stu.photoUrl) || fallbackPhoto || '';
@@ -2543,7 +2545,6 @@
       });
     };
 
-    // ==================== TEACHER INPUT MODE SWITCHER (PASTE VS UPLOAD) ====================
     window.switchTeacherInputMode = function(mode) {
       const isPaste = mode === 'paste';
       document.getElementById('teacherInputMode-paste').classList.toggle('hidden', !isPaste);
@@ -2558,7 +2559,6 @@
         : "py-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition";
     };
 
-    // ==================== VIEW PUBLISHED TEST QUESTIONS MODAL (READS FROM SEPARATE KEYS COLLECTION) ====================
     window.openViewTestModal = async function(testId) {
       const test = testsList.find(t => t.id === testId);
       if (!test) return;
@@ -2778,12 +2778,6 @@
         } else {
           const collName = u.role === 'teacher' ? 'portal_teachers' : 'portal_students';
           await updateDoc(doc(db, collName, u.id), { photoUrl: compressedDataUrl });
-          if (u.role === 'student') {
-            const myResults = resultsList.filter(r => r.studentLoginId === u.loginId);
-            for (const r of myResults) {
-              await updateDoc(doc(db, "portal_results", r.id), { studentPhotoUrl: compressedDataUrl });
-            }
-          }
         }
 
         window.currentUser.photoUrl = compressedDataUrl;
@@ -2792,6 +2786,7 @@
         renderAllDashboards();
       } catch (err) {
         console.error(err);
+        handleFirestoreError(err);
         alert("Could not save profile photo. Please try again.");
       } finally {
         saveBtn.disabled = false;
@@ -2959,7 +2954,6 @@
       return 0;
     }
 
-    // ==================== MASTER ADMIN: UPDATE TEST TARGET CLASS & REMOVE LEADERBOARD ENTRY ====================
     window.adminChangeTestClass = async function(testId, newTargetClass) {
       if (!isMasterAdminSession) return;
       const testObj = testsList.find(t => t.id === testId);
@@ -2968,17 +2962,12 @@
       if (oldClass === newTargetClass) return;
 
       try {
-        await updateDoc(doc(db, "portal_tests", testId), {
-          targetClass: newTargetClass
-        });
-        await writeAuditLog(
-          "Master Admin",
-          "Test Class Updated",
-          `Test "${testObj.title}" changed from "${oldClass}" to "${newTargetClass}"`,
-          "ACCOUNT_ADMIN"
-        );
+        await updateDoc(doc(db, "portal_tests", testId), { targetClass: newTargetClass });
+        testObj.targetClass = newTargetClass;
+        renderAllDashboards();
       } catch (err) {
         console.error(err);
+        handleFirestoreError(err);
         alert("Failed to update test class. Please try again.");
       }
     };
@@ -2988,19 +2977,16 @@
       if (!confirm(`Remove "${studentName}" from the leaderboard of "${testTitle}"?`)) return;
       try {
         await deleteDoc(doc(db, "portal_results", resultId));
-        await writeAuditLog(
-          "Master Admin",
-          "Removed from Leaderboard",
-          `Removed ${studentName} from "${testTitle}" leaderboard`,
-          "ACCOUNT_ADMIN"
-        );
+        resultsList = resultsList.filter(r => r.id !== resultId);
+        renderAllDashboards();
       } catch (err) {
         console.error(err);
+        handleFirestoreError(err);
         alert("Failed to remove student entry from leaderboard.");
       }
     };
 
-    // ==================== SHARED CLASS-WISE LEADERBOARD RENDERER (MOBILE + DESKTOP COMPATIBLE) ====================
+    // ==================== SHARED CLASS-WISE LEADERBOARD RENDERER ====================
     function renderClassWiseGroupedLeaderboard({ rowsSource, activeClassFilter, onFilterFnName, pillsContainerId, groupedContainerId, showAdminRemoveBtn, emptyMessage }) {
       const pillsEl = document.getElementById(pillsContainerId);
       const containerEl = document.getElementById(groupedContainerId);
@@ -3009,9 +2995,7 @@
       const uniqueMap = new Map();
       rowsSource.forEach(row => {
         const key = `${row.studentLoginId}_${row.testId}`;
-        if (!uniqueMap.has(key)) {
-          uniqueMap.set(key, row);
-        }
+        if (!uniqueMap.has(key)) uniqueMap.set(key, row);
       });
       const dedupedAll = Array.from(uniqueMap.values());
 
@@ -3217,7 +3201,6 @@
       });
     }
 
-    // ==================== TEACHER CLASS-WISE PUBLISHED TESTS & LEADERBOARD ====================
     window.setTeacherMyTestsClassFilter = function(clsLabel) {
       selectedTeacherMyTestsClassFilter = clsLabel;
       renderAllDashboards();
@@ -3381,7 +3364,6 @@
       });
     };
 
-    // ==================== CLASS-WISE GROUPED STUDENTS RENDERER (WITH SECRET PIN DISPLAY) ====================
     window.setAdminStudentClassFilter = function(clsLabel) {
       selectedAdminStudentClassFilter = clsLabel;
       renderAllDashboards();
@@ -3570,12 +3552,6 @@
       } else {
         const collName = u.role === 'teacher' ? 'portal_teachers' : 'portal_students';
         await updateDoc(doc(db, collName, u.id), { photoUrl: '' });
-        if (u.role === 'student') {
-          const myResults = resultsList.filter(r => r.studentLoginId === u.loginId);
-          for (const r of myResults) {
-            await updateDoc(doc(db, "portal_results", r.id), { studentPhotoUrl: '' });
-          }
-        }
       }
       window.currentUser.photoUrl = '';
       syncAvatarUI();
@@ -3602,7 +3578,6 @@
       return `<button type="button" onclick="event.stopPropagation(); openStudentDpByLoginId('${safeLoginId}', '${safeName}', '${safeFallback}')" title="View Photo" class="w-7 h-7 rounded-full ${photo ? 'overflow-hidden border border-indigo-400/50' : 'bg-indigo-600/80 text-white font-extrabold text-[11px] flex items-center justify-center'} shrink-0 focus:outline-none">${innerImg}</button>`;
     }
 
-    // ==================== STUDENT QUICK STATS COMPUTATION (CLASS-SCOPED) ====================
     function computeStudentStats(studentObj) {
       if (!studentObj) return { count: 0, avgAccuracy: 0, rank: '-' };
       const mySubs = resultsList.filter(r => r.studentLoginId === studentObj.loginId);
@@ -3629,7 +3604,6 @@
       return { count, avgAccuracy, rank };
     }
 
-    // ==================== SIDE DRAWER & BOTTOM NAV CONTROLLER ====================
     window.openSideMenu = function() {
       if (!window.currentUser) return;
       document.getElementById('sideMenuBackdrop').classList.remove('hidden');
@@ -3772,7 +3746,6 @@
       }).join('');
     }
 
-    // ==================== BROWSER / DEVICE BACK-BUTTON HANDLER ====================
     function pushNavState(stateObj) {
       if (isHandlingBack) return;
       try {
@@ -3878,92 +3851,105 @@
       }
     });
 
+    // ==================== LIMITED ONSNAPSHOT ON portal_results + GETDOCS ON OTHERS ====================
+    async function safeGetDocs(qRef) {
+      const snap = await getDocs(qRef);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+
+    function startLimitedResultsListener() {
+      if (resultsListenerStarted) return;
+      resultsListenerStarted = true;
+      onSnapshot(
+        query(collection(db, "portal_results"), orderBy("submittedTimestamp", "desc"), limit(100)),
+        (snap) => {
+          resultsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAllDashboards();
+        },
+        (err) => {
+          handleFirestoreError(err);
+        }
+      );
+    }
+
+    async function fetchAccountsAndConfig() {
+      try {
+        const masterSnap = await getDoc(doc(db, "portal_settings", "master_admin"));
+        if (masterSnap.exists()) {
+          masterConfig = { ...masterConfig, ...masterSnap.data() };
+          document.getElementById('newMasterId').value = masterConfig.loginId || '';
+          document.getElementById('newMasterPass').value = masterConfig.password || '';
+        }
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+
+      try {
+        teachersList = await safeGetDocs(collection(db, "portal_teachers"));
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+
+      try {
+        studentsList = await safeGetDocs(collection(db, "portal_students"));
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    }
+
+    async function fetchNonRealtimeCollections() {
+      const btn = document.getElementById('manualRefreshBtn');
+      const lbl = document.getElementById('syncStatusLabel');
+      if (lbl) lbl.textContent = "Syncing...";
+
+      try {
+        const [tDocs, nDocs, noDocs, dDocs, lDocs] = await Promise.all([
+          safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(40))),
+          safeGetDocs(query(collection(db, "portal_notes"), orderBy("createdAt", "desc"), limit(40))),
+          safeGetDocs(query(collection(db, "portal_notices"), orderBy("createdAt", "desc"), limit(40))),
+          safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(80))),
+          safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(100)))
+        ]);
+
+        testsList = tDocs.sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
+        notesList = nDocs;
+        noticesList = noDocs;
+        doubtsList = dDocs;
+        auditLogsList = lDocs;
+
+        if (lbl) lbl.textContent = "Synced";
+        if (btn) btn.classList.remove('hidden');
+        if (btn) btn.classList.add('flex');
+      } catch (err) {
+        handleFirestoreError(err);
+        if (lbl) lbl.textContent = "Sync";
+      }
+    }
+
+    window.refreshPortalData = async function(showToast = false) {
+      await fetchAccountsAndConfig();
+      await fetchNonRealtimeCollections();
+      renderAllDashboards();
+      if (showToast) {
+        const lbl = document.getElementById('syncStatusLabel');
+        if (lbl) lbl.textContent = "Updated";
+        setTimeout(() => {
+          if (document.getElementById('syncStatusLabel')) document.getElementById('syncStatusLabel').textContent = "Sync";
+        }, 1800);
+      }
+    };
+
     async function initPortal() {
       applyLanguageUI();
       try {
-        // Sign in anonymously first so Firestore security rules (request.auth != null) allow authenticated portal operations
         await signInAnonymously(auth);
-
-        const masterRef = doc(db, "portal_settings", "master_admin");
-        const snap = await getDoc(masterRef);
-        if (snap.exists()) {
-          masterConfig = { ...masterConfig, ...snap.data() };
-        }
-        onSnapshot(masterRef, (docSnap) => {
-          if (docSnap.exists()) {
-            masterConfig = { ...masterConfig, ...docSnap.data() };
-            document.getElementById('newMasterId').value = masterConfig.loginId || '';
-            document.getElementById('newMasterPass').value = masterConfig.password || '';
-            if (isMasterAdminSession && masterAdminProfile) {
-              masterAdminProfile.photoUrl = masterConfig.photoUrl || '';
-              if (window.currentUser && window.currentUser.role === 'admin') {
-                window.currentUser.photoUrl = masterConfig.photoUrl || '';
-                syncAvatarUI();
-              }
-            }
-          }
-        });
-
-        onSnapshot(collection(db, "portal_teachers"), (snap) => {
-          teachersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (!isMasterAdminSession && window.currentUser && window.currentUser.role === 'teacher') {
-            const me = teachersList.find(t => t.id === window.currentUser.id);
-            if (me) {
-              window.currentUser = { role: 'teacher', ...me };
-              syncAvatarUI();
-            }
-          }
-          renderAllDashboards();
-        });
-
-        onSnapshot(collection(db, "portal_students"), (snap) => {
-          studentsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (!isMasterAdminSession && window.currentUser && window.currentUser.role === 'student') {
-            const me = studentsList.find(s => s.id === window.currentUser.id);
-            if (me) {
-              window.currentUser = { role: 'student', ...me };
-              syncAvatarUI();
-            }
-          }
-          renderAllDashboards();
-        });
-
-        onSnapshot(collection(db, "portal_tests"), (snap) => {
-          testsList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
-          renderAllDashboards();
-        });
-
-        onSnapshot(collection(db, "portal_results"), (snap) => {
-          resultsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderAllDashboards();
-        });
-
-        onSnapshot(collection(db, "portal_notes"), (snap) => {
-          notesList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          renderAllDashboards();
-        });
-
-        onSnapshot(collection(db, "portal_notices"), (snap) => {
-          noticesList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          renderAllDashboards();
-        });
-
-        onSnapshot(collection(db, "portal_doubts"), (snap) => {
-          doubtsList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          renderAllDashboards();
-        });
-
-        onSnapshot(collection(db, "portal_audit_logs"), (snap) => {
-          auditLogsList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-          renderAllDashboards();
-        });
+        startLimitedResultsListener();
+        await fetchAccountsAndConfig();
+        await fetchNonRealtimeCollections();
+        renderAllDashboards();
       } catch (err) {
-        console.error("Sync warning:", err);
+        console.error("Init warning:", err);
+        handleFirestoreError(err);
       }
     }
 
@@ -3975,7 +3961,7 @@
       const dateKey = getLocalDateKey(nowTs);
       const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
         ' • ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      await addDoc(collection(db, "portal_audit_logs"), {
+      const logObj = {
         timestamp: nowTs,
         dateKey,
         dateStr,
@@ -3984,7 +3970,13 @@
         details,
         category,
         ...extraMeta
-      });
+      };
+      auditLogsList.unshift({ id: `local_${nowTs}`, ...logObj });
+      try {
+        await addDoc(collection(db, "portal_audit_logs"), logObj);
+      } catch (e) {
+        handleFirestoreError(e);
+      }
     }
 
     window.selectLoginRole = function(role) {
@@ -4020,7 +4012,9 @@
         try {
           const snap = await getDoc(doc(db, "portal_settings", "master_admin"));
           if (snap.exists()) masterConfig = { ...masterConfig, ...snap.data() };
-        } catch (fetchErr) {}
+        } catch (fetchErr) {
+          handleFirestoreError(fetchErr);
+        }
       }
 
       if (masterConfig.loginId && masterConfig.password && idVal === masterConfig.loginId && passVal === masterConfig.password) {
@@ -4028,9 +4022,10 @@
         masterAdminProfile = { role: 'admin', name: 'Master Admin', loginId: idVal, photoUrl: masterConfig.photoUrl || '' };
         window.currentUser = { ...masterAdminProfile };
         closeAdminModal();
+        await fetchNonRealtimeCollections();
         enterPortal();
       } else {
-        err.textContent = "Invalid credentials.";
+        err.textContent = "Invalid credentials or database quota exceeded.";
         err.classList.remove('hidden');
       }
     };
@@ -4041,6 +4036,10 @@
       const passVal = document.getElementById('loginPassInput').value.trim();
       const errBox = document.getElementById('loginError');
 
+      if (teachersList.length === 0 && studentsList.length === 0) {
+        await fetchAccountsAndConfig();
+      }
+
       if (selectedRole === 'teacher') {
         const found = teachersList.find(t => t.loginId === idVal && t.password === passVal);
         if (found) {
@@ -4049,17 +4048,13 @@
           window.currentUser = { role: 'teacher', ...found };
           currentSessionLoginAt = Date.now();
           currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
+          await fetchNonRealtimeCollections();
           await writeAuditLog(
             `${found.name} (Teacher)`,
             "Teacher Login",
             `Logged into portal at ${formatTimeOnly(currentSessionLoginAt)} (ID: ${found.loginId} | Mobile: ${found.mobile || 'N/A'})`,
             "LOGIN",
-            {
-              userRole: 'teacher',
-              userLoginId: found.loginId,
-              userName: found.name,
-              eventKind: 'LOGIN'
-            }
+            { userRole: 'teacher', userLoginId: found.loginId, userName: found.name, eventKind: 'LOGIN' }
           );
           enterPortal();
           return;
@@ -4073,18 +4068,13 @@
           currentSessionLoginAt = Date.now();
           currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
           selectedStudentSubjectFilter = 'ALL';
+          await fetchNonRealtimeCollections();
           await writeAuditLog(
             `${found.name} (Student)`,
             "Student Login",
             `Logged into portal at ${formatTimeOnly(currentSessionLoginAt)} (Class: ${found.studentClass || 'N/A'} | ID: ${found.loginId})`,
             "LOGIN",
-            {
-              userRole: 'student',
-              userLoginId: found.loginId,
-              userName: found.name,
-              userClass: found.studentClass || '',
-              eventKind: 'LOGIN'
-            }
+            { userRole: 'student', userLoginId: found.loginId, userName: found.name, userClass: found.studentClass || '', eventKind: 'LOGIN' }
           );
           enterPortal();
           return;
@@ -4099,6 +4089,12 @@
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('secretAdminBtn').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.remove('hidden');
+
+      const refreshBtn = document.getElementById('manualRefreshBtn');
+      if (refreshBtn) {
+        refreshBtn.classList.remove('hidden');
+        refreshBtn.classList.add('flex');
+      }
 
       const chip = document.getElementById('userProfileChip');
       chip.classList.remove('hidden');
@@ -4139,14 +4135,7 @@
           `${roleLabel} Logout`,
           `Logged out at ${formatTimeOnly(logoutTs)} (ID: ${window.currentUser.loginId})${durNote}`,
           "LOGIN",
-          {
-            userRole: window.currentUser.role,
-            userLoginId: window.currentUser.loginId,
-            userName: window.currentUser.name,
-            userClass: window.currentUser.studentClass || '',
-            eventKind: 'LOGOUT',
-            durationSec: sessionDurationSec
-          }
+          { userRole: window.currentUser.role, userLoginId: window.currentUser.loginId, userName: window.currentUser.name, userClass: window.currentUser.studentClass || '', eventKind: 'LOGOUT', durationSec: sessionDurationSec }
         );
       }
       currentSessionLoginAt = 0;
@@ -4168,6 +4157,7 @@
       document.getElementById('teacherView').classList.add('hidden');
       document.getElementById('studentView').classList.add('hidden');
       document.getElementById('userProfileChip').classList.add('hidden');
+      document.getElementById('manualRefreshBtn').classList.add('hidden');
       document.getElementById('mobileBottomNav').classList.add('hidden');
       document.getElementById('secretAdminBtn').classList.remove('hidden');
       document.getElementById('loginView').classList.remove('hidden');
@@ -4176,7 +4166,6 @@
       pushNavState({ screen: 'login' });
     };
 
-    // ==================== DIRECT NOTE PDF UPLOAD (MAX 700 KB) & DOWNLOAD ====================
     window.handleNotePdfSelect = function(e, rolePrefix) {
       const file = e.target.files[0];
       if (!file) return;
@@ -4228,7 +4217,6 @@
       document.body.removeChild(a);
     };
 
-    // ==================== NOTES & NOTICES PUBLISHING (ADMIN & TEACHER) ====================
     window.publishNoticeItem = async function(e, authorName) {
       e.preventDefault();
       const isAdmin = authorName === 'Master Admin';
@@ -4243,7 +4231,7 @@
         return;
       }
 
-      await addDoc(collection(db, "portal_notices"), {
+      const payload = {
         title,
         targetClass,
         tag,
@@ -4253,14 +4241,19 @@
         readReceipts: [],
         createdAt: Date.now(),
         dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-      });
-      await writeAuditLog(authorName, "Notice Posted", `${title} (${targetClass})`, "ACCOUNT_ADMIN");
+      };
+
+      const docRef = await addDoc(collection(db, "portal_notices"), payload);
+      noticesList.unshift({ id: docRef.id, ...payload });
       e.target.reset();
+      renderAllDashboards();
     };
 
     window.deleteNoticeItem = async function(id) {
       if (!confirm("Delete this notice?")) return;
       await deleteDoc(doc(db, "portal_notices", id));
+      noticesList = noticesList.filter(n => n.id !== id);
+      renderAllDashboards();
     };
 
     window.publishNoteItem = async function(e, authorName) {
@@ -4288,7 +4281,7 @@
           submitBtn.textContent = "Uploading Note...";
         }
 
-        await addDoc(collection(db, "portal_notes"), {
+        const payload = {
           title,
           targetClass,
           subject,
@@ -4301,18 +4294,16 @@
           authorId: isAdmin ? 'admin' : window.currentUser.id,
           createdAt: Date.now(),
           dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-        });
+        };
 
-        await writeAuditLog(
-          authorName,
-          "Study Note Shared",
-          `${title} (${targetClass} • ${subject})${attachedPdf ? ` [PDF: ${attachedPdf.fileName}]` : ''}`,
-          "ACCOUNT_ADMIN"
-        );
+        const docRef = await addDoc(collection(db, "portal_notes"), payload);
+        notesList.unshift({ id: docRef.id, ...payload });
         e.target.reset();
         clearSelectedNotePdf(roleKey);
+        renderAllDashboards();
       } catch (err) {
         console.error(err);
+        handleFirestoreError(err);
         alert("Failed to upload study note. Ensure PDF is under 700 KB.");
       } finally {
         if (submitBtn) {
@@ -4325,9 +4316,10 @@
     window.deleteNoteItem = async function(id) {
       if (!confirm("Delete this study note?")) return;
       await deleteDoc(doc(db, "portal_notes", id));
+      notesList = notesList.filter(n => n.id !== id);
+      renderAllDashboards();
     };
 
-    // ==================== IN-APP CREDENTIAL & 4-DIGIT PIN UPDATE ====================
     window.openInAppPasswordModal = function() {
       if (!window.currentUser || window.currentUser.role === 'admin' || isMasterAdminSession) return;
       document.getElementById('inAppNewId').value = window.currentUser.loginId;
@@ -4368,28 +4360,25 @@
         securityPin: newPin
       });
 
-      const roleLabel = window.currentUser.role === 'teacher' ? 'Teacher' : 'Student';
-      await writeAuditLog(
-        `${window.currentUser.name} (${roleLabel})`,
-        "Password / PIN Changed",
-        `Old ID: ${window.currentUser.loginId} -> New ID: ${newId} | PIN Updated`,
-        "ACCOUNT_ADMIN",
-        {
-          userRole: window.currentUser.role,
-          userLoginId: newId,
-          userName: window.currentUser.name
-        }
-      );
-
+      const oldId = window.currentUser.loginId;
       window.currentUser.loginId = newId;
       window.currentUser.password = newPass;
       window.currentUser.securityPin = newPin;
+
+      const roleLabel = window.currentUser.role === 'teacher' ? 'Teacher' : 'Student';
+      await writeAuditLog(
+        `${window.currentUser.name} (${roleLabel})`,
+        "Credentials Updated",
+        `Changed Login ID / Password / PIN (ID: ${oldId} -> ${newId})`,
+        "ACCOUNT_ADMIN",
+        { userRole: window.currentUser.role, userLoginId: newId, userName: window.currentUser.name }
+      );
+
       closeInAppPasswordModal();
       renderRoleNavigationMenu(currentStudentTab);
       alert("Your Login ID, Password and 4-Digit Secret PIN have been updated!");
     };
 
-    // ==================== ADMIN ACTIONS & LOG ANALYTICS ====================
     window.switchAdminTab = function(tab, skipHistory) {
       ['teachers', 'students', 'tests', 'resources', 'doubts', 'logs', 'settings'].forEach(t => {
         document.getElementById('adminPanel-' + t).classList.toggle('hidden', t !== tab);
@@ -4451,15 +4440,18 @@
         return;
       }
 
-      await addDoc(collection(db, "portal_teachers"), { name, mobile, loginId, password, securityPin, photoUrl: '' });
-      await writeAuditLog("Master Admin", "Teacher Added", `Name: ${name} | Mobile: ${mobile} | ID: ${loginId} | PIN: ${securityPin}`, "ACCOUNT_ADMIN");
+      const payload = { name, mobile, loginId, password, securityPin, photoUrl: '' };
+      const docRef = await addDoc(collection(db, "portal_teachers"), payload);
+      teachersList.push({ id: docRef.id, ...payload });
       e.target.reset();
+      renderAllDashboards();
     };
 
     window.deleteTeacher = async function(id, name) {
       if (!confirm(`Remove teacher ${name}?`)) return;
       await deleteDoc(doc(db, "portal_teachers", id));
-      await writeAuditLog("Master Admin", "Teacher Removed", `Removed Teacher: ${name}`, "ACCOUNT_ADMIN");
+      teachersList = teachersList.filter(t => t.id !== id);
+      renderAllDashboards();
     };
 
     window.updateMasterCredentials = async function(e) {
@@ -4471,11 +4463,11 @@
         password: newPass,
         photoUrl: masterConfig.photoUrl || ''
       });
-      await writeAuditLog("Master Admin", "Master Credentials Updated", `New Master ID: ${newId}`, "ACCOUNT_ADMIN");
+      masterConfig.loginId = newId;
+      masterConfig.password = newPass;
       alert("Master Admin Login ID & Password updated successfully!");
     };
 
-    // ==================== ADD STUDENT WITH DUPLICATE MOBILE & 4-DIGIT PIN ====================
     window.addStudentRecord = async function(e, addedByLabel) {
       e.preventDefault();
       const isAdmin = addedByLabel === 'Master Admin';
@@ -4522,20 +4514,19 @@
         addedById: isAdmin ? 'admin' : window.currentUser.id
       };
 
-      await addDoc(collection(db, "portal_students"), payload);
-
-      await writeAuditLog(addedByLabel, "Student Added", `Student: ${name} (${studentClass}) | Mobile: ${mobile} | ID: ${loginId} | PIN: ${securityPin}`, "ACCOUNT_ADMIN");
+      const docRef = await addDoc(collection(db, "portal_students"), payload);
+      studentsList.push({ id: docRef.id, ...payload });
       e.target.reset();
+      renderAllDashboards();
     };
 
     window.deleteStudentRecord = async function(id, name, loginId) {
       if (!confirm(`Delete student ${name}?`)) return;
-      const actor = window.currentUser.role === 'admin' ? 'Master Admin' : `${window.currentUser.name} (Teacher)`;
       await deleteDoc(doc(db, "portal_students", id));
-      await writeAuditLog(actor, "Student Deleted", `Deleted Student: ${name} (ID: ${loginId})`, "ACCOUNT_ADMIN");
+      studentsList = studentsList.filter(s => s.id !== id);
+      renderAllDashboards();
     };
 
-    // ==================== TEACHER TEST BUILDER & UNIVERSAL PARSER ====================
     window.switchTeacherTab = function(tab, skipHistory) {
       ['create', 'students', 'resources', 'results', 'doubts'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
@@ -4846,7 +4837,6 @@
       renderDraftQuestions();
     };
 
-    // ==================== PUBLISH TEST WITH SEPARATE ANSWER KEY COLLECTION ====================
     window.publishTeacherTest = async function() {
       const title = document.getElementById('testTitleInput').value.trim();
       const targetClass = document.getElementById('testTargetClassSelect').value;
@@ -4886,14 +4876,13 @@
         scheduledAt = parsedMs;
       }
 
-      // Strip 'ans' from public test questions so students cannot inspect answers in browser memory during exam
       const sanitizedQuestions = draftQuestions.map(item => ({
         q: item.q,
         options: item.options
       }));
       const answerIndices = draftQuestions.map(item => Number(item.ans) || 0);
 
-      const testDocRef = await addDoc(collection(db, "portal_tests"), {
+      const testPayload = {
         title,
         targetClass,
         duration,
@@ -4904,7 +4893,10 @@
         hasSeparateKey: true,
         createdAt: Date.now(),
         scheduledAt
-      });
+      };
+
+      const testDocRef = await addDoc(collection(db, "portal_tests"), testPayload);
+      testsList.unshift({ id: testDocRef.id, ...testPayload });
 
       await setDoc(doc(db, "portal_test_keys", testDocRef.id), {
         testId: testDocRef.id,
@@ -4913,29 +4905,13 @@
       });
       testKeysMap[testDocRef.id] = answerIndices;
 
-      const logAction = scheduledAt ? "Test Scheduled" : "Test Published";
-      const logDetail = scheduledAt
-        ? `Title: ${title} (${targetClass} • ${selectedSubject}) | Scheduled for: ${formatScheduledDateTime(scheduledAt)}`
-        : `Title: ${title} (${targetClass} • ${selectedSubject}) | Questions: ${draftQuestions.length}`;
-
-      await writeAuditLog(
-        `${window.currentUser.name} (Teacher)`,
-        logAction,
-        logDetail,
-        "ACCOUNT_ADMIN",
-        {
-          userRole: 'teacher',
-          userLoginId: window.currentUser.loginId,
-          userName: window.currentUser.name
-        }
-      );
-
       draftQuestions = [];
       document.getElementById('testTitleInput').value = '';
       document.getElementById('testTargetClassSelect').value = '';
       document.getElementById('testScheduleDateTimeInput').value = '';
       setTestScheduleMode('now');
       renderDraftQuestions();
+      renderAllDashboards();
 
       if (scheduledAt) {
         alert(`Test scheduled for ${targetClass}! It will become public automatically on ${formatScheduledDateTime(scheduledAt)}.`);
@@ -4946,15 +4922,14 @@
 
     window.deleteTest = async function(testId, title) {
       if (!confirm(`Delete test "${title}"?`)) return;
-      const actor = window.currentUser.role === 'admin' ? 'Master Admin' : `${window.currentUser.name} (Teacher)`;
       await deleteDoc(doc(db, "portal_tests", testId));
+      testsList = testsList.filter(t => t.id !== testId);
       try {
         await deleteDoc(doc(db, "portal_test_keys", testId));
       } catch (e) {}
-      await writeAuditLog(actor, "Test Deleted", `Deleted Test: ${title}`, "ACCOUNT_ADMIN");
+      renderAllDashboards();
     };
 
-    // ==================== STUDENT EXAMS, HISTORY, NOTES & NOTICES ====================
     window.setStudentSubjectFilter = function(subj) {
       selectedStudentSubjectFilter = subj;
       renderStudentExamsView();
@@ -5220,7 +5195,6 @@
       }
     };
 
-    // ==================== STUDENT EXAM FLOW (WITH ANTI-REFRESH, TAB-SWITCH & SEPARATE ANSWER KEY) ====================
     window.switchStudentTab = async function(tab, skipHistory) {
       if (currentStudentTab === 'notices' && tab !== 'notices') {
         await endNoticeBoardSession();
@@ -5290,23 +5264,10 @@
       } catch (e) {}
 
       if (!startedAtMs) {
+        startedAtMs = Date.now();
         try {
-          const attemptRef = doc(db, "portal_active_attempts", `${testId}_${window.currentUser.loginId}`);
-          const attemptSnap = await getDoc(attemptRef);
-          if (attemptSnap.exists() && attemptSnap.data().startedAt) {
-            startedAtMs = Number(attemptSnap.data().startedAt);
-          } else {
-            startedAtMs = Date.now();
-            await setDoc(attemptRef, {
-              testId,
-              studentLoginId: window.currentUser.loginId,
-              startedAt: startedAtMs
-            });
-          }
           localStorage.setItem(lockStorageKey, String(startedAtMs));
-        } catch (err) {
-          startedAtMs = Date.now();
-        }
+        } catch (e) {}
       }
 
       const elapsedSinceStart = Math.max(0, Math.floor((Date.now() - startedAtMs) / 1000));
@@ -5323,20 +5284,6 @@
 
       document.getElementById('tabSwitchCountDisplay').textContent = '0';
       document.getElementById('tabSwitchWarningBanner').classList.add('hidden');
-
-      if (elapsedSinceStart < 3) {
-        await writeAuditLog(
-          `${window.currentUser.name} (Student)`,
-          "Test Started",
-          `Started "${test.title}" (${test.subject} • By ${test.teacherName})`,
-          "TEST_ACTIVITY",
-          {
-            userRole: 'student',
-            userLoginId: window.currentUser.loginId,
-            userName: window.currentUser.name
-          }
-        );
-      }
 
       ['exams', 'myresults', 'notes', 'notices', 'doubts', 'leaderboard'].forEach(p => {
         document.getElementById('studentPanel-' + p).classList.add('hidden');
@@ -5523,7 +5470,6 @@
       document.getElementById('examTimerDisplay').textContent = `${m}:${s}`;
     }
 
-    // ==================== SUBMIT EXAM (FETCHES SEPARATE ANSWER KEY ONLY AT SUBMISSION) ====================
     window.submitActiveExam = async function(autoSubmitted) {
       if (!activeExam || isSubmittingExam) return;
       if (!autoSubmitted && !confirm("Are you sure you want to submit your test? You can attempt each test only once.")) return;
@@ -5539,14 +5485,18 @@
       const currentTest = activeExam;
       const totalQ = currentTest.questions.length;
 
-      // Fetch the protected answer key from 'portal_test_keys' only at submit time (with fallback for older tests)
-      let answerKeyArray = [];
-      try {
-        const keySnap = await getDoc(doc(db, "portal_test_keys", currentTest.id));
-        if (keySnap.exists() && Array.isArray(keySnap.data().answers)) {
-          answerKeyArray = keySnap.data().answers;
+      let answerKeyArray = testKeysMap[currentTest.id] || [];
+      if (answerKeyArray.length === 0) {
+        try {
+          const keySnap = await getDoc(doc(db, "portal_test_keys", currentTest.id));
+          if (keySnap.exists() && Array.isArray(keySnap.data().answers)) {
+            answerKeyArray = keySnap.data().answers;
+            testKeysMap[currentTest.id] = answerKeyArray;
+          }
+        } catch (e) {
+          handleFirestoreError(e);
         }
-      } catch (e) {}
+      }
 
       let correctCount = 0;
       const reviewItems = currentTest.questions.map((qItem, idx) => {
@@ -5592,52 +5542,46 @@
         submittedAt: new Date().toLocaleString('en-IN')
       };
 
+      const deterministicId = `${currentTest.id}_${window.currentUser.loginId}`;
       try {
-        const deterministicId = `${currentTest.id}_${window.currentUser.loginId}`;
+        localStorage.setItem(`lakshya_pending_sub_${deterministicId}`, JSON.stringify(submissionPayload));
+      } catch (e) {}
+
+      try {
         await setDoc(doc(db, "portal_results", deterministicId), submissionPayload);
         try {
           localStorage.removeItem(`lakshya_exam_lock_${currentTest.id}_${window.currentUser.loginId}`);
+          localStorage.removeItem(`lakshya_pending_sub_${deterministicId}`);
         } catch (e) {}
-
-        const warnTag = tabSwitchWarnings > 0 ? ` • Tab Warnings: ${tabSwitchWarnings}/3` : '';
-        await writeAuditLog(
-          `${window.currentUser.name} (Student)`,
-          "Test Submitted",
-          `Completed "${currentTest.title}" (${currentTest.subject}) • Score: ${correctCount}/${totalQ} (${accuracy}%) • Time: ${timeFormatted}${warnTag}`,
-          "TEST_ACTIVITY",
-          {
-            userRole: 'student',
-            userLoginId: window.currentUser.loginId,
-            userName: window.currentUser.name
-          }
-        );
-
-        lastSubmissionData = { id: deterministicId, ...submissionPayload };
-
-        const classScopedSubs = getClassScopedResultsForStudent(window.currentUser);
-        const sameTestSubs = [...classScopedSubs.filter(r => r.testId === currentTest.id && r.studentLoginId !== window.currentUser.loginId), submissionPayload]
-          .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
-        const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
-
-        activeExam = null;
-        document.getElementById('examRunnerBox').classList.add('hidden');
-        document.getElementById('mobileBottomNav').classList.remove('hidden');
-        document.getElementById('examResultBox').classList.remove('hidden');
-        document.getElementById('resultTestSubtitle').textContent = `${submissionPayload.testTitle} • Subject: ${submissionPayload.subject} • Conducted By: ${submissionPayload.teacherName}`;
-        document.getElementById('resScore').textContent = `${correctCount}/${totalQ}`;
-        document.getElementById('resAccuracy').textContent = `${accuracy}%`;
-        document.getElementById('resRank').textContent = `#${myRank || 1}`;
-
-        pushNavState({ screen: 'student_result' });
-        renderAnswerReviewList(reviewItems);
       } catch (err) {
         console.error(err);
-        alert("Submission failed. Please check your internet connection and tap Submit again.");
-      } finally {
-        isSubmittingExam = false;
-        if (topBtn) { topBtn.disabled = false; topBtn.textContent = "Submit Test"; }
-        if (nextBtn) { nextBtn.disabled = false; }
+        handleFirestoreError(err, "Daily write quota reached; your result is saved locally on this device and will sync once quota resets.");
       }
+
+      resultsList = resultsList.filter(r => r.id !== deterministicId);
+      resultsList.unshift({ id: deterministicId, ...submissionPayload });
+      lastSubmissionData = { id: deterministicId, ...submissionPayload };
+
+      const classScopedSubs = getClassScopedResultsForStudent(window.currentUser);
+      const sameTestSubs = [...classScopedSubs.filter(r => r.testId === currentTest.id && r.studentLoginId !== window.currentUser.loginId), submissionPayload]
+        .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+      const myRank = sameTestSubs.findIndex(r => r.studentLoginId === window.currentUser.loginId) + 1;
+
+      activeExam = null;
+      isSubmittingExam = false;
+      if (topBtn) { topBtn.disabled = false; topBtn.textContent = "Submit Test"; }
+      if (nextBtn) { nextBtn.disabled = false; }
+
+      document.getElementById('examRunnerBox').classList.add('hidden');
+      document.getElementById('mobileBottomNav').classList.remove('hidden');
+      document.getElementById('examResultBox').classList.remove('hidden');
+      document.getElementById('resultTestSubtitle').textContent = `${submissionPayload.testTitle} • Subject: ${submissionPayload.subject} • Conducted By: ${submissionPayload.teacherName}`;
+      document.getElementById('resScore').textContent = `${correctCount}/${totalQ}`;
+      document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('resRank').textContent = `#${myRank || 1}`;
+
+      pushNavState({ screen: 'student_result' });
+      renderAnswerReviewList(reviewItems);
     };
 
     window.downloadResultPdf = function() {
@@ -5673,7 +5617,6 @@
       }).from(element).save();
     };
 
-    // ==================== 4-DIGIT SECRET PIN + OTP CREDENTIAL RESET ====================
     window.openOtpModal = function() {
       document.getElementById('otpStep1').classList.remove('hidden');
       document.getElementById('otpStep2').classList.add('hidden');
@@ -5746,19 +5689,22 @@
         password: newPass
       });
 
+      pendingOtpData.user.loginId = newId;
+      pendingOtpData.user.password = newPass;
+
       const roleLabel = pendingOtpData.role === 'teacher' ? 'Teacher' : 'Student';
       await writeAuditLog(
         `${pendingOtpData.user.name} (${roleLabel})`,
-        "PIN + OTP Credential Reset",
-        `Mobile: ${pendingOtpData.user.mobile} | Old ID: ${pendingOtpData.user.loginId} -> New ID: ${newId}`,
-        "ACCOUNT_ADMIN"
+        "Password / ID Reset via PIN+OTP",
+        `Reset credentials for ${pendingOtpData.user.name} (New ID: ${newId})`,
+        "ACCOUNT_ADMIN",
+        { userRole: pendingOtpData.role, userLoginId: newId, userName: pendingOtpData.user.name }
       );
 
       alert("Your Login ID and Password have been updated! You can now log in.");
       closeOtpModal();
     };
 
-    // ==================== DATE-WISE AUDIT LOGS, DAILY TIME & USER ANALYSIS ====================
     function getLogDateKey(log) {
       if (log.dateKey) return log.dateKey;
       if (log.timestamp) return getLocalDateKey(log.timestamp);
@@ -5779,7 +5725,7 @@
       if (!container) return;
 
       if (filteredLogs.length === 0) {
-        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No activity recorded for this date / filter.</div>`;
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No recent activity recorded for this date / filter.</div>`;
         return;
       }
 
@@ -6074,7 +6020,6 @@
       `;
     };
 
-    // ==================== RENDER NOTICE CARD FOR STAFF (WITH READ RECEIPT BUTTON) ====================
     function buildStaffNoticeCardHtml(n) {
       const readersCount = Array.isArray(n.readReceipts) ? n.readReceipts.length : 0;
       return `
@@ -6101,7 +6046,6 @@
       `;
     }
 
-    // ==================== RENDER DASHBOARDS ====================
     function renderAllDashboards() {
       document.getElementById('adminStatTeachers').textContent = teachersList.length;
       document.getElementById('adminStatStudents').textContent = studentsList.length;
@@ -6365,7 +6309,6 @@
       }
     }
 
-    // ==================== STUDENT LEADERBOARD (RESTRICTED TO ATTEMPTED TESTS ONLY) ====================
     window.renderStudentLeaderboard = function() {
       if (!window.currentUser || window.currentUser.role !== 'student') return;
 
@@ -6406,18 +6349,14 @@
       const uniqueMap = new Map();
       rawFiltered.forEach(row => {
         const key = `${row.studentLoginId}_${row.testId}`;
-        if (!uniqueMap.has(key)) {
-          uniqueMap.set(key, row);
-        }
+        if (!uniqueMap.has(key)) uniqueMap.set(key, row);
       });
 
       const dedupedRows = Array.from(uniqueMap.values());
 
       const groupsByTest = new Map();
       dedupedRows.forEach(row => {
-        if (!groupsByTest.has(row.testId)) {
-          groupsByTest.set(row.testId, []);
-        }
+        if (!groupsByTest.has(row.testId)) groupsByTest.set(row.testId, []);
         groupsByTest.get(row.testId).push(row);
       });
 
