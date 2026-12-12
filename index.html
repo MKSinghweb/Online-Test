@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lakshya Coaching Classes Online Test</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M51 28.5C51.6 30.8 52 33.3 52 36C52 47.0457 43.0457 56 32 56C20.9543 56 12 47.0457 12 36C12 24.9543 20.9543 16 32 16C34.7 16 37.2 16.5 39.5 17.5' stroke='%23F59E0B' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M27 25V41H40' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M35 33L53 15M44 14H54V24' stroke='%23F59E0B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <script>
+    // On-screen Error Catcher for Mobile/Tablet (No Console Needed)
+    window.addEventListener('error', function(e) {
+      var box = document.getElementById('onScreenErrorBox');
+      if (box) {
+        box.style.display = 'block';
+        box.innerHTML = '<strong>⚠️ App Error Detected:</strong> ' + (e.message || 'Script error') + ' (Line: ' + (e.lineno || '?') + ')';
+      }
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      var box = document.getElementById('onScreenErrorBox');
+      if (box) {
+        box.style.display = 'block';
+        box.innerHTML = '<strong>⚠️ Connection/Database Warning:</strong> ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
+      }
+    });
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -80,6 +97,9 @@
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
+
+  <!-- ON-SCREEN ERROR BANNER -->
+  <div id="onScreenErrorBox" style="display:none; background:#991b1b; color:#fef2f2; padding:10px 14px; font-size:12px; border-bottom:2px solid #f87171; position:sticky; top:0; z-index:9999;"></div>
 
   <input type="file" id="dpUploadInput" accept="image/*" onchange="handleProfileDpUpload(event)" class="hidden" />
 
@@ -1586,7 +1606,6 @@
       return false;
     }
 
-    // ==================== ANTI-CHEATING: TAB-SWITCH & COPY-PASTE PROTECTION ====================
     async function handleExamVisibilityViolation(reasonLabel) {
       if (!activeExam || isSubmittingExam || isMasterAdminSession) return;
       const now = Date.now();
@@ -1635,7 +1654,6 @@
       }
     });
 
-    // ==================== DATE & DURATION FORMATTERS ====================
     function getLocalDateKey(ts = Date.now()) {
       const d = new Date(Number(ts));
       const y = d.getFullYear();
@@ -1672,7 +1690,6 @@
       return `${hrs}h ${remMin}m`;
     }
 
-    // ==================== BILINGUAL DICTIONARY ====================
     const i18nDict = {
       en: {
         menuTitle: "Online Test Menu",
@@ -1858,7 +1875,6 @@
       updatePublishButtonLabel();
     }
 
-    // ==================== NOTICE BOARD SEEN + STAY TIME TRACKING ====================
     function beginNoticeBoardSession(studentObj, matchedNotices) {
       if (!studentObj || studentObj.role !== 'student' || isMasterAdminSession) return;
       if (activeNoticeSession) return;
@@ -1971,7 +1987,6 @@
       document.getElementById('noticeReadersModal').classList.add('hidden');
     };
 
-    // ==================== UNREAD NOTICE & DOUBT TRACKING ====================
     function getSeenNoticeIdsSet(studentLoginId) {
       if (!studentLoginId) return new Set();
       try {
@@ -2071,7 +2086,6 @@
       }
     }
 
-    // ==================== STUDENT DOUBT / Q&A SYSTEM ====================
     window.syncStudentDoubtTeacherOptions = function() {
       const sel = document.getElementById('studentDoubtTeacher');
       if (!sel) return;
@@ -2373,7 +2387,6 @@
       listEl.innerHTML = filtered.map(d => buildDoubtCardForStaff(d, 'admin')).join('');
     };
 
-    // ==================== TEST SCHEDULING HELPERS ====================
     function getEffectiveTestLiveTimestamp(testObj) {
       if (!testObj) return 0;
       if (testObj.scheduledAt && Number(testObj.scheduledAt) > 0) {
@@ -2474,7 +2487,6 @@
       }
     };
 
-    // ==================== FULL-SIZE DP LIGHTBOX VIEWER ====================
     function canCurrentUserViewStudentDp(targetStudentLoginId) {
       if (!window.currentUser) return false;
       if (isMasterAdminSession || window.currentUser.role === 'admin' || window.currentUser.role === 'teacher') {
@@ -2611,7 +2623,6 @@
       document.getElementById('viewTestQuestionsModal').classList.add('hidden');
     };
 
-    // ==================== INTERACTIVE DP CROPPER LOGIC ====================
     function setupDpCropCanvasEvents() {
       const canvas = document.getElementById('dpCropCanvas');
       if (!canvas) return;
@@ -2794,7 +2805,6 @@
       }
     };
 
-    // ==================== MASTER ADMIN ROLE PREVIEW SWITCHER ====================
     window.switchMasterPreviewRole = function(targetRole) {
       if (!isMasterAdminSession) return;
       closeSideMenu();
@@ -2861,7 +2871,6 @@
       renderAllDashboards();
     };
 
-    // ==================== CLASS NORMALIZATION & DISPLAY HELPERS ====================
     function normalizeClassToken(val) {
       if (!val) return '';
       const str = String(val).trim().toLowerCase();
@@ -2986,7 +2995,6 @@
       }
     };
 
-    // ==================== SHARED CLASS-WISE LEADERBOARD RENDERER ====================
     function renderClassWiseGroupedLeaderboard({ rowsSource, activeClassFilter, onFilterFnName, pillsContainerId, groupedContainerId, showAdminRemoveBtn, emptyMessage }) {
       const pillsEl = document.getElementById(pillsContainerId);
       const containerEl = document.getElementById(groupedContainerId);
