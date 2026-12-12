@@ -6,7 +6,6 @@
   <title>Lakshya Coaching Classes Online Test</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M51 28.5C51.6 30.8 52 33.3 52 36C52 47.0457 43.0457 56 32 56C20.9543 56 12 47.0457 12 36C12 24.9543 20.9543 16 32 16C34.7 16 37.2 16.5 39.5 17.5' stroke='%23F59E0B' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M27 25V41H40' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M35 33L53 15M44 14H54V24' stroke='%23F59E0B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <script>
-    // On-screen Error Catcher for Mobile/Tablet (No Console Needed)
     window.addEventListener('error', function(e) {
       var box = document.getElementById('onScreenErrorBox');
       if (box) {
@@ -98,7 +97,6 @@
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
 
-  <!-- ON-SCREEN ERROR BANNER -->
   <div id="onScreenErrorBox" style="display:none; background:#991b1b; color:#fef2f2; padding:10px 14px; font-size:12px; border-bottom:2px solid #f87171; position:sticky; top:0; z-index:9999;"></div>
 
   <input type="file" id="dpUploadInput" accept="image/*" onchange="handleProfileDpUpload(event)" class="hidden" />
@@ -271,7 +269,6 @@
     </div>
   </header>
 
-  <!-- QUOTA / STATUS BANNER -->
   <div id="portalStatusBanner" class="hidden bg-amber-500/15 border-b border-amber-500/35 px-3.5 py-2">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 text-[11px] text-amber-200 font-semibold">
       <span id="portalStatusBannerText">Firestore daily limit reached; local/saved data is shown.</span>
@@ -279,7 +276,6 @@
     </div>
   </div>
 
-  <!-- MASTER ADMIN ROLE PREVIEW SWITCHER BAR -->
   <div id="adminRolePreviewBar" class="hidden bg-amber-500/10 border-b border-amber-500/30 px-3.5 py-2">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-[11px] font-extrabold text-amber-300">
@@ -1221,12 +1217,10 @@
 
   </main>
 
-  <!-- ==================== SINGLE UNIFIED BOTTOM NAVIGATION BAR ==================== -->
   <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 px-1 py-1.5">
     <div id="bottomNavItems" class="max-w-xl mx-auto flex items-center justify-around"></div>
   </nav>
 
-  <!-- ==================== NOTICE READERS MODAL ==================== -->
   <div id="noticeReadersModal" onclick="if(event.target===this) closeNoticeReadersModal()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[82vh] flex flex-col">
       <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3 shrink-0">
@@ -1240,7 +1234,6 @@
     </div>
   </div>
 
-  <!-- ==================== FULL-SIZE DP LIGHTBOX VIEWER MODAL ==================== -->
   <div id="dpLightboxModal" onclick="if(event.target===this) closeDpLightboxModal()" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-xs w-full p-5 text-center space-y-4 border border-slate-700/80 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -1264,7 +1257,6 @@
     </div>
   </div>
 
-  <!-- ==================== INTERACTIVE DP CROP & ADJUST MODAL ==================== -->
   <div id="dpCropModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -1304,7 +1296,6 @@
     </div>
   </div>
 
-  <!-- ==================== VIEW PUBLISHED TEST QUESTIONS MODAL ==================== -->
   <div id="viewTestQuestionsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
       <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3 shrink-0">
@@ -1318,7 +1309,6 @@
     </div>
   </div>
 
-  <!-- ==================== EDIT DRAFT QUESTION MODAL ==================== -->
   <div id="editDraftModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -1361,7 +1351,6 @@
     </div>
   </div>
 
-  <!-- ==================== RESTRICTED ADMIN ACCESS MODAL ==================== -->
   <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -1377,7 +1366,6 @@
     </div>
   </div>
 
-  <!-- ==================== IN-APP CREDENTIAL & PIN UPDATE MODAL ==================== -->
   <div id="inAppPassModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -1403,7 +1391,6 @@
     </div>
   </div>
 
-  <!-- ==================== SECRET PIN + OTP CREDENTIAL RESET MODAL ==================== -->
   <div id="otpModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -1452,7 +1439,6 @@
     </div>
   </div>
 
-  <!-- HIDDEN PRINT-FRIENDLY PDF CONTAINER -->
   <div class="hidden">
     <div id="pdfReportTemplate" class="p-8 text-slate-900">
       <div style="border-bottom: 2px solid #1e293b; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
@@ -1505,6 +1491,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
+      apiKey: "PASTE_YOUR_REAL_FIREBASE_API_KEY_HERE",
       projectId: "online-test-f23e0",
       appId: "1:1076253576293:web:online-test",
       storageBucket: "online-test-f23e0.firebasestorage.app",
@@ -3859,7 +3846,6 @@
       }
     });
 
-    // ==================== LIMITED ONSNAPSHOT ON portal_results + GETDOCS ON OTHERS ====================
     async function safeGetDocs(qRef) {
       const snap = await getDocs(qRef);
       return snap.docs.map(d => ({ id: d.id, ...d.data() }));
