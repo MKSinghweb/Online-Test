@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lakshya Coaching — 1-Click Firebase Migration</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    h1 { font-size: 20px; margin-top: 0; }
+    p { color: #4b5563; line-height: 1.5; }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    button.secondary { background: #059669; }
+    pre {
+      background: #111827;
+      color: #e5e7eb;
+      padding: 16px;
+      border-radius: 8px;
+      max-height: 360px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .note {
+      background: #fef3c7;
+      border-left: 4px solid #d97706;
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Lakshya Coaching Classes — Data Migration Tool</h1>
+    <div class="note">
+      <strong>ध्यान दें:</strong> यह टूल पुराने प्रोजेक्ट (<code>online-test-f23e0</code>) से डेटा पढ़कर नए प्रोजेक्ट (<code>online-test-v2</code>) में कॉपी करता है। यदि पुराने प्रोजेक्ट का daily read quota अभी भी भरा हुआ है, तो कोटा रीसेट होने के बाद दोबारा चलाएं।
+    </div>
+    <p>
+      <strong>Source:</strong> <code>online-test-f23e0</code> &nbsp;|&nbsp;
+      <strong>Target:</strong> <code>online-test-v2</code>
+    </p>
+    <div style="margin: 16px 0;">
+      <button id="migrateBtn" onclick="startMigration()">1-Click Migrate All Data</button>
+      <button id="downloadBtn" class="secondary" onclick="downloadBackup()" disabled>Download JSON Backup</button>
+    </div>
+    <pre id="logBox">तैयार है। शुरू करने के लिए "1-Click Migrate All Data" पर क्लिक करें...</pre>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      doc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const OLD_CONFIG = {
+      projectId: "online-test-f23e0",
+      authDomain: "online-test-f23e0.firebaseapp.com"
+    };
+
+    const NEW_CONFIG = {
+      apiKey: "AIzaSyCusmgUtnB-zp1R2R3y1KXCxpfX3yM_gvU",
+      authDomain: "online-test-v2.firebaseapp.com",
+      projectId: "online-test-v2",
+      storageBucket: "online-test-v2.firebasestorage.app",
+      messagingSenderId: "721219144168",
+      appId: "1:721219144168:web:0d9b801e8438deb104fc5d"
+    };
+
+    const COLLECTIONS = [
+      "portal_students",
+      "portal_teachers",
+      "portal_tests",
+      "portal_results",
+      "portal_notes",
+      "portal_notices",
+      "students",
+      "teachers",
+      "tests",
+      "results",
+      "notes",
+      "notices"
+    ];
+
+    const logBox = document.getElementById("logBox");
+    const migrateBtn = document.getElementById("migrateBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    let exportedData = {};
+
+    function log(msg) {
+      logBox.textContent += "\n" + msg;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    window.downloadBackup = function () {
+      const blob = new Blob([JSON.stringify(exportedData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lakshya-migration-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.startMigration = async function () {
+      migrateBtn.disabled = true;
+      logBox.textContent = "Migration शुरू हो रही है...";
+      exportedData = {};
+
+      try {
+        const oldApp = initializeApp(OLD_CONFIG, "oldApp");
+        const newApp = initializeApp(NEW_CONFIG, "newApp");
+
+        const oldAuth = getAuth(oldApp);
+        const newAuth = getAuth(newApp);
+        const oldDb = getFirestore(oldApp);
+        const newDb = getFirestore(newApp);
+
+        try { await signInAnonymously(oldAuth); } catch (_) {}
+        await signInAnonymously(newAuth);
+        log("✓ New project (online-test-v2) Anonymous Auth connected.");
+
+        let totalCopied = 0;
+
+        for (const colName of COLLECTIONS) {
+          try {
+            const snap = await getDocs(collection(oldDb, colName));
+            if (snap.empty) {
+              log(`• ${colName}: 0 documents`);
+              continue;
+            }
+
+            exportedData[colName] = [];
+            let count = 0;
+
+            for (const d of snap.docs) {
+              const data = d.data();
+              exportedData[colName].push({ id: d.id, ...data });
+              await setDoc(doc(newDb, colName, d.id), data, { merge: true });
+              count++;
+              totalCopied++;
+            }
+            log(`✓ ${colName}: ${count} documents migrated.`);
+          } catch (colErr) {
+            log(`! ${colName} skipped/error: ${colErr.message}`);
+          }
+        }
+
+        log(`\nपूरा हुआ! कुल ${totalCopied} documents नए प्रोजेक्ट (online-test-v2) में कॉपी हो गए।`);
+        if (totalCopied > 0) {
+          downloadBtn.disabled = false;
+        }
+      } catch (err) {
+        log(`\n❌ Error: ${err.message}`);
+      } finally {
+        migrateBtn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>
