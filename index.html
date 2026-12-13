@@ -231,7 +231,7 @@
       <div class="flex items-center gap-2 shrink-0">
         <button id="manualRefreshBtn" type="button" onclick="refreshPortalData(true, true)" title="Sync Latest Data" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="syncStatusLabel">Sync</span>
+          <span id="syncStatusLabel">Sync Now</span>
         </button>
 
         <button id="secretAdminBtn" onclick="openAdminModal()" aria-label="System Access" class="p-2 rounded-lg text-slate-600 hover:text-slate-400 transition opacity-35 hover:opacity-90">
@@ -972,6 +972,9 @@
           </div>
 
           <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full"></div>
+          <p class="text-[11px] text-amber-300/90 font-medium">
+            💡 Naya test, note ya notice live hone par upar <strong>Sync Now</strong> button dabayein.
+          </p>
         </div>
 
         <div class="space-y-3">
@@ -1525,6 +1528,8 @@
     let activeAdminLogSubTab = 'datewise';
     let quotaAlertShown = false;
     let resultsListenerStarted = false;
+    let lastManualSyncAt = 0;
+    const SYNC_COOLDOWN_MS = 45 * 1000;
 
     let currentSessionLoginAt = 0;
     let currentSessionDateKey = '';
@@ -1559,16 +1564,15 @@
     ];
 
     async function ensureAuthReady() {
-  if (auth.currentUser) return true;
-  try {
-    await signInAnonymously(auth);
-    return true;
-  } catch (err) {
-    console.warn("Auth warning:", err?.code || err);
-    return false;
-  }
-}
-
+      if (auth.currentUser) return true;
+      try {
+        await signInAnonymously(auth);
+        return true;
+      } catch (err) {
+        console.warn("Auth warning:", err?.code || err);
+        return false;
+      }
+    }
 
     function handleFirestoreError(err, fallbackMsg) {
       const code = String(err?.code || '').toLowerCase();
@@ -3850,7 +3854,7 @@
       if (resultsListenerStarted) return;
       resultsListenerStarted = true;
       onSnapshot(
-        query(collection(db, "portal_results"), orderBy("submittedTimestamp", "desc"), limit(100)),
+        query(collection(db, "portal_results"), orderBy("submittedTimestamp", "desc"), limit(60)),
         (snap) => {
           resultsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAllDashboards();
@@ -3861,7 +3865,7 @@
       );
     }
 
-    const PORTAL_CACHE_TTL_MS = 60 * 60 * 1000;
+    const PORTAL_CACHE_TTL_MS = 4 * 60 * 60 * 1000;
     const ACCOUNTS_CACHE_KEY = 'lakshya_accounts_v1';
     const NON_REALTIME_CACHE_KEY = 'lakshya_non_realtime_v1';
 
@@ -3945,7 +3949,7 @@
           noticesList = Array.isArray(cachedNonRt.noticesList) ? cachedNonRt.noticesList : [];
           doubtsList = Array.isArray(cachedNonRt.doubtsList) ? cachedNonRt.doubtsList : [];
           auditLogsList = Array.isArray(cachedNonRt.auditLogsList) ? cachedNonRt.auditLogsList : [];
-          if (lbl) lbl.textContent = "Synced";
+          if (lbl) lbl.textContent = "Sync Now";
           if (btn) {
             btn.classList.remove('hidden');
             btn.classList.add('flex');
@@ -3958,11 +3962,11 @@
 
       try {
         const [tDocs, nDocs, noDocs, dDocs, lDocs] = await Promise.all([
-          safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(40))),
-          safeGetDocs(query(collection(db, "portal_notes"), orderBy("createdAt", "desc"), limit(40))),
-          safeGetDocs(query(collection(db, "portal_notices"), orderBy("createdAt", "desc"), limit(40))),
-          safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(80))),
-          safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(100)))
+          safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(20))),
+          safeGetDocs(query(collection(db, "portal_notes"), orderBy("createdAt", "desc"), limit(20))),
+          safeGetDocs(query(collection(db, "portal_notices"), orderBy("createdAt", "desc"), limit(15))),
+          safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(30))),
+          safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(25)))
         ]);
 
         testsList = tDocs.sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
@@ -3983,18 +3987,36 @@
         const banner = document.getElementById('portalStatusBanner');
         if (banner) banner.classList.add('hidden');
 
-        if (lbl) lbl.textContent = "Synced";
+        if (lbl) lbl.textContent = "Sync Now";
         if (btn) {
           btn.classList.remove('hidden');
           btn.classList.add('flex');
         }
       } catch (err) {
         handleFirestoreError(err);
-        if (lbl) lbl.textContent = "Sync";
+        if (lbl) lbl.textContent = "Sync Now";
       }
     }
 
     window.refreshPortalData = async function(showToast = false, forceRefresh = false) {
+      const now = Date.now();
+      if (forceRefresh && showToast && now - lastManualSyncAt < SYNC_COOLDOWN_MS) {
+        const remSec = Math.ceil((SYNC_COOLDOWN_MS - (now - lastManualSyncAt)) / 1000);
+        const lbl = document.getElementById('syncStatusLabel');
+        if (lbl) lbl.textContent = `Wait ${remSec}s`;
+        renderAllDashboards();
+        setTimeout(() => {
+          if (document.getElementById('syncStatusLabel')) {
+            document.getElementById('syncStatusLabel').textContent = "Sync Now";
+          }
+        }, 1200);
+        return;
+      }
+
+      if (forceRefresh && showToast) {
+        lastManualSyncAt = now;
+      }
+
       await fetchAccountsAndConfig(forceRefresh);
       await fetchNonRealtimeCollections(forceRefresh);
       renderAllDashboards();
@@ -4003,7 +4025,7 @@
         if (lbl) lbl.textContent = "Updated";
         setTimeout(() => {
           if (document.getElementById('syncStatusLabel')) {
-            document.getElementById('syncStatusLabel').textContent = "Synced";
+            document.getElementById('syncStatusLabel').textContent = "Sync Now";
           }
         }, 1800);
       }
