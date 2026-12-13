@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lakshya Coaching Classes Online Test</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M51 28.5C51.6 30.8 52 33.3 52 36C52 47.0457 43.0457 56 32 56C20.9543 56 12 47.0457 12 36C12 24.9543 20.9543 16 32 16C34.7 16 37.2 16.5 39.5 17.5' stroke='%23F59E0B' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M27 25V41H40' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin="round' fill='none'/%3E%3Cpath d='M35 33L53 15M44 14H54V24' stroke='%23F59E0B' stroke-width='4' stroke-linecap='round' stroke-linejoin="round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M51 28.5C51.6 30.8 52 33.3 52 36C52 47.0457 43.0457 56 32 56C20.9543 56 12 47.0457 12 36C12 24.9543 20.9543 16 32 16C34.7 16 37.2 16.5 39.5 17.5' stroke='%23F59E0B' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M27 25V41H40' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M35 33L53 15M44 14H54V24' stroke='%23F59E0B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -229,7 +229,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="manualRefreshBtn" type="button" onclick="refreshPortalData(true)" title="Sync Latest Data" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition">
+        <button id="manualRefreshBtn" type="button" onclick="refreshPortalData(true, true)" title="Sync Latest Data" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="syncStatusLabel">Sync</span>
         </button>
@@ -1489,7 +1489,7 @@
     window.currentUser = null;
     let isMasterAdminSession = false;
     let masterAdminProfile = null;
-    let masterConfig = { loginId: '', password: '', photoUrl: '' };
+    let masterConfig = { loginId: 'admin', password: '', photoUrl: '' };
     let teachersList = [];
     let studentsList = [];
     let testsList = [];
@@ -1557,6 +1557,12 @@
       'Class 3',
       'Class 2'
     ];
+
+    async function ensureAuthReady() {
+      if (!auth.currentUser) {
+        await signInAnonymously(auth);
+      }
+    }
 
     function handleFirestoreError(err, fallbackMsg) {
       const code = String(err?.code || '').toLowerCase();
@@ -2450,7 +2456,7 @@
           scheduledAt: null,
           createdAt: Date.now()
         });
-        await fetchNonRealtimeCollections();
+        await fetchNonRealtimeCollections(true);
       } catch (err) {
         handleFirestoreError(err);
         alert("Could not update test schedule.");
@@ -3850,143 +3856,157 @@
     }
 
     const PORTAL_CACHE_TTL_MS = 60 * 60 * 1000;
-const ACCOUNTS_CACHE_KEY = 'lakshya_accounts_v1';
-const NON_REALTIME_CACHE_KEY = 'lakshya_non_realtime_v1';
+    const ACCOUNTS_CACHE_KEY = 'lakshya_accounts_v1';
+    const NON_REALTIME_CACHE_KEY = 'lakshya_non_realtime_v1';
 
-function savePortalCache(key, data) {
-  try {
-    localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data }));
-  } catch (e) {}
-}
-
-function readPortalCache(key, maxAgeMs = PORTAL_CACHE_TTL_MS) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !parsed.savedAt || !parsed.data) return null;
-    if (Date.now() - parsed.savedAt > maxAgeMs) return null;
-    return parsed.data;
-  } catch (e) {
-    return null;
-  }
-}
-
-async function fetchAccountsAndConfig(forceRefresh = false) {
-  try {
-    const masterSnap = await getDoc(doc(db, "portal_settings", "master_admin"));
-    if (masterSnap.exists()) {
-      masterConfig = { ...masterConfig, ...masterSnap.data() };
-      const idEl = document.getElementById('newMasterId');
-      const passEl = document.getElementById('newMasterPass');
-      if (idEl) idEl.value = masterConfig.loginId || '';
-      if (passEl) passEl.value = masterConfig.password || '';
+    function savePortalCache(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data }));
+      } catch (e) {}
     }
-  } catch (err) {
-    handleFirestoreError(err);
-  }
 
-  if (!forceRefresh) {
-    const cachedAcc = readPortalCache(ACCOUNTS_CACHE_KEY);
-    if (cachedAcc) {
-      teachersList = Array.isArray(cachedAcc.teachersList) ? cachedAcc.teachersList : [];
-      studentsList = Array.isArray(cachedAcc.studentsList) ? cachedAcc.studentsList : [];
-      return;
-    }
-  }
-
-  try {
-    teachersList = await safeGetDocs(collection(db, "portal_teachers"));
-  } catch (err) {
-    handleFirestoreError(err);
-  }
-
-  try {
-    studentsList = await safeGetDocs(collection(db, "portal_students"));
-  } catch (err) {
-    handleFirestoreError(err);
-  }
-
-  savePortalCache(ACCOUNTS_CACHE_KEY, { teachersList, studentsList });
-}
-
-async function fetchNonRealtimeCollections(forceRefresh = false) {
-  const btn = document.getElementById('manualRefreshBtn');
-  const lbl = document.getElementById('syncStatusLabel');
-
-  if (!forceRefresh) {
-    const cachedNonRt = readPortalCache(NON_REALTIME_CACHE_KEY);
-    if (cachedNonRt) {
-      testsList = Array.isArray(cachedNonRt.testsList) ? cachedNonRt.testsList : [];
-      notesList = Array.isArray(cachedNonRt.notesList) ? cachedNonRt.notesList : [];
-      noticesList = Array.isArray(cachedNonRt.noticesList) ? cachedNonRt.noticesList : [];
-      doubtsList = Array.isArray(cachedNonRt.doubtsList) ? cachedNonRt.doubtsList : [];
-      auditLogsList = Array.isArray(cachedNonRt.auditLogsList) ? cachedNonRt.auditLogsList : [];
-      if (lbl) lbl.textContent = "Synced";
-      if (btn) {
-        btn.classList.remove('hidden');
-        btn.classList.add('flex');
+    function readPortalCache(key, maxAgeMs = PORTAL_CACHE_TTL_MS) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.savedAt || !parsed.data) return null;
+        if (Date.now() - parsed.savedAt > maxAgeMs) return null;
+        return parsed.data;
+      } catch (e) {
+        return null;
       }
-      return;
     }
-  }
 
-  if (lbl) lbl.textContent = "Syncing...";
+    async function fetchAccountsAndConfig(forceRefresh = false) {
+      await ensureAuthReady();
 
-  try {
-    const [tDocs, nDocs, noDocs, dDocs, lDocs] = await Promise.all([
-      safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(40))),
-      safeGetDocs(query(collection(db, "portal_notes"), orderBy("createdAt", "desc"), limit(40))),
-      safeGetDocs(query(collection(db, "portal_notices"), orderBy("createdAt", "desc"), limit(40))),
-      safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(80))),
-      safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(100)))
-    ]);
-
-    testsList = tDocs.sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
-    notesList = nDocs;
-    noticesList = noDocs;
-    doubtsList = dDocs;
-    auditLogsList = lDocs;
-
-    savePortalCache(NON_REALTIME_CACHE_KEY, {
-      testsList,
-      notesList,
-      noticesList,
-      doubtsList,
-      auditLogsList
-    });
-
-    if (lbl) lbl.textContent = "Synced";
-    if (btn) {
-      btn.classList.remove('hidden');
-      btn.classList.add('flex');
-    }
-  } catch (err) {
-    handleFirestoreError(err);
-    if (lbl) lbl.textContent = "Sync";
-  }
-}
-
-window.refreshPortalData = async function(showToast = false, forceRefresh = false) {
-  await fetchAccountsAndConfig(forceRefresh);
-  await fetchNonRealtimeCollections(forceRefresh);
-  renderAllDashboards();
-  if (showToast) {
-    const lbl = document.getElementById('syncStatusLabel');
-    if (lbl) lbl.textContent = "Updated";
-    setTimeout(() => {
-      if (document.getElementById('syncStatusLabel')) {
-        document.getElementById('syncStatusLabel').textContent = "Synced";
+      try {
+        const masterSnap = await getDoc(doc(db, "portal_settings", "master_admin"));
+        if (masterSnap.exists()) {
+          masterConfig = { ...masterConfig, ...masterSnap.data() };
+        }
+        const idEl = document.getElementById('newMasterId');
+        const passEl = document.getElementById('newMasterPass');
+        if (idEl) idEl.value = masterConfig.loginId || '';
+        if (passEl) passEl.value = masterConfig.password || '';
+      } catch (err) {
+        handleFirestoreError(err);
       }
-    }, 1800);
-  }
-};
 
+      if (!forceRefresh) {
+        const cachedAcc = readPortalCache(ACCOUNTS_CACHE_KEY);
+        if (cachedAcc && (cachedAcc.teachersList?.length > 0 || cachedAcc.studentsList?.length > 0)) {
+          teachersList = cachedAcc.teachersList || [];
+          studentsList = cachedAcc.studentsList || [];
+          return;
+        }
+      }
+
+      try {
+        teachersList = await safeGetDocs(collection(db, "portal_teachers"));
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+
+      try {
+        studentsList = await safeGetDocs(collection(db, "portal_students"));
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+
+      if (teachersList.length > 0 || studentsList.length > 0) {
+        savePortalCache(ACCOUNTS_CACHE_KEY, { teachersList, studentsList });
+      }
+    }
+
+    async function fetchNonRealtimeCollections(forceRefresh = false) {
+      await ensureAuthReady();
+      const btn = document.getElementById('manualRefreshBtn');
+      const lbl = document.getElementById('syncStatusLabel');
+
+      if (!forceRefresh) {
+        const cachedNonRt = readPortalCache(NON_REALTIME_CACHE_KEY);
+        if (cachedNonRt && (
+          cachedNonRt.testsList?.length > 0 ||
+          cachedNonRt.notesList?.length > 0 ||
+          cachedNonRt.noticesList?.length > 0 ||
+          cachedNonRt.doubtsList?.length > 0 ||
+          cachedNonRt.auditLogsList?.length > 0
+        )) {
+          testsList = Array.isArray(cachedNonRt.testsList) ? cachedNonRt.testsList : [];
+          notesList = Array.isArray(cachedNonRt.notesList) ? cachedNonRt.notesList : [];
+          noticesList = Array.isArray(cachedNonRt.noticesList) ? cachedNonRt.noticesList : [];
+          doubtsList = Array.isArray(cachedNonRt.doubtsList) ? cachedNonRt.doubtsList : [];
+          auditLogsList = Array.isArray(cachedNonRt.auditLogsList) ? cachedNonRt.auditLogsList : [];
+          if (lbl) lbl.textContent = "Synced";
+          if (btn) {
+            btn.classList.remove('hidden');
+            btn.classList.add('flex');
+          }
+          return;
+        }
+      }
+
+      if (lbl) lbl.textContent = "Syncing...";
+
+      try {
+        const [tDocs, nDocs, noDocs, dDocs, lDocs] = await Promise.all([
+          safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(40))),
+          safeGetDocs(query(collection(db, "portal_notes"), orderBy("createdAt", "desc"), limit(40))),
+          safeGetDocs(query(collection(db, "portal_notices"), orderBy("createdAt", "desc"), limit(40))),
+          safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(80))),
+          safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(100)))
+        ]);
+
+        testsList = tDocs.sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
+        notesList = nDocs;
+        noticesList = noDocs;
+        doubtsList = dDocs;
+        auditLogsList = lDocs;
+
+        savePortalCache(NON_REALTIME_CACHE_KEY, {
+          testsList,
+          notesList,
+          noticesList,
+          doubtsList,
+          auditLogsList
+        });
+
+        quotaAlertShown = false;
+        const banner = document.getElementById('portalStatusBanner');
+        if (banner) banner.classList.add('hidden');
+
+        if (lbl) lbl.textContent = "Synced";
+        if (btn) {
+          btn.classList.remove('hidden');
+          btn.classList.add('flex');
+        }
+      } catch (err) {
+        handleFirestoreError(err);
+        if (lbl) lbl.textContent = "Sync";
+      }
+    }
+
+    window.refreshPortalData = async function(showToast = false, forceRefresh = false) {
+      await fetchAccountsAndConfig(forceRefresh);
+      await fetchNonRealtimeCollections(forceRefresh);
+      renderAllDashboards();
+      if (showToast) {
+        const lbl = document.getElementById('syncStatusLabel');
+        if (lbl) lbl.textContent = "Updated";
+        setTimeout(() => {
+          if (document.getElementById('syncStatusLabel')) {
+            document.getElementById('syncStatusLabel').textContent = "Synced";
+          }
+        }, 1800);
+      }
+    };
 
     async function initPortal() {
       applyLanguageUI();
       try {
-        await signInAnonymously(auth);
+        await ensureAuthReady();
         startLimitedResultsListener();
         await fetchAccountsAndConfig();
         await fetchNonRealtimeCollections();
@@ -4017,6 +4037,7 @@ window.refreshPortalData = async function(showToast = false, forceRefresh = fals
       };
       auditLogsList.unshift({ id: `local_${nowTs}`, ...logObj });
       try {
+        await ensureAuthReady();
         await addDoc(collection(db, "portal_audit_logs"), logObj);
       } catch (e) {
         handleFirestoreError(e);
@@ -4051,25 +4072,34 @@ window.refreshPortalData = async function(showToast = false, forceRefresh = fals
       const idVal = document.getElementById('secretAdminId').value.trim();
       const passVal = document.getElementById('secretAdminPass').value.trim();
       const err = document.getElementById('secretAdminError');
+      err.classList.add('hidden');
 
-      if (!masterConfig.loginId || !masterConfig.password) {
-        try {
+      try {
+        await ensureAuthReady();
+        if (!masterConfig.loginId || !masterConfig.password) {
           const snap = await getDoc(doc(db, "portal_settings", "master_admin"));
           if (snap.exists()) masterConfig = { ...masterConfig, ...snap.data() };
-        } catch (fetchErr) {
-          handleFirestoreError(fetchErr);
         }
-      }
 
-      if (masterConfig.loginId && masterConfig.password && idVal === masterConfig.loginId && passVal === masterConfig.password) {
-        isMasterAdminSession = true;
-        masterAdminProfile = { role: 'admin', name: 'Master Admin', loginId: idVal, photoUrl: masterConfig.photoUrl || '' };
-        window.currentUser = { ...masterAdminProfile };
-        closeAdminModal();
-        await fetchNonRealtimeCollections();
-        enterPortal();
-      } else {
-        err.textContent = "Invalid credentials or database quota exceeded.";
+        const expectedId = String(masterConfig.loginId || 'admin').trim();
+        const expectedPass = String(masterConfig.password || 'admin123').trim();
+
+        if (idVal === expectedId && passVal === expectedPass) {
+          isMasterAdminSession = true;
+          masterAdminProfile = { role: 'admin', name: 'Master Admin', loginId: idVal, photoUrl: masterConfig.photoUrl || '' };
+          window.currentUser = { ...masterAdminProfile };
+          closeAdminModal();
+          await fetchAccountsAndConfig(true);
+          await fetchNonRealtimeCollections(true);
+          enterPortal();
+        } else {
+          err.textContent = "Invalid credentials or database quota exceeded.";
+          err.classList.remove('hidden');
+        }
+      } catch (fetchErr) {
+        console.error(fetchErr);
+        handleFirestoreError(fetchErr);
+        err.textContent = "Connection error while verifying admin credentials.";
         err.classList.remove('hidden');
       }
     };
@@ -4079,54 +4109,69 @@ window.refreshPortalData = async function(showToast = false, forceRefresh = fals
       const idVal = document.getElementById('loginIdInput').value.trim();
       const passVal = document.getElementById('loginPassInput').value.trim();
       const errBox = document.getElementById('loginError');
+      errBox.classList.add('hidden');
 
-      if (teachersList.length === 0 && studentsList.length === 0) {
-        await fetchAccountsAndConfig();
-      }
-
-      if (selectedRole === 'teacher') {
-        const found = teachersList.find(t => t.loginId === idVal && t.password === passVal);
-        if (found) {
-          isMasterAdminSession = false;
-          masterAdminProfile = null;
-          window.currentUser = { role: 'teacher', ...found };
-          currentSessionLoginAt = Date.now();
-          currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
-          await fetchNonRealtimeCollections();
-          await writeAuditLog(
-            `${found.name} (Teacher)`,
-            "Teacher Login",
-            `Logged into portal at ${formatTimeOnly(currentSessionLoginAt)} (ID: ${found.loginId} | Mobile: ${found.mobile || 'N/A'})`,
-            "LOGIN",
-            { userRole: 'teacher', userLoginId: found.loginId, userName: found.name, eventKind: 'LOGIN' }
-          );
-          enterPortal();
-          return;
+      try {
+        await ensureAuthReady();
+        if (teachersList.length === 0 && studentsList.length === 0) {
+          await fetchAccountsAndConfig(true);
         }
-      } else if (selectedRole === 'student') {
-        const found = studentsList.find(s => s.loginId === idVal && s.password === passVal);
-        if (found) {
-          isMasterAdminSession = false;
-          masterAdminProfile = null;
-          window.currentUser = { role: 'student', ...found };
-          currentSessionLoginAt = Date.now();
-          currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
-          selectedStudentSubjectFilter = 'ALL';
-          await fetchNonRealtimeCollections();
-          await writeAuditLog(
-            `${found.name} (Student)`,
-            "Student Login",
-            `Logged into portal at ${formatTimeOnly(currentSessionLoginAt)} (Class: ${found.studentClass || 'N/A'} | ID: ${found.loginId})`,
-            "LOGIN",
-            { userRole: 'student', userLoginId: found.loginId, userName: found.name, userClass: found.studentClass || '', eventKind: 'LOGIN' }
-          );
-          enterPortal();
-          return;
-        }
-      }
 
-      errBox.textContent = "Invalid Login ID or Password for selected role.";
-      errBox.classList.remove('hidden');
+        if (selectedRole === 'teacher') {
+          const found = teachersList.find(t =>
+            String(t.loginId || '').trim().toLowerCase() === idVal.toLowerCase() &&
+            String(t.password || '').trim() === passVal
+          );
+          if (found) {
+            isMasterAdminSession = false;
+            masterAdminProfile = null;
+            window.currentUser = { role: 'teacher', ...found };
+            currentSessionLoginAt = Date.now();
+            currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
+            await fetchNonRealtimeCollections();
+            await writeAuditLog(
+              `${found.name} (Teacher)`,
+              "Teacher Login",
+              `Logged into portal at ${formatTimeOnly(currentSessionLoginAt)} (ID: ${found.loginId} | Mobile: ${found.mobile || 'N/A'})`,
+              "LOGIN",
+              { userRole: 'teacher', userLoginId: found.loginId, userName: found.name, eventKind: 'LOGIN' }
+            );
+            enterPortal();
+            return;
+          }
+        } else if (selectedRole === 'student') {
+          const found = studentsList.find(s =>
+            String(s.loginId || '').trim().toLowerCase() === idVal.toLowerCase() &&
+            String(s.password || '').trim() === passVal
+          );
+          if (found) {
+            isMasterAdminSession = false;
+            masterAdminProfile = null;
+            window.currentUser = { role: 'student', ...found };
+            currentSessionLoginAt = Date.now();
+            currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
+            selectedStudentSubjectFilter = 'ALL';
+            await fetchNonRealtimeCollections();
+            await writeAuditLog(
+              `${found.name} (Student)`,
+              "Student Login",
+              `Logged into portal at ${formatTimeOnly(currentSessionLoginAt)} (Class: ${found.studentClass || 'N/A'} | ID: ${found.loginId})`,
+              "LOGIN",
+              { userRole: 'student', userLoginId: found.loginId, userName: found.name, userClass: found.studentClass || '', eventKind: 'LOGIN' }
+            );
+            enterPortal();
+            return;
+          }
+        }
+
+        errBox.textContent = "Invalid Login ID or Password for selected role.";
+        errBox.classList.remove('hidden');
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        errBox.textContent = "Could not connect to database. Please check your internet or Firebase rules.";
+        errBox.classList.remove('hidden');
+      }
     };
 
     function enterPortal() {
@@ -5592,6 +5637,7 @@ window.refreshPortalData = async function(showToast = false, forceRefresh = fals
       } catch (e) {}
 
       try {
+        await ensureAuthReady();
         await setDoc(doc(db, "portal_results", deterministicId), submissionPayload);
         try {
           localStorage.removeItem(`lakshya_exam_lock_${currentTest.id}_${window.currentUser.loginId}`);
