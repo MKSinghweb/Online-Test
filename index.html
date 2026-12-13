@@ -1186,10 +1186,9 @@
               <span>Back to Tests</span>
             </button>
           </div>
-                    <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+          <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
             💡 Aapka apna score aur rank turant update ho gaya hai. Dusre students ka naya score aane me thoda samay lag sakta hai — latest rank ke liye <strong>Live Leaderboard</strong> kholein ya <strong>Sync Now</strong> dabayein.
           </p>
-
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-6">
@@ -1471,7 +1470,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE & LIMITED RESULTS LISTENER APPLICATION LOGIC -->
+  <!-- FIREBASE & PERSISTENT 7-DAY SESSION APPLICATION LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1535,6 +1534,10 @@
     let lastManualSyncAt = 0;
     const SYNC_COOLDOWN_MS = 45 * 1000;
 
+    const ACTIVE_SESSION_KEY = 'lakshya_active_session_v1';
+    const SESSION_MAX_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
+    let lastSessionActivityWriteAt = 0;
+
     let currentSessionLoginAt = 0;
     let currentSessionDateKey = '';
     let activeNoticeSession = null;
@@ -1566,6 +1569,61 @@
       'Class 3',
       'Class 2'
     ];
+
+    function savePersistentSession() {
+      if (!window.currentUser) return;
+      try {
+        const now = Date.now();
+        localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({
+          user: window.currentUser,
+          isMasterAdminSession,
+          masterAdminProfile,
+          loginAt: currentSessionLoginAt || now,
+          lastActiveAt: now
+        }));
+        lastSessionActivityWriteAt = now;
+      } catch (e) {}
+    }
+
+    function touchPersistentSessionActivity() {
+      if (!window.currentUser) return;
+      const now = Date.now();
+      if (now - lastSessionActivityWriteAt < 60000) return;
+      savePersistentSession();
+    }
+
+    function clearPersistentSession() {
+      try {
+        localStorage.removeItem(ACTIVE_SESSION_KEY);
+      } catch (e) {}
+    }
+
+    function readValidSavedSession() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.user || !parsed.user.role) {
+          clearPersistentSession();
+          return null;
+        }
+        const lastActive = Number(parsed.lastActiveAt || parsed.loginAt || 0);
+        if (!lastActive || (Date.now() - lastActive > SESSION_MAX_IDLE_MS)) {
+          clearPersistentSession();
+          return null;
+        }
+        return parsed;
+      } catch (e) {
+        clearPersistentSession();
+        return null;
+      }
+    }
+
+    ['click', 'keydown', 'touchstart'].forEach(evtName => {
+      window.addEventListener(evtName, () => {
+        if (window.currentUser) touchPersistentSessionActivity();
+      }, { passive: true });
+    });
 
     async function ensureAuthReady() {
       if (auth.currentUser) return true;
@@ -2782,6 +2840,7 @@
         }
 
         window.currentUser.photoUrl = compressedDataUrl;
+        savePersistentSession();
         closeDpCropModal();
         syncAvatarUI();
         renderAllDashboards();
@@ -3552,6 +3611,7 @@
         await updateDoc(doc(db, collName, u.id), { photoUrl: '' });
       }
       window.currentUser.photoUrl = '';
+      savePersistentSession();
       syncAvatarUI();
       renderAllDashboards();
     };
@@ -4057,8 +4117,37 @@
       try {
         await ensureAuthReady();
         startLimitedResultsListener();
+
+        const savedSess = readValidSavedSession();
+        if (savedSess) {
+          isMasterAdminSession = Boolean(savedSess.isMasterAdminSession);
+          masterAdminProfile = savedSess.masterAdminProfile || null;
+          window.currentUser = savedSess.user;
+          currentSessionLoginAt = savedSess.loginAt || Date.now();
+          currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
+          savePersistentSession();
+          enterPortal();
+        }
+
         await fetchAccountsAndConfig();
         await fetchNonRealtimeCollections();
+
+        if (window.currentUser && !isMasterAdminSession) {
+          if (window.currentUser.role === 'student' && studentsList.length > 0) {
+            const latestStu = studentsList.find(s => s.id === window.currentUser.id || s.loginId === window.currentUser.loginId);
+            if (latestStu) {
+              window.currentUser = { role: 'student', ...latestStu };
+              savePersistentSession();
+            }
+          } else if (window.currentUser.role === 'teacher' && teachersList.length > 0) {
+            const latestTea = teachersList.find(t => t.id === window.currentUser.id || t.loginId === window.currentUser.loginId);
+            if (latestTea) {
+              window.currentUser = { role: 'teacher', ...latestTea };
+              savePersistentSession();
+            }
+          }
+        }
+
         renderAllDashboards();
       } catch (err) {
         console.error("Init warning:", err);
@@ -4137,6 +4226,9 @@
           isMasterAdminSession = true;
           masterAdminProfile = { role: 'admin', name: 'Master Admin', loginId: idVal, photoUrl: masterConfig.photoUrl || '' };
           window.currentUser = { ...masterAdminProfile };
+          currentSessionLoginAt = Date.now();
+          currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
+          savePersistentSession();
           closeAdminModal();
           await fetchAccountsAndConfig(true);
           await fetchNonRealtimeCollections(true);
@@ -4177,6 +4269,7 @@
             window.currentUser = { role: 'teacher', ...found };
             currentSessionLoginAt = Date.now();
             currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
+            savePersistentSession();
             await fetchNonRealtimeCollections();
             await writeAuditLog(
               `${found.name} (Teacher)`,
@@ -4200,6 +4293,7 @@
             currentSessionLoginAt = Date.now();
             currentSessionDateKey = getLocalDateKey(currentSessionLoginAt);
             selectedStudentSubjectFilter = 'ALL';
+            savePersistentSession();
             await fetchNonRealtimeCollections();
             await writeAuditLog(
               `${found.name} (Student)`,
@@ -4276,6 +4370,7 @@
           { userRole: window.currentUser.role, userLoginId: window.currentUser.loginId, userName: window.currentUser.name, userClass: window.currentUser.studentClass || '', eventKind: 'LOGOUT', durationSec: sessionDurationSec }
         );
       }
+      clearPersistentSession();
       currentSessionLoginAt = 0;
       currentSessionDateKey = '';
       window.currentUser = null;
@@ -4506,6 +4601,7 @@
       window.currentUser.loginId = newId;
       window.currentUser.password = newPass;
       window.currentUser.securityPin = newPin;
+      savePersistentSession();
 
       const roleLabel = window.currentUser.role === 'teacher' ? 'Teacher' : 'Student';
       await writeAuditLog(
