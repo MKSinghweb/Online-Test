@@ -3891,26 +3891,36 @@
     async function fetchAccountsAndConfig(forceRefresh = false) {
       await ensureAuthReady();
 
-      try {
-        const masterSnap = await getDoc(doc(db, "portal_settings", "master_admin"));
-        if (masterSnap.exists()) {
-          masterConfig = { ...masterConfig, ...masterSnap.data() };
+      const shouldRefreshStaffOrConfig = !masterConfig.loginId || !masterConfig.password || !forceRefresh || (window.currentUser?.role === 'admin');
+      if (shouldRefreshStaffOrConfig) {
+        try {
+          const masterSnap = await getDoc(doc(db, "portal_settings", "master_admin"));
+          if (masterSnap.exists()) {
+            masterConfig = { ...masterConfig, ...masterSnap.data() };
+          }
+          const idEl = document.getElementById('newMasterId');
+          const passEl = document.getElementById('newMasterPass');
+          if (idEl) idEl.value = masterConfig.loginId || '';
+          if (passEl) passEl.value = masterConfig.password || '';
+        } catch (err) {
+          handleFirestoreError(err);
         }
-        const idEl = document.getElementById('newMasterId');
-        const passEl = document.getElementById('newMasterPass');
-        if (idEl) idEl.value = masterConfig.loginId || '';
-        if (passEl) passEl.value = masterConfig.password || '';
-      } catch (err) {
-        handleFirestoreError(err);
       }
 
-      if (!forceRefresh) {
-        const cachedAcc = readPortalCache(ACCOUNTS_CACHE_KEY);
-        if (cachedAcc && (cachedAcc.teachersList?.length > 0 || cachedAcc.studentsList?.length > 0)) {
-          teachersList = cachedAcc.teachersList || [];
-          studentsList = cachedAcc.studentsList || [];
-          return;
-        }
+      const cachedAcc = readPortalCache(ACCOUNTS_CACHE_KEY);
+      const isStudentSession = Boolean(window.currentUser && window.currentUser.role === 'student' && !isMasterAdminSession);
+      const shouldRefreshStudents = !isStudentSession && (forceRefresh || studentsList.length === 0);
+
+      if (!shouldRefreshStudents && cachedAcc && (cachedAcc.teachersList?.length > 0 || cachedAcc.studentsList?.length > 0)) {
+        teachersList = cachedAcc.teachersList || [];
+        studentsList = cachedAcc.studentsList || [];
+        return;
+      }
+
+      if (!forceRefresh && cachedAcc && (cachedAcc.teachersList?.length > 0 || cachedAcc.studentsList?.length > 0)) {
+        teachersList = cachedAcc.teachersList || [];
+        studentsList = cachedAcc.studentsList || [];
+        return;
       }
 
       try {
@@ -3919,10 +3929,12 @@
         handleFirestoreError(err);
       }
 
-      try {
-        studentsList = await safeGetDocs(collection(db, "portal_students"));
-      } catch (err) {
-        handleFirestoreError(err);
+      if (shouldRefreshStudents) {
+        try {
+          studentsList = await safeGetDocs(collection(db, "portal_students"));
+        } catch (err) {
+          handleFirestoreError(err);
+        }
       }
 
       if (teachersList.length > 0 || studentsList.length > 0) {
@@ -3950,7 +3962,7 @@
           doubtsList = Array.isArray(cachedNonRt.doubtsList) ? cachedNonRt.doubtsList : [];
           auditLogsList = Array.isArray(cachedNonRt.auditLogsList) ? cachedNonRt.auditLogsList : [];
           if (lbl) lbl.textContent = "Sync Now";
-          if (btn) {
+          if (btn && window.currentUser) {
             btn.classList.remove('hidden');
             btn.classList.add('flex');
           }
@@ -3958,16 +3970,21 @@
         }
       }
 
-      if (lbl) lbl.textContent = "Syncing...";
+      if (lbl && window.currentUser) lbl.textContent = "Syncing...";
 
       try {
-        const [tDocs, nDocs, noDocs, dDocs, lDocs] = await Promise.all([
+        const isStudentSession = Boolean(window.currentUser && window.currentUser.role === 'student' && !isMasterAdminSession);
+        const queriesToRun = [
           safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(20))),
           safeGetDocs(query(collection(db, "portal_notes"), orderBy("createdAt", "desc"), limit(20))),
           safeGetDocs(query(collection(db, "portal_notices"), orderBy("createdAt", "desc"), limit(15))),
           safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(30))),
-          safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(25)))
-        ]);
+          isStudentSession
+            ? Promise.resolve(auditLogsList)
+            : safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(25)))
+        ];
+
+        const [tDocs, nDocs, noDocs, dDocs, lDocs] = await Promise.all(queriesToRun);
 
         testsList = tDocs.sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
         notesList = nDocs;
@@ -3988,7 +4005,7 @@
         if (banner) banner.classList.add('hidden');
 
         if (lbl) lbl.textContent = "Sync Now";
-        if (btn) {
+        if (btn && window.currentUser) {
           btn.classList.remove('hidden');
           btn.classList.add('flex');
         }
@@ -4274,7 +4291,11 @@
       document.getElementById('teacherView').classList.add('hidden');
       document.getElementById('studentView').classList.add('hidden');
       document.getElementById('userProfileChip').classList.add('hidden');
-      document.getElementById('manualRefreshBtn').classList.add('hidden');
+      const refreshBtn = document.getElementById('manualRefreshBtn');
+      if (refreshBtn) {
+        refreshBtn.classList.add('hidden');
+        refreshBtn.classList.remove('flex');
+      }
       document.getElementById('mobileBottomNav').classList.add('hidden');
       document.getElementById('secretAdminBtn').classList.remove('hidden');
       document.getElementById('loginView').classList.remove('hidden');
