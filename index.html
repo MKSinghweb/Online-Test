@@ -4875,9 +4875,13 @@
       parseQuestionsFromText(raw);
     };
 
-    function normalizeQuestionSectionText(str) {
+    function normalizeDigitsAndUnicode(str) {
       const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
-      let out = str.normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
+      return String(str || '').normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
+    }
+
+    function normalizeQuestionSectionText(str) {
+      let out = normalizeDigitsAndUnicode(str);
 
       out = out.replace(/(?:^|\n)\s*(?:प्रश्न|प्र\.?|Ques\.?|Question|Q\.?)\s*(\d{1,3})\s*[\.\)\:\-]\s*/gi, '\nQ$1. ');
       out = out.replace(/(?:^|\n)\s*\(?(\d{1,3})\s*[\.\)]\s+/g, '\nQ$1. ');
@@ -4898,38 +4902,70 @@
     }
 
     function parseAnswerKeySection(rawAnswerText) {
-      const devDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
-      const cleaned = rawAnswerText.normalize('NFC').replace(/[०-९]/g, d => devDigits[d] || d);
+      const cleaned = normalizeDigitsAndUnicode(rawAnswerText);
       const mapAns = { A: 0, B: 1, C: 2, D: 3, 'क': 0, 'ख': 1, 'ग': 2, 'घ': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
       const answerKeyMap = {};
+      const answerTextMap = {};
 
       const lines = cleaned.split(/\r?\n/);
       lines.forEach(line => {
-        const lineRegex = /(?:^|,|;|\s{2,})\s*(?:Q\.?|प्रश्न|प्र\.?)?\s*(\d{1,3})\s*[\.\)\:\-]\s*[\(\[]?\s*([A-Da-dकखगघ1-4])\s*[\)\]\.]?(?:\s|$|,|;)/g;
+        const trimmedLine = line.trim();
+        if (!trimmedLine) return;
+
+        // Matches: "1. (C) ...", "1-B", "1: ख", "Q1 = D", "1(c)", "1. C - text", etc.
+        const entryRegex = /(?:^|,|;|\s{2,})\s*(?:Q\.?|प्रश्न|प्र\.?)?\s*(\d{1,3})\s*[\.\)\:\-\=]*\s*[\(\[]?\s*([A-Da-dकखगघ1-4])\s*[\)\]\.]?(?=\s|$|,|;|\)|\]|\-|:)/g;
         let m;
-        while ((m = lineRegex.exec(line)) !== null) {
+        let foundIdxOnLine = false;
+        while ((m = entryRegex.exec(trimmedLine)) !== null) {
           const qNum = parseInt(m[1], 10);
           const keyChar = m[2].toUpperCase();
           if (mapAns[keyChar] !== undefined && answerKeyMap[qNum] === undefined) {
             answerKeyMap[qNum] = mapAns[keyChar];
+            foundIdxOnLine = true;
+          }
+        }
+
+        // Fallback text answer match if line is like "1. लैटेराइट मृदा" without option letter
+        if (!foundIdxOnLine) {
+          const textAnsMatch = trimmedLine.match(/^(?:Q\.?|प्रश्न|प्र\.?)?\s*(\d{1,3})\s*[\.\)\:\-\=]\s*(.+)$/);
+          if (textAnsMatch) {
+            const qNum = parseInt(textAnsMatch[1], 10);
+            const ansTxt = textAnsMatch[2].replace(/^[\(\[]?[A-Da-dकखगघ1-4][\)\]\.\-\:]*\s*/, '').trim();
+            if (ansTxt && answerTextMap[qNum] === undefined) {
+              answerTextMap[qNum] = ansTxt;
+            }
           }
         }
       });
 
-      return answerKeyMap;
+      return { answerKeyMap, answerTextMap };
     }
 
     function parseQuestionsFromText(raw) {
+      const cleanedRaw = normalizeDigitsAndUnicode(raw);
       const mapAns = { A: 0, B: 1, C: 2, D: 3, 'क': 0, 'ख': 1, 'ग': 2, 'घ': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
-      let rawQuestionPart = raw;
+      let rawQuestionPart = cleanedRaw;
       let answerKeyMap = {};
+      let answerTextMap = {};
 
       const keyHeaderRegex = /(?:^|\n)\s*[\-\=\*\#\_\s]*(?:Answer\s*Key|Answers|Answer\s*Sheet|उत्तरमाला|उत्तर\s*कुंजी|उत्तर)\b[^\n]*/i;
-      const keyMatch = raw.match(keyHeaderRegex);
+      const keyMatch = cleanedRaw.match(keyHeaderRegex);
       if (keyMatch && keyMatch.index !== undefined) {
-        rawQuestionPart = raw.slice(0, keyMatch.index);
-        const rawAnswerPart = raw.slice(keyMatch.index + keyMatch[0].length);
-        answerKeyMap = parseAnswerKeySection(rawAnswerPart);
+        rawQuestionPart = cleanedRaw.slice(0, keyMatch.index);
+        const rawAnswerPart = cleanedRaw.slice(keyMatch.index + keyMatch[0].length);
+        const parsedKey = parseAnswerKeySection(rawAnswerPart);
+        answerKeyMap = parsedKey.answerKeyMap;
+        answerTextMap = parsedKey.answerTextMap;
+      } else {
+        // Check trailing lines if user pasted answer key at bottom without header word
+        const tailLines = cleanedRaw.split(/\r?\n/);
+        const candidateTail = tailLines.slice(-65).join('\n');
+        const parsedTail = parseAnswerKeySection(candidateTail);
+        const tailCount = Object.keys(parsedTail.answerKeyMap).length;
+        if (tailCount >= 3) {
+          answerKeyMap = parsedTail.answerKeyMap;
+          answerTextMap = parsedTail.answerTextMap;
+        }
       }
 
       const normalized = normalizeQuestionSectionText(rawQuestionPart);
@@ -4943,8 +4979,8 @@
         const numMatch = trimmed.match(/^Q(\d{1,3})\.\s*/i);
         const qNum = numMatch ? parseInt(numMatch[1], 10) : (added + 1);
 
-        const inlineAnsMatch = trimmed.match(/(?:Ans|Answer|उत्तर)\s*[:\-]?\s*[\(\[]?([A-Da-dकखगघ1-4])[\)\]]?/i);
-        const bodyWithoutAns = trimmed.replace(/\n?(?:Ans|Answer|उत्तर)\s*[:\-]?\s*[\(\[]?[A-Da-dकखगघ1-4][\)\]]?[\s\S]*$/i, '');
+        const inlineAnsMatch = trimmed.match(/(?:Ans|Answer|उत्तर|Correct\s*Option)\s*[:=\-]?\s*[\(\[]?([A-Da-dकखगघ1-4])[\)\]]?/i);
+        const bodyWithoutAns = trimmed.replace(/\n?(?:Ans|Answer|उत्तर|Correct\s*Option)\s*[:=\-]?\s*[\(\[]?[A-Da-dकखगघ1-4][\)\]]?[\s\S]*$/i, '');
 
         const qMatch = bodyWithoutAns.match(/^Q\d{1,3}\.\s*([\s\S]*?)(?=\nA\)\s*)/i);
         const aMatch = bodyWithoutAns.match(/\nA\)\s*([\s\S]*?)(?=\nB\)\s*)/i);
@@ -4978,6 +5014,10 @@
             if (mapAns[k] !== undefined) ansIdx = mapAns[k];
           } else if (answerKeyMap[qNum] !== undefined) {
             ansIdx = answerKeyMap[qNum];
+          } else if (answerTextMap[qNum]) {
+            const targetTxt = answerTextMap[qNum].toLowerCase();
+            const foundOptIdx = opts.findIndex(o => o.toLowerCase() === targetTxt || o.toLowerCase().includes(targetTxt) || targetTxt.includes(o.toLowerCase()));
+            if (foundOptIdx >= 0) ansIdx = foundOptIdx;
           }
 
           draftQuestions.push({
