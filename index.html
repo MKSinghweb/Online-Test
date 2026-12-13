@@ -3849,72 +3849,139 @@
       );
     }
 
-    async function fetchAccountsAndConfig() {
-      try {
-        const masterSnap = await getDoc(doc(db, "portal_settings", "master_admin"));
-        if (masterSnap.exists()) {
-          masterConfig = { ...masterConfig, ...masterSnap.data() };
-          document.getElementById('newMasterId').value = masterConfig.loginId || '';
-          document.getElementById('newMasterPass').value = masterConfig.password || '';
-        }
-      } catch (err) {
-        handleFirestoreError(err);
-      }
+    const PORTAL_CACHE_TTL_MS = 60 * 60 * 1000;
+const ACCOUNTS_CACHE_KEY = 'lakshya_accounts_v1';
+const NON_REALTIME_CACHE_KEY = 'lakshya_non_realtime_v1';
 
-      try {
-        teachersList = await safeGetDocs(collection(db, "portal_teachers"));
-      } catch (err) {
-        handleFirestoreError(err);
-      }
+function savePortalCache(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data }));
+  } catch (e) {}
+}
 
-      try {
-        studentsList = await safeGetDocs(collection(db, "portal_students"));
-      } catch (err) {
-        handleFirestoreError(err);
-      }
+function readPortalCache(key, maxAgeMs = PORTAL_CACHE_TTL_MS) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.savedAt || !parsed.data) return null;
+    if (Date.now() - parsed.savedAt > maxAgeMs) return null;
+    return parsed.data;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function fetchAccountsAndConfig(forceRefresh = false) {
+  try {
+    const masterSnap = await getDoc(doc(db, "portal_settings", "master_admin"));
+    if (masterSnap.exists()) {
+      masterConfig = { ...masterConfig, ...masterSnap.data() };
+      const idEl = document.getElementById('newMasterId');
+      const passEl = document.getElementById('newMasterPass');
+      if (idEl) idEl.value = masterConfig.loginId || '';
+      if (passEl) passEl.value = masterConfig.password || '';
     }
+  } catch (err) {
+    handleFirestoreError(err);
+  }
 
-    async function fetchNonRealtimeCollections() {
-      const btn = document.getElementById('manualRefreshBtn');
-      const lbl = document.getElementById('syncStatusLabel');
-      if (lbl) lbl.textContent = "Syncing...";
-
-      try {
-        const [tDocs, nDocs, noDocs, dDocs, lDocs] = await Promise.all([
-          safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(40))),
-          safeGetDocs(query(collection(db, "portal_notes"), orderBy("createdAt", "desc"), limit(40))),
-          safeGetDocs(query(collection(db, "portal_notices"), orderBy("createdAt", "desc"), limit(40))),
-          safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(80))),
-          safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(100)))
-        ]);
-
-        testsList = tDocs.sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
-        notesList = nDocs;
-        noticesList = noDocs;
-        doubtsList = dDocs;
-        auditLogsList = lDocs;
-
-        if (lbl) lbl.textContent = "Synced";
-        if (btn) btn.classList.remove('hidden');
-        if (btn) btn.classList.add('flex');
-      } catch (err) {
-        handleFirestoreError(err);
-        if (lbl) lbl.textContent = "Sync";
-      }
+  if (!forceRefresh) {
+    const cachedAcc = readPortalCache(ACCOUNTS_CACHE_KEY);
+    if (cachedAcc) {
+      teachersList = Array.isArray(cachedAcc.teachersList) ? cachedAcc.teachersList : [];
+      studentsList = Array.isArray(cachedAcc.studentsList) ? cachedAcc.studentsList : [];
+      return;
     }
+  }
 
-    window.refreshPortalData = async function(showToast = false) {
-      await fetchAccountsAndConfig();
-      await fetchNonRealtimeCollections();
-      renderAllDashboards();
-      if (showToast) {
-        const lbl = document.getElementById('syncStatusLabel');
-        if (lbl) lbl.textContent = "Updated";
-        setTimeout(() => {
-          if (document.getElementById('syncStatusLabel')) document.getElementById('syncStatusLabel').textContent = "Sync";
-        }, 1800);
+  try {
+    teachersList = await safeGetDocs(collection(db, "portal_teachers"));
+  } catch (err) {
+    handleFirestoreError(err);
+  }
+
+  try {
+    studentsList = await safeGetDocs(collection(db, "portal_students"));
+  } catch (err) {
+    handleFirestoreError(err);
+  }
+
+  savePortalCache(ACCOUNTS_CACHE_KEY, { teachersList, studentsList });
+}
+
+async function fetchNonRealtimeCollections(forceRefresh = false) {
+  const btn = document.getElementById('manualRefreshBtn');
+  const lbl = document.getElementById('syncStatusLabel');
+
+  if (!forceRefresh) {
+    const cachedNonRt = readPortalCache(NON_REALTIME_CACHE_KEY);
+    if (cachedNonRt) {
+      testsList = Array.isArray(cachedNonRt.testsList) ? cachedNonRt.testsList : [];
+      notesList = Array.isArray(cachedNonRt.notesList) ? cachedNonRt.notesList : [];
+      noticesList = Array.isArray(cachedNonRt.noticesList) ? cachedNonRt.noticesList : [];
+      doubtsList = Array.isArray(cachedNonRt.doubtsList) ? cachedNonRt.doubtsList : [];
+      auditLogsList = Array.isArray(cachedNonRt.auditLogsList) ? cachedNonRt.auditLogsList : [];
+      if (lbl) lbl.textContent = "Synced";
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
       }
-    };
+      return;
+    }
+  }
+
+  if (lbl) lbl.textContent = "Syncing...";
+
+  try {
+    const [tDocs, nDocs, noDocs, dDocs, lDocs] = await Promise.all([
+      safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(40))),
+      safeGetDocs(query(collection(db, "portal_notes"), orderBy("createdAt", "desc"), limit(40))),
+      safeGetDocs(query(collection(db, "portal_notices"), orderBy("createdAt", "desc"), limit(40))),
+      safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(80))),
+      safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(100)))
+    ]);
+
+    testsList = tDocs.sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
+    notesList = nDocs;
+    noticesList = noDocs;
+    doubtsList = dDocs;
+    auditLogsList = lDocs;
+
+    savePortalCache(NON_REALTIME_CACHE_KEY, {
+      testsList,
+      notesList,
+      noticesList,
+      doubtsList,
+      auditLogsList
+    });
+
+    if (lbl) lbl.textContent = "Synced";
+    if (btn) {
+      btn.classList.remove('hidden');
+      btn.classList.add('flex');
+    }
+  } catch (err) {
+    handleFirestoreError(err);
+    if (lbl) lbl.textContent = "Sync";
+  }
+}
+
+window.refreshPortalData = async function(showToast = false, forceRefresh = false) {
+  await fetchAccountsAndConfig(forceRefresh);
+  await fetchNonRealtimeCollections(forceRefresh);
+  renderAllDashboards();
+  if (showToast) {
+    const lbl = document.getElementById('syncStatusLabel');
+    if (lbl) lbl.textContent = "Updated";
+    setTimeout(() => {
+      if (document.getElementById('syncStatusLabel')) {
+        document.getElementById('syncStatusLabel').textContent = "Synced";
+      }
+    }, 1800);
+  }
+};
+
 
     async function initPortal() {
       applyLanguageUI();
