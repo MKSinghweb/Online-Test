@@ -1559,10 +1559,16 @@
     ];
 
     async function ensureAuthReady() {
-      if (!auth.currentUser) {
-        await signInAnonymously(auth);
-      }
-    }
+  if (auth.currentUser) return true;
+  try {
+    await signInAnonymously(auth);
+    return true;
+  } catch (err) {
+    console.warn("Auth warning:", err?.code || err);
+    return false;
+  }
+}
+
 
     function handleFirestoreError(err, fallbackMsg) {
       const code = String(err?.code || '').toLowerCase();
