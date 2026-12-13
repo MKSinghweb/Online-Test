@@ -4903,15 +4903,19 @@
       const mapAns = { A: 0, B: 1, C: 2, D: 3, 'क': 0, 'ख': 1, 'ग': 2, 'घ': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
       const answerKeyMap = {};
 
-      const entryRegex = /(?:^|\n|,|;|\s{2,})\s*(?:Q\.?|प्रश्न|प्र\.?)?\s*(\d{1,3})\s*[\.\)\:\-]\s*[\(\[]?\s*([A-Da-dकखगघ1-4])\s*[\)\]\.]?(?=\s|$|,|;|\)|\]|\.)/g;
-      let m;
-      while ((m = entryRegex.exec(cleaned)) !== null) {
-        const qNum = parseInt(m[1], 10);
-        const keyChar = m[2].toUpperCase();
-        if (mapAns[keyChar] !== undefined && answerKeyMap[qNum] === undefined) {
-          answerKeyMap[qNum] = mapAns[keyChar];
+      const lines = cleaned.split(/\r?\n/);
+      lines.forEach(line => {
+        const lineRegex = /(?:^|,|;|\s{2,})\s*(?:Q\.?|प्रश्न|प्र\.?)?\s*(\d{1,3})\s*[\.\)\:\-]\s*[\(\[]?\s*([A-Da-dकखगघ1-4])\s*[\)\]\.]?(?:\s|$|,|;)/g;
+        let m;
+        while ((m = lineRegex.exec(line)) !== null) {
+          const qNum = parseInt(m[1], 10);
+          const keyChar = m[2].toUpperCase();
+          if (mapAns[keyChar] !== undefined && answerKeyMap[qNum] === undefined) {
+            answerKeyMap[qNum] = mapAns[keyChar];
+          }
         }
-      }
+      });
+
       return answerKeyMap;
     }
 
