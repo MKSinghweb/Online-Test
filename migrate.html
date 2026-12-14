@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lakshya Coaching — 1-Click Firebase Migration</title>
+  <title>Lakshya Coaching — 2-Way Firebase Sync & Migration</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -23,6 +23,15 @@
     }
     h1 { font-size: 20px; margin-top: 0; }
     p { color: #4b5563; line-height: 1.5; }
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      margin-top: 6px;
+      background: #fff;
+    }
     button {
       background: #2563eb;
       color: #fff;
@@ -33,6 +42,7 @@
       border-radius: 8px;
       cursor: pointer;
       margin-right: 10px;
+      margin-top: 6px;
     }
     button:disabled { background: #9ca3af; cursor: not-allowed; }
     button.secondary { background: #059669; }
@@ -59,19 +69,24 @@
 </head>
 <body>
   <div class="card">
-    <h1>Lakshya Coaching Classes — Data Migration Tool</h1>
+    <h1>Lakshya Coaching Classes — 2-Way Data Sync Tool</h1>
     <div class="note">
-      <strong>ध्यान दें:</strong> यह टूल पुराने प्रोजेक्ट (<code>online-test-f23e0</code>) से डेटा पढ़कर नए प्रोजेक्ट (<code>online-test-v2</code>) में कॉपी करता है। यदि पुराने प्रोजेक्ट का daily read quota अभी भी भरा हुआ है, तो कोटा रीसेट होने के बाद दोबारा चलाएं।
+      <strong>ध्यान दें:</strong> यह टूल चुने गए Source प्रोजेक्ट से डेटा पढ़कर Target प्रोजेक्ट में <code>merge: true</code> के साथ सुरक्षित मर्ज करता है (पुराना डेटा डिलीट नहीं होता)।
     </div>
-    <p>
-      <strong>Source:</strong> <code>online-test-f23e0</code> &nbsp;|&nbsp;
-      <strong>Target:</strong> <code>online-test-v2</code>
-    </p>
+
+    <div style="margin-bottom: 14px;">
+      <label for="directionSelect"><strong>Sync की दिशा चुनें:</strong></label>
+      <select id="directionSelect">
+        <option value="v2_to_v1" selected>online-test-v2  ➔  online-test-f23e0 (नया डेटा पुराने प्रोजेक्ट में भेजें)</option>
+        <option value="v1_to_v2">online-test-f23e0  ➔  online-test-v2 (पुराने प्रोजेक्ट से नए में भेजें)</option>
+      </select>
+    </div>
+
     <div style="margin: 16px 0;">
-      <button id="migrateBtn" onclick="startMigration()">1-Click Migrate All Data</button>
+      <button id="migrateBtn" onclick="startMigration()">1-Click Sync / Merge Data</button>
       <button id="downloadBtn" class="secondary" onclick="downloadBackup()" disabled>Download JSON Backup</button>
     </div>
-    <pre id="logBox">तैयार है। शुरू करने के लिए "1-Click Migrate All Data" पर क्लिक करें...</pre>
+    <pre id="logBox">तैयार है। दिशा चुनकर "1-Click Sync / Merge Data" पर क्लिक करें...</pre>
   </div>
 
   <script type="module">
@@ -85,19 +100,20 @@
       setDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const OLD_CONFIG = {
-      projectId: "online-test-f23e0",
-      apiKey: "AIzaSyBrHgAluYHWuqCsCIKGYEaIUVTJ7Gu_Xqc",
-      authDomain: "online-test-f23e0.firebaseapp.com"
-    };
-
-    const NEW_CONFIG = {
-      apiKey: "AIzaSyCusmgUtnB-zp1R2R3y1KXCxpfX3yM_gvU",
-      authDomain: "online-test-v2.firebaseapp.com",
-      projectId: "online-test-v2",
-      storageBucket: "online-test-v2.firebasestorage.app",
-      messagingSenderId: "721219144168",
-      appId: "1:721219144168:web:0d9b801e8438deb104fc5d"
+    const PROJECTS = {
+      v1: {
+        projectId: "online-test-f23e0",
+        apiKey: "AIzaSyBrHgAluYHWuqCsCIKGYEaIUVTJ7Gu_Xqc",
+        authDomain: "online-test-f23e0.firebaseapp.com"
+      },
+      v2: {
+        apiKey: "AIzaSyCusmgUtnB-zp1R2R3y1KXCxpfX3yM_gvU",
+        authDomain: "online-test-v2.firebaseapp.com",
+        projectId: "online-test-v2",
+        storageBucket: "online-test-v2.firebasestorage.app",
+        messagingSenderId: "721219144168",
+        appId: "1:721219144168:web:0d9b801e8438deb104fc5d"
+      }
     };
 
     const COLLECTIONS = [
@@ -118,7 +134,9 @@
     const logBox = document.getElementById("logBox");
     const migrateBtn = document.getElementById("migrateBtn");
     const downloadBtn = document.getElementById("downloadBtn");
+    const directionSelect = document.getElementById("directionSelect");
     let exportedData = {};
+    let appCounter = 0;
 
     function log(msg) {
       logBox.textContent += "\n" + msg;
@@ -130,34 +148,41 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `lakshya-migration-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `lakshya-sync-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     };
 
     window.startMigration = async function () {
       migrateBtn.disabled = true;
-      logBox.textContent = "Migration शुरू हो रही है...";
+      directionSelect.disabled = true;
       exportedData = {};
 
+      const isV2ToV1 = directionSelect.value === "v2_to_v1";
+      const srcConfig = isV2ToV1 ? PROJECTS.v2 : PROJECTS.v1;
+      const dstConfig = isV2ToV1 ? PROJECTS.v1 : PROJECTS.v2;
+
+      logBox.textContent = `Sync शुरू हो रहा है: ${srcConfig.projectId} ➔ ${dstConfig.projectId} ...`;
+
       try {
-        const oldApp = initializeApp(OLD_CONFIG, "oldApp");
-        const newApp = initializeApp(NEW_CONFIG, "newApp");
+        appCounter++;
+        const srcApp = initializeApp(srcConfig, "srcApp_" + appCounter);
+        const dstApp = initializeApp(dstConfig, "dstApp_" + appCounter);
 
-        const oldAuth = getAuth(oldApp);
-        const newAuth = getAuth(newApp);
-        const oldDb = getFirestore(oldApp);
-        const newDb = getFirestore(newApp);
+        const srcAuth = getAuth(srcApp);
+        const dstAuth = getAuth(dstApp);
+        const srcDb = getFirestore(srcApp);
+        const dstDb = getFirestore(dstApp);
 
-        try { await signInAnonymously(oldAuth); } catch (_) {}
-        await signInAnonymously(newAuth);
-        log("✓ New project (online-test-v2) Anonymous Auth connected.");
+        try { await signInAnonymously(srcAuth); } catch (_) {}
+        try { await signInAnonymously(dstAuth); } catch (_) {}
+        log(`✓ Connected: ${srcConfig.projectId} ➔ ${dstConfig.projectId}`);
 
         let totalCopied = 0;
 
         for (const colName of COLLECTIONS) {
           try {
-            const snap = await getDocs(collection(oldDb, colName));
+            const snap = await getDocs(collection(srcDb, colName));
             if (snap.empty) {
               log(`• ${colName}: 0 documents`);
               continue;
@@ -169,17 +194,17 @@
             for (const d of snap.docs) {
               const data = d.data();
               exportedData[colName].push({ id: d.id, ...data });
-              await setDoc(doc(newDb, colName, d.id), data, { merge: true });
+              await setDoc(doc(dstDb, colName, d.id), data, { merge: true });
               count++;
               totalCopied++;
             }
-            log(`✓ ${colName}: ${count} documents migrated.`);
+            log(`✓ ${colName}: ${count} documents merged.`);
           } catch (colErr) {
             log(`! ${colName} skipped/error: ${colErr.message}`);
           }
         }
 
-        log(`\nपूरा हुआ! कुल ${totalCopied} documents नए प्रोजेक्ट (online-test-v2) में कॉपी हो गए।`);
+        log(`\nपूरा हुआ! कुल ${totalCopied} documents (${srcConfig.projectId} ➔ ${dstConfig.projectId}) में मर्ज हो गए।`);
         if (totalCopied > 0) {
           downloadBtn.disabled = false;
         }
@@ -187,6 +212,7 @@
         log(`\n❌ Error: ${err.message}`);
       } finally {
         migrateBtn.disabled = false;
+        directionSelect.disabled = false;
       }
     };
   </script>
