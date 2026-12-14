@@ -287,6 +287,36 @@
         </select>
       </div>
     </div>
+
+    <!-- MASTER ADMIN ONLY: 1-Click Firebase Project Switcher & Reads Quota Indicator -->
+    <div id="masterProjectSwitcherBox" class="max-w-7xl mx-auto mt-2 pt-2 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-extrabold text-slate-300 uppercase tracking-wider">Active DB:</span>
+        <span id="activeFirebaseProjBadge" class="px-2.5 py-0.5 rounded-full font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+          online-test-f23e0 (Primary)
+        </span>
+        <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-800 px-2.5 py-1 rounded-lg">
+          <span class="text-[10px] text-slate-400 font-semibold">Session Reads Est.:</span>
+          <div class="w-16 sm:w-24 h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="dbQuotaMeterFill" class="h-full bg-emerald-400 transition-all duration-300" style="width: 8%;"></div>
+          </div>
+          <span id="dbQuotaStatusText" class="text-[10px] font-bold text-emerald-300">Healthy</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="dbQuotaWarningPill" class="hidden px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-extrabold animate-pulse">
+          ⚠ Quota Limit Hit!
+        </span>
+        <button type="button" id="masterSwitchProjectBtn" onclick="switchFirebaseProjectOneClick()"
+          class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold shadow transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+          <span id="masterSwitchProjectBtnLabel">Switch to online-test-v2</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- MAIN CONTAINER -->
@@ -971,24 +1001,68 @@
             </div>
           </div>
 
-          <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full"></div>
+          <!-- Subject Filter Bar -->
+          <div class="space-y-1">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">1. Choose Subject</div>
+            <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full"></div>
+          </div>
+
+          <!-- Test Status Category Tabs (Available / Upcoming / Completed) -->
+          <div class="space-y-1 pt-1 border-t border-slate-800/80">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">2. Test Status</div>
+            <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+              <button type="button" id="stuStatusTab-ALL" onclick="setStudentTestStatusFilter('ALL')" class="py-1.5 px-1.5 text-[11px] font-bold rounded-lg bg-indigo-600 text-white shadow transition truncate">
+                All (<span id="stuCountAll">0</span>)
+              </button>
+              <button type="button" id="stuStatusTab-AVAILABLE" onclick="setStudentTestStatusFilter('AVAILABLE')" class="py-1.5 px-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition truncate">
+                Live (<span id="stuCountAvail">0</span>)
+              </button>
+              <button type="button" id="stuStatusTab-UPCOMING" onclick="setStudentTestStatusFilter('UPCOMING')" class="py-1.5 px-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition truncate">
+                Upcoming (<span id="stuCountUpcoming">0</span>)
+              </button>
+              <button type="button" id="stuStatusTab-COMPLETED" onclick="setStudentTestStatusFilter('COMPLETED')" class="py-1.5 px-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition truncate">
+                Done (<span id="stuCountCompleted">0</span>)
+              </button>
+            </div>
+          </div>
+
           <p class="text-[11px] text-amber-300/90 font-medium">
             💡 Naya test, note ya notice live hone par upar <strong>Sync Now</strong> button dabayein.
           </p>
         </div>
 
-        <div class="space-y-3">
+        <!-- SECTION 1: AVAILABLE (LIVE) TESTS -->
+        <div id="studentAvailableSection" class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 data-i18n="availableTests" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Available &amp; Scheduled Tests</h3>
-            <span id="pendingTestsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+              <h3 data-i18n="availableTestsOnly" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Available Tests (Live Now)</h3>
+            </div>
+            <span id="availableTestsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">0</span>
           </div>
-          <div id="studentPendingExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div id="studentAvailableExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
+        <!-- SECTION 2: UPCOMING / SCHEDULED TESTS -->
+        <div id="studentUpcomingSection" class="hidden space-y-3 pt-3 border-t border-slate-800/80">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <h3 data-i18n="upcomingTestsOnly" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Upcoming / Scheduled Tests</h3>
+            </div>
+            <span id="upcomingTestsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0</span>
+          </div>
+          <div id="studentUpcomingExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- SECTION 3: COMPLETED TESTS & ANSWER KEYS -->
         <div id="studentCompletedSection" class="hidden space-y-3 pt-3 border-t border-slate-800/80">
           <div class="flex items-center justify-between">
-            <h3 data-i18n="completedTests" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Completed Tests &amp; Answer Keys</h3>
-            <span id="completedTestsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0</span>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <h3 data-i18n="completedTests" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Completed Tests &amp; Answer Keys</h3>
+            </div>
+            <span id="completedTestsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
           </div>
           <div id="studentCompletedExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
@@ -1478,20 +1552,104 @@
       getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot, query, orderBy, limit
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const firebaseConfig = {
-  apiKey: "AIzaSyCusmgUtnB-zp1R2R3y1KXCxpfx3yM_gvU",
-  authDomain: "online-test-v2.firebaseapp.com",
-  projectId: "online-test-v2",
-  storageBucket: "online-test-v2.firebasestorage.app",
-  messagingSenderId: "721219144168",
-  appId: "1:721219144168:web:0d9b801e8438deb104fc5d",
-  measurementId: "G-4G23C94BK3"
-};
+    const FIREBASE_PROJECTS = {
+      v1: {
+        key: "v1",
+        label: "online-test-f23e0 (Primary)",
+        config: {
+          projectId: "online-test-f23e0",
+          apiKey: "AIzaSyBrHgAluYHWuqCsCIKGYEaIUVTJ7Gu_Xqc",
+          authDomain: "online-test-f23e0.firebaseapp.com"
+        }
+      },
+      v2: {
+        key: "v2",
+        label: "online-test-v2 (Backup)",
+        config: {
+          apiKey: "AIzaSyCusmgUtnB-zp1R2R3y1KXCxpfX3yM_gvU",
+          authDomain: "online-test-v2.firebaseapp.com",
+          projectId: "online-test-v2",
+          storageBucket: "online-test-v2.firebasestorage.app",
+          messagingSenderId: "721219144168",
+          appId: "1:721219144168:web:0d9b801e8438deb104fc5d",
+          measurementId: "G-4G23C94BK3"
+        }
+      }
+    };
 
+    const ACTIVE_DB_STORAGE_KEY = "lakshya_active_firebase_project";
+    const savedProjKey = localStorage.getItem(ACTIVE_DB_STORAGE_KEY);
+    const activeProjectObj = FIREBASE_PROJECTS[savedProjKey] || FIREBASE_PROJECTS.v1;
+    const firebaseConfig = activeProjectObj.config;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    let sessionEstimatedReads = 0;
+
+    function updateMasterProjectSwitcherUI(quotaExceeded = false) {
+      const badgeEl = document.getElementById('activeFirebaseProjBadge');
+      const btnLbl = document.getElementById('masterSwitchProjectBtnLabel');
+      const warnPill = document.getElementById('dbQuotaWarningPill');
+      const meterFill = document.getElementById('dbQuotaMeterFill');
+      const statusText = document.getElementById('dbQuotaStatusText');
+
+      const isPrimary = activeProjectObj.key === 'v1';
+      const otherProj = isPrimary ? FIREBASE_PROJECTS.v2 : FIREBASE_PROJECTS.v1;
+
+      if (badgeEl) {
+        badgeEl.textContent = activeProjectObj.label;
+        badgeEl.className = isPrimary
+          ? "px-2.5 py-0.5 rounded-full font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+          : "px-2.5 py-0.5 rounded-full font-mono font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40";
+      }
+      if (btnLbl) {
+        btnLbl.textContent = `Switch to ${otherProj.config.projectId}`;
+      }
+      if (warnPill) {
+        warnPill.classList.toggle('hidden', !quotaExceeded);
+      }
+      if (meterFill && statusText) {
+        if (quotaExceeded) {
+          meterFill.style.width = "100%";
+          meterFill.className = "h-full bg-rose-500 transition-all duration-300";
+          statusText.textContent = "Limit Reached (Switch)";
+          statusText.className = "text-[10px] font-extrabold text-rose-400";
+        } else {
+          const pct = Math.min(92, Math.max(8, Math.round((sessionEstimatedReads / 350) * 100)));
+          meterFill.style.width = `${pct}%`;
+          if (pct >= 75) {
+            meterFill.className = "h-full bg-amber-400 transition-all duration-300";
+            statusText.textContent = `Moderate (${sessionEstimatedReads} reads)`;
+            statusText.className = "text-[10px] font-bold text-amber-300";
+          } else {
+            meterFill.className = "h-full bg-emerald-400 transition-all duration-300";
+            statusText.textContent = `Healthy (${sessionEstimatedReads} reads)`;
+            statusText.className = "text-[10px] font-bold text-emerald-300";
+          }
+        }
+      }
+    }
+
+    window.switchFirebaseProjectOneClick = function() {
+      if (!isMasterAdminSession) return;
+      const nextKey = activeProjectObj.key === 'v1' ? 'v2' : 'v1';
+      const nextLabel = FIREBASE_PROJECTS[nextKey].label;
+      if (!confirm(
+        `Switch active database to ${nextLabel}?
+
+` +
+        `Note: Make sure recent data was synced via migrate.html if you added new tests or students.`
+      )) return;
+
+      localStorage.setItem(ACTIVE_DB_STORAGE_KEY, nextKey);
+      try {
+        localStorage.removeItem('lakshya_accounts_v1');
+        localStorage.removeItem('lakshya_non_realtime_v1');
+      } catch (e) {}
+      window.location.reload();
+    };
 
     let selectedRole = 'student';
     window.currentUser = null;
@@ -1521,6 +1679,7 @@
     let pendingOtpData = null;
     let isHandlingBack = false;
     let selectedStudentSubjectFilter = 'ALL';
+    let selectedStudentTestStatusFilter = 'ALL';
     let selectedAdminStudentClassFilter = 'ALL';
     let selectedTeacherStudentClassFilter = 'ALL';
     let selectedAdminLeaderboardClassFilter = 'ALL';
@@ -1642,13 +1801,27 @@
       const code = String(err?.code || '').toLowerCase();
       const msg = String(err?.message || '').toLowerCase();
       if (code.includes('resource-exhausted') || msg.includes('quota') || msg.includes('resource exhausted')) {
+        updateMasterProjectSwitcherUI(true);
         if (!quotaAlertShown) {
           quotaAlertShown = true;
           const banner = document.getElementById('portalStatusBanner');
           const txt = document.getElementById('portalStatusBannerText');
           if (banner && txt) {
-            txt.textContent = fallbackMsg || "Firestore daily free quota reached for today. Your active exam/data stays safe; full cloud sync resumes after daily quota reset.";
+            txt.textContent = fallbackMsg || `Firestore daily free quota reached on ${activeProjectObj.config.projectId}. ${isMasterAdminSession ? 'Use the 1-Click Switch button in Admin Bar to switch database.' : 'Your active exam/data stays safe; cached data is shown.'}`;
             banner.classList.remove('hidden');
+          }
+          if (isMasterAdminSession) {
+            const otherProj = activeProjectObj.key === 'v1' ? FIREBASE_PROJECTS.v2 : FIREBASE_PROJECTS.v1;
+            setTimeout(() => {
+              if (confirm(`⚠️ ${activeProjectObj.config.projectId} has reached its daily Firestore quota limit!
+
+Switch 1-Click to ${otherProj.label} now?`)) {
+                localStorage.setItem(ACTIVE_DB_STORAGE_KEY, otherProj.key);
+                localStorage.removeItem('lakshya_accounts_v1');
+                localStorage.removeItem('lakshya_non_realtime_v1');
+                window.location.reload();
+              }
+            }, 300);
           }
         }
         return true;
@@ -1766,6 +1939,8 @@
         yourClass: "Your Class",
         askDoubtBtn: "Ask Doubt",
         availableTests: "Available & Scheduled Tests",
+        availableTestsOnly: "Available Tests (Live Now)",
+        upcomingTestsOnly: "Upcoming / Scheduled Tests",
         completedTests: "Completed Tests & Answer Keys",
         myResultsTitle: "My Results & Test History",
         myResultsSub: "Review your past scores, answer keys, and download official PDF scorecards.",
@@ -1839,6 +2014,8 @@
         yourClass: "आपकी कक्षा",
         askDoubtBtn: "डाउट पूछें",
         availableTests: "उपलब्ध और शेड्यूल किए गए टेस्ट",
+        availableTestsOnly: "उपलब्ध टेस्ट (अभी लाइव)",
+        upcomingTestsOnly: "आगामी / शेड्यूल किए गए टेस्ट",
         completedTests: "पूर्ण किए गए टेस्ट और उत्तर कुंजी",
         myResultsTitle: "मेरे परिणाम और पिछले टेस्ट",
         myResultsSub: "अपने पुराने स्कोर, सही-गलत उत्तर और PDF मार्कशीट यहाँ देखें।",
@@ -3913,6 +4090,8 @@
 
     async function safeGetDocs(qRef) {
       const snap = await getDocs(qRef);
+      sessionEstimatedReads += Math.max(1, snap.docs.length);
+      updateMasterProjectSwitcherUI(quotaAlertShown);
       return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     }
 
@@ -4336,6 +4515,9 @@
 
       const previewBar = document.getElementById('adminRolePreviewBar');
       previewBar.classList.toggle('hidden', !isMasterAdminSession);
+      if (isMasterAdminSession) {
+        updateMasterProjectSwitcherUI(quotaAlertShown);
+      }
 
       syncAvatarUI();
       applyLanguageUI();
@@ -5219,6 +5401,11 @@
       renderStudentExamsView();
     };
 
+    window.setStudentTestStatusFilter = function(statusKey) {
+      selectedStudentTestStatusFilter = statusKey;
+      renderStudentExamsView();
+    };
+
     function buildStudentTestCardHtml(test, myAttempt) {
       const classTag = test.targetClass || 'All Classes';
       const isUpcoming = !myAttempt && isTestScheduledForFuture(test);
@@ -5327,22 +5514,76 @@
       scheduledUpcomingTests.sort((a, b) => Number(a.test.scheduledAt) - Number(b.test.scheduledAt));
       completedTests.sort((a, b) => (Number(b.myAttempt.submittedTimestamp) || 0) - (Number(a.myAttempt.submittedTimestamp) || 0));
 
-      const topSectionItems = [...livePendingTests, ...scheduledUpcomingTests];
+      // Update status tab counters
+      const totalFilteredCount = livePendingTests.length + scheduledUpcomingTests.length + completedTests.length;
+      const elAll = document.getElementById('stuCountAll');
+      const elAvail = document.getElementById('stuCountAvail');
+      const elUp = document.getElementById('stuCountUpcoming');
+      const elDone = document.getElementById('stuCountCompleted');
+      if (elAll) elAll.textContent = totalFilteredCount;
+      if (elAvail) elAvail.textContent = livePendingTests.length;
+      if (elUp) elUp.textContent = scheduledUpcomingTests.length;
+      if (elDone) elDone.textContent = completedTests.length;
 
-      document.getElementById('pendingTestsCountBadge').textContent = topSectionItems.length;
-      document.getElementById('studentPendingExamsGrid').innerHTML = topSectionItems.length > 0
-        ? topSectionItems.map(item => buildStudentTestCardHtml(item.test, null)).join('')
-        : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
-            No pending tests for <strong class="text-white">${u.studentClass || 'your class'}</strong>${selectedStudentSubjectFilter !== 'ALL' ? ` in <strong class="text-indigo-300">${selectedStudentSubjectFilter}</strong>` : ''}.
-          </div>`;
+      ['ALL', 'AVAILABLE', 'UPCOMING', 'COMPLETED'].forEach(st => {
+        const tabBtn = document.getElementById('stuStatusTab-' + st);
+        if (!tabBtn) return;
+        const activeColor = st === 'AVAILABLE'
+          ? 'bg-indigo-600 text-white shadow'
+          : st === 'UPCOMING'
+            ? 'bg-amber-500 text-slate-950 shadow'
+            : st === 'COMPLETED'
+              ? 'bg-emerald-600 text-white shadow'
+              : 'bg-indigo-600 text-white shadow';
+        tabBtn.className = st === selectedStudentTestStatusFilter
+          ? `py-1.5 px-1.5 text-[11px] font-bold rounded-lg ${activeColor} transition truncate`
+          : 'py-1.5 px-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition truncate';
+      });
 
+      const subjSuffix = selectedStudentSubjectFilter !== 'ALL' ? ` in <strong class="text-indigo-300">${selectedStudentSubjectFilter}</strong>` : '';
+      const classLabelDisplay = u.studentClass ? getStandardClassLabel(u.studentClass) : 'your class';
+
+      // 1. Available (Live) Tests Section
+      const availSection = document.getElementById('studentAvailableSection');
+      document.getElementById('availableTestsCountBadge').textContent = livePendingTests.length;
+      const showAvail = selectedStudentTestStatusFilter === 'ALL' || selectedStudentTestStatusFilter === 'AVAILABLE';
+      if (showAvail) {
+        availSection.classList.remove('hidden');
+        document.getElementById('studentAvailableExamsGrid').innerHTML = livePendingTests.length > 0
+          ? livePendingTests.map(item => buildStudentTestCardHtml(item.test, null)).join('')
+          : `<div class="col-span-full glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
+              No live tests available right now for <strong class="text-white">${classLabelDisplay}</strong>${subjSuffix}.
+            </div>`;
+      } else {
+        availSection.classList.add('hidden');
+      }
+
+      // 2. Upcoming / Scheduled Tests Section
+      const upcomingSection = document.getElementById('studentUpcomingSection');
+      document.getElementById('upcomingTestsCountBadge').textContent = scheduledUpcomingTests.length;
+      const showUpcoming = (selectedStudentTestStatusFilter === 'ALL' && scheduledUpcomingTests.length > 0) || selectedStudentTestStatusFilter === 'UPCOMING';
+      if (showUpcoming) {
+        upcomingSection.classList.remove('hidden');
+        document.getElementById('studentUpcomingExamsGrid').innerHTML = scheduledUpcomingTests.length > 0
+          ? scheduledUpcomingTests.map(item => buildStudentTestCardHtml(item.test, null)).join('')
+          : `<div class="col-span-full glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
+              No upcoming scheduled tests for <strong class="text-white">${classLabelDisplay}</strong>${subjSuffix}.
+            </div>`;
+      } else {
+        upcomingSection.classList.add('hidden');
+      }
+
+      // 3. Completed Tests & Answer Keys Section
       const completedSection = document.getElementById('studentCompletedSection');
       document.getElementById('completedTestsCountBadge').textContent = completedTests.length;
-      if (completedTests.length > 0) {
+      const showCompleted = (selectedStudentTestStatusFilter === 'ALL' && completedTests.length > 0) || selectedStudentTestStatusFilter === 'COMPLETED';
+      if (showCompleted) {
         completedSection.classList.remove('hidden');
-        document.getElementById('studentCompletedExamsGrid').innerHTML = completedTests
-          .map(item => buildStudentTestCardHtml(item.test, item.myAttempt))
-          .join('');
+        document.getElementById('studentCompletedExamsGrid').innerHTML = completedTests.length > 0
+          ? completedTests.map(item => buildStudentTestCardHtml(item.test, item.myAttempt)).join('')
+          : `<div class="col-span-full glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
+              You have not completed any tests yet for <strong class="text-white">${classLabelDisplay}</strong>${subjSuffix}.
+            </div>`;
       } else {
         completedSection.classList.add('hidden');
       }
