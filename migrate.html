@@ -24,7 +24,7 @@
     h1 { font-size: 20px; margin-top: 0; }
     p { color: #4b5563; line-height: 1.5; }
     label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 14px; }
-    select, input {
+    select {
       width: 100%;
       box-sizing: border-box;
       padding: 10px 12px;
@@ -32,15 +32,6 @@
       border: 1px solid #d1d5db;
       border-radius: 8px;
       background: #fff;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 600px) {
-      .grid-2 { grid-template-columns: 1fr; }
     }
     button {
       background: #2563eb;
@@ -75,20 +66,13 @@
       margin-bottom: 18px;
       font-size: 14px;
     }
-    .auth-box {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>Lakshya Coaching Classes — 2-Way Data Sync Tool</h1>
     <div class="note">
-      <strong>ध्यान दें:</strong> यह टूल चुने गए Source प्रोजेक्ट से डेटा पढ़कर Target प्रोजेक्ट में <code>merge: true</code> के साथ सुरक्षित मर्ज करता है। यदि Source प्रोजेक्ट पर <code>request.auth != null</code> नियम लगा है, तो नीचे Source का Email और Password डालकर लॉग-इन करें।
+      <strong>ध्यान दें:</strong> यह टूल चुने गए Source प्रोजेक्ट से डेटा पढ़कर Target प्रोजेक्ट में <code>merge: true</code> के साथ सुरक्षित मर्ज करता है (पुराना डेटा डिलीट नहीं होता)।
     </div>
 
     <div style="margin-bottom: 14px;">
@@ -99,36 +83,16 @@
       </select>
     </div>
 
-    <div class="auth-box">
-      <div style="font-weight: 600; margin-bottom: 8px; font-size: 14px;">
-        Source Project Auth (यदि Source पर Login ज़रूरी हो — जैसे <code>online-test-v2</code>):
-      </div>
-      <div class="grid-2" style="margin-bottom: 0;">
-        <div>
-          <label for="srcEmail">Source Email</label>
-          <input type="email" id="srcEmail" placeholder="Sync@onlinetest.com" autocomplete="username" />
-        </div>
-        <div>
-          <label for="srcPassword">Source Password</label>
-          <input type="password" id="srcPassword" placeholder="••••••••" autocomplete="current-password" />
-        </div>
-      </div>
-    </div>
-
     <div style="margin: 16px 0;">
       <button id="migrateBtn" onclick="startMigration()">1-Click Sync / Merge Data</button>
       <button id="downloadBtn" class="secondary" onclick="downloadBackup()" disabled>Download JSON Backup</button>
     </div>
-    <pre id="logBox">तैयार है। दिशा और Source Email/Password भरकर "1-Click Sync / Merge Data" पर क्लिक करें...</pre>
+    <pre id="logBox">तैयार है। दिशा चुनकर "1-Click Sync / Merge Data" पर क्लिक करें...</pre>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      signInAnonymously,
-      signInWithEmailAndPassword
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -172,8 +136,6 @@
     const migrateBtn = document.getElementById("migrateBtn");
     const downloadBtn = document.getElementById("downloadBtn");
     const directionSelect = document.getElementById("directionSelect");
-    const srcEmailInput = document.getElementById("srcEmail");
-    const srcPasswordInput = document.getElementById("srcPassword");
     let exportedData = {};
     let appCounter = 0;
 
@@ -192,17 +154,12 @@
       URL.revokeObjectURL(url);
     };
 
-    async function authenticateProject(authInstance, label, email, password) {
-      if (email && password) {
-        await signInWithEmailAndPassword(authInstance, email, password);
-        log(`✓ ${label}: Email/Password Auth connected.`);
-        return;
-      }
+    async function tryAnonAuth(authInstance, label) {
       try {
         await signInAnonymously(authInstance);
         log(`✓ ${label}: Anonymous Auth connected.`);
-      } catch (anonErr) {
-        log(`• ${label}: Anonymous Auth unavailable (${anonErr.message}).`);
+      } catch (_) {
+        log(`• ${label}: Direct Firestore access mode.`);
       }
     }
 
@@ -214,8 +171,6 @@
       const isV2ToV1 = directionSelect.value === "v2_to_v1";
       const srcConfig = isV2ToV1 ? PROJECTS.v2 : PROJECTS.v1;
       const dstConfig = isV2ToV1 ? PROJECTS.v1 : PROJECTS.v2;
-      const email = srcEmailInput.value.trim();
-      const password = srcPasswordInput.value;
 
       logBox.textContent = `Sync शुरू हो रहा है: ${srcConfig.projectId} ➔ ${dstConfig.projectId} ...`;
 
@@ -229,8 +184,8 @@
         const srcDb = getFirestore(srcApp);
         const dstDb = getFirestore(dstApp);
 
-        await authenticateProject(srcAuth, `Source (${srcConfig.projectId})`, email, password);
-        await authenticateProject(dstAuth, `Target (${dstConfig.projectId})`, "", "");
+        await tryAnonAuth(srcAuth, `Source (${srcConfig.projectId})`);
+        await tryAnonAuth(dstAuth, `Target (${dstConfig.projectId})`);
 
         let totalCopied = 0;
 
