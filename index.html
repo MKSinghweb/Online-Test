@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lakshya Coaching Classes Online Test</title>
+  <meta name="theme-color" id="metaThemeColor" content="#131826" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Lakshya Test" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M51 28.5C51.6 30.8 52 33.3 52 36C52 47.0457 43.0457 56 32 56C20.9543 56 12 47.0457 12 36C12 24.9543 20.9543 16 32 16C34.7 16 37.2 16.5 39.5 17.5' stroke='%23F59E0B' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M27 25V41H40' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M35 33L53 15M44 14H54V24' stroke='%23F59E0B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -11,33 +16,160 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
+    /* Calm & Soft Dark Mode (Default - Low Eye Strain) */
     body {
       font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
-      background: radial-gradient(circle at top right, #1e1b4b, #0f172a 55%, #020617);
-      color: #f8fafc;
+      background: radial-gradient(circle at top right, #1c2237, #131826 58%, #0e131f);
+      color: #eef2f7;
       min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
     }
     .glass-card {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(23, 30, 46, 0.86);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.45);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .input-dark {
-      background: rgba(30, 41, 59, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #f8fafc;
+      background: rgba(30, 39, 58, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #f1f5f9;
       font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
       transition: all 0.2s;
     }
     .input-dark:focus {
       outline: none;
-      border-color: #818cf8;
-      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+      border-color: #7c8cf8;
+      box-shadow: 0 0 0 3px rgba(124, 140, 248, 0.2);
     }
     .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: linear-gradient(135deg, #5865f2, #7c5dfa);
       transition: all 0.2s;
+    }
+    .nav-card-tile {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .nav-card-tile:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Calm & Soft Warm Paper Light Mode (Zero Glare, Eye-Comfort) */
+    body.light-theme {
+      background: radial-gradient(circle at top right, #edf2ee, #f6f4ef 55%, #efede6);
+      color: #1e293b;
+    }
+    body.light-theme .glass-card {
+      background: rgba(255, 254, 250, 0.92);
+      border: 1px solid rgba(100, 116, 139, 0.2);
+      box-shadow: 0 12px 28px -12px rgba(30, 41, 59, 0.12);
+    }
+    body.light-theme .input-dark {
+      background: #f3f1eb;
+      border: 1px solid rgba(100, 116, 139, 0.32);
+      color: #0f172a;
+    }
+    body.light-theme .input-dark::placeholder {
+      color: #64748b;
+    }
+    body.light-theme .text-white {
+      color: #0f172a !important;
+    }
+    body.light-theme .btn-primary,
+    body.light-theme .btn-primary .text-white,
+    body.light-theme button.bg-indigo-600,
+    body.light-theme button.bg-emerald-600,
+    body.light-theme span.bg-indigo-600,
+    body.light-theme span.bg-emerald-600 {
+      color: #ffffff !important;
+    }
+    body.light-theme .text-slate-200 {
+      color: #1e293b !important;
+    }
+    body.light-theme .text-slate-300 {
+      color: #334155 !important;
+    }
+    body.light-theme .text-slate-400 {
+      color: #475569 !important;
+    }
+    body.light-theme .text-slate-500 {
+      color: #64748b !important;
+    }
+    body.light-theme .text-indigo-200,
+    body.light-theme .text-indigo-300 {
+      color: #4338ca !important;
+    }
+    body.light-theme .text-emerald-200,
+    body.light-theme .text-emerald-300,
+    body.light-theme .text-emerald-400 {
+      color: #047857 !important;
+    }
+    body.light-theme .text-amber-300,
+    body.light-theme .text-amber-400 {
+      color: #b45309 !important;
+    }
+    body.light-theme .text-rose-200,
+    body.light-theme .text-rose-300,
+    body.light-theme .text-rose-400 {
+      color: #be123c !important;
+    }
+    body.light-theme .text-sky-300 {
+      color: #0369a1 !important;
+    }
+    body.light-theme .text-purple-300 {
+      color: #6d28d9 !important;
+    }
+    body.light-theme .bg-slate-950,
+    body.light-theme .bg-slate-950\/95,
+    body.light-theme .bg-slate-950\/90,
+    body.light-theme .bg-slate-950\/85,
+    body.light-theme .bg-slate-950\/70,
+    body.light-theme .bg-slate-950\/60,
+    body.light-theme .bg-slate-950\/40 {
+      background-color: #ebe8df !important;
+    }
+    body.light-theme .bg-slate-900,
+    body.light-theme .bg-slate-900\/95,
+    body.light-theme .bg-slate-900\/90,
+    body.light-theme .bg-slate-900\/85,
+    body.light-theme .bg-slate-900\/80,
+    body.light-theme .bg-slate-900\/75,
+    body.light-theme .bg-slate-900\/70,
+    body.light-theme .bg-slate-900\/60,
+    body.light-theme .bg-slate-900\/50 {
+      background-color: #f3f1ea !important;
+    }
+    body.light-theme .bg-slate-800,
+    body.light-theme .bg-slate-800\/90,
+    body.light-theme .bg-slate-800\/85,
+    body.light-theme .bg-slate-800\/80,
+    body.light-theme .bg-slate-800\/60 {
+      background-color: #e4e0d5 !important;
+    }
+    body.light-theme .border-slate-800,
+    body.light-theme .border-slate-800\/90,
+    body.light-theme .border-slate-800\/80,
+    body.light-theme .border-slate-800\/70,
+    body.light-theme .border-slate-700,
+    body.light-theme .border-slate-700\/80,
+    body.light-theme .border-slate-700\/70 {
+      border-color: rgba(100, 116, 139, 0.24) !important;
+    }
+    body.light-theme #sideMenuDrawer {
+      background-color: #faf8f3 !important;
+    }
+    body.light-theme .bg-emerald-950\/30,
+    body.light-theme .bg-emerald-950\/35 {
+      background-color: rgba(16, 185, 129, 0.12) !important;
+    }
+    body.light-theme .bg-rose-950\/30 {
+      background-color: rgba(244, 63, 94, 0.11) !important;
+    }
+    body.light-theme .from-indigo-950\/90,
+    body.light-theme .from-indigo-950\/80,
+    body.light-theme .from-indigo-950\/70 {
+      --tw-gradient-from: #e0e7ff !important;
+      --tw-gradient-to: #f3f1ea !important;
     }
     .btn-primary:hover {
       opacity: 0.94;
@@ -171,6 +303,20 @@
     </div>
 
     <div class="p-3.5 border-t border-slate-800/90 space-y-2">
+      <!-- Soft Eye-Comfort Theme Switcher (Dark / Light) -->
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
+        <span class="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          Theme / मोड
+        </span>
+        <div class="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+          <button type="button" id="themeBtnDark" onclick="setPortalTheme('dark')" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-600 text-white transition">Dark</button>
+          <button type="button" id="themeBtnLight" onclick="setPortalTheme('light')" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold text-slate-400 hover:text-white transition">Light</button>
+        </div>
+      </div>
+
       <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
         <span id="langSwitchLabel" class="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -183,6 +329,14 @@
           <button type="button" id="langBtnHi" onclick="setPortalLanguage('hi')" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold text-slate-400 hover:text-white transition">हिंदी</button>
         </div>
       </div>
+
+      <!-- PWA Install App Button inside Drawer -->
+      <button id="drawerInstallAppBtn" type="button" onclick="triggerPwaInstallPrompt()" class="hidden w-full py-2.5 px-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>Install App on Home Screen</span>
+      </button>
 
       <button id="drawerChangePassBtn" type="button" onclick="closeSideMenu(); openInAppPasswordModal();" class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -228,7 +382,21 @@
         <h1 class="text-xs sm:text-base lg:text-lg font-extrabold tracking-tight text-white truncate">Lakshya Coaching Classes Online Test</h1>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- PWA Install Chip (Auto-appears when Chrome supports install) -->
+        <button id="headerInstallAppBtn" type="button" onclick="triggerPwaInstallPrompt()" title="Install App" class="hidden items-center gap-1 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full bg-indigo-600 text-white shadow hover:opacity-95 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+
+        <!-- 1-Tap Soft Dark / Light Mode Toggle -->
+        <button id="headerThemeToggleBtn" type="button" onclick="togglePortalTheme()" title="Switch Light / Dark Mode" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 text-amber-300 text-[11px] font-bold flex items-center gap-1 transition">
+          <span id="headerThemeIcon">☀️</span>
+          <span id="headerThemeLabel" class="hidden md:inline">Light</span>
+        </button>
+
         <button id="manualRefreshBtn" type="button" onclick="refreshPortalData(true, true)" title="Sync Latest Data" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="syncStatusLabel">Sync Now</span>
@@ -979,93 +1147,168 @@
     <!-- ==================== 4. STUDENT DASHBOARD ==================== -->
     <section id="studentView" class="hidden space-y-5">
       <div id="studentPanel-exams" class="space-y-5">
-        <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span class="text-xs font-bold text-white"><span data-i18n="yourClass">Your Class</span>: <span id="studentActiveClassBadge" class="text-amber-400">All Classes</span></span>
+
+        <!-- ================= STEP 1: STUDENT HOME (1st Card + Go to Test Series Card) ================= -->
+        <div id="studentStepHome" class="space-y-4">
+          <!-- 1st Card: Your Class + Ask Doubt + Notice Board -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4 border border-indigo-500/25">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="text-sm sm:text-base font-extrabold text-white">
+                  <span data-i18n="yourClass">Your Class</span>:
+                  <span id="studentActiveClassBadge" class="text-amber-400 ml-1">All Classes</span>
+                </span>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-400">Lakshya Student Portal</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="switchStudentTab('doubts')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 flex items-center gap-1.5 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button type="button" onclick="switchStudentTab('doubts')"
+                class="nav-card-tile p-4 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-left flex flex-col justify-between gap-2 transition">
+                <div class="flex items-center justify-between">
+                  <div class="w-9 h-9 rounded-xl bg-indigo-600/25 text-indigo-300 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <span id="topDoubtReplyBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-[10px]">0</span>
+                </div>
+                <div>
+                  <div data-i18n="askDoubtBtn" class="text-sm font-extrabold text-white">Ask Doubt</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Ask subject teacher</div>
+                </div>
+              </button>
+
+              <button type="button" onclick="switchStudentTab('notices')"
+                class="nav-card-tile p-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-left flex flex-col justify-between gap-2 transition">
+                <div class="flex items-center justify-between">
+                  <div class="w-9 h-9 rounded-xl bg-amber-500/25 text-amber-300 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                  </div>
+                  <span id="topNoticeBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[10px]">0</span>
+                </div>
+                <div>
+                  <div class="text-sm font-extrabold text-white">Notice Board</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Updates &amp; schedules</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2nd Card: Go to Test Series -->
+          <button type="button" onclick="openStudentTestSeriesSubjects()"
+            class="nav-card-tile w-full glass-card rounded-2xl p-5 sm:p-6 border border-emerald-500/35 hover:border-emerald-400 text-left flex items-center justify-between gap-4 transition group">
+            <div class="flex items-center gap-4 min-w-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg shrink-0">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                 </svg>
-                <span data-i18n="askDoubtBtn">Ask Doubt</span>
-                <span id="topDoubtReplyBadge" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-[10px]">0</span>
-              </button>
-
-              <button type="button" onclick="switchStudentTab('notices')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-1.5 transition">
-                <span>Notice Board</span>
-                <span id="topNoticeBadge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[10px]">0</span>
-              </button>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 data-i18n="goToTestSeriesTitle" class="text-base sm:text-lg font-extrabold text-white">Go to Test Series</h3>
+                  <span id="homeTestSeriesCountBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">0 Tests</span>
+                </div>
+                <p id="homeTestSeriesSubText" class="text-xs text-slate-400 mt-1">Tap to view published subjects, live tests, upcoming schedules &amp; answer keys</p>
+              </div>
             </div>
-          </div>
-
-          <!-- Subject Filter Bar -->
-          <div class="space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">1. Choose Subject</div>
-            <div id="studentSubjectPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full"></div>
-          </div>
-
-          <!-- Test Status Category Tabs (Available / Upcoming / Completed) -->
-          <div class="space-y-1 pt-1 border-t border-slate-800/80">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">2. Test Status</div>
-            <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
-              <button type="button" id="stuStatusTab-ALL" onclick="setStudentTestStatusFilter('ALL')" class="py-1.5 px-1.5 text-[11px] font-bold rounded-lg bg-indigo-600 text-white shadow transition truncate">
-                All (<span id="stuCountAll">0</span>)
-              </button>
-              <button type="button" id="stuStatusTab-AVAILABLE" onclick="setStudentTestStatusFilter('AVAILABLE')" class="py-1.5 px-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition truncate">
-                Live (<span id="stuCountAvail">0</span>)
-              </button>
-              <button type="button" id="stuStatusTab-UPCOMING" onclick="setStudentTestStatusFilter('UPCOMING')" class="py-1.5 px-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition truncate">
-                Upcoming (<span id="stuCountUpcoming">0</span>)
-              </button>
-              <button type="button" id="stuStatusTab-COMPLETED" onclick="setStudentTestStatusFilter('COMPLETED')" class="py-1.5 px-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition truncate">
-                Done (<span id="stuCountCompleted">0</span>)
-              </button>
+            <div class="w-9 h-9 rounded-xl bg-slate-800/90 text-indigo-300 flex items-center justify-center font-extrabold text-base shrink-0 group-hover:translate-x-1 transition">
+              &rarr;
             </div>
-          </div>
+          </button>
 
-          <p class="text-[11px] text-amber-300/90 font-medium">
+          <p class="text-[11px] text-amber-300/90 font-medium px-1">
             💡 Naya test, note ya notice live hone par upar <strong>Sync Now</strong> button dabayein.
           </p>
         </div>
 
-        <!-- SECTION 1: AVAILABLE (LIVE) TESTS -->
-        <div id="studentAvailableSection" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
-              <h3 data-i18n="availableTestsOnly" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Available Tests (Live Now)</h3>
+        <!-- ================= STEP 2: SUBJECT CARDS LIST ================= -->
+        <div id="studentStepSubjects" class="hidden space-y-4">
+          <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="backToStudentHomeStep()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+                &larr; Back
+              </button>
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-white">Select Subject</h3>
+                <p class="text-[11px] text-slate-400">Choose a subject card to view Live, Upcoming &amp; Done tests</p>
+              </div>
             </div>
-            <span id="availableTestsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">0</span>
+            <span id="subjectsTotalBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">0 Subjects</span>
           </div>
-          <div id="studentAvailableExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <div id="studentSubjectCardsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- SECTION 2: UPCOMING / SCHEDULED TESTS -->
-        <div id="studentUpcomingSection" class="hidden space-y-3 pt-3 border-t border-slate-800/80">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <h3 data-i18n="upcomingTestsOnly" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Upcoming / Scheduled Tests</h3>
+        <!-- ================= STEP 3: INSIDE SUBJECT -> LIVE / UPCOMING / DONE CARDS + TESTS ================= -->
+        <div id="studentStepSubjectDetail" class="hidden space-y-5">
+          <div class="glass-card rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="backToStudentSubjectsStep()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+                  &larr; Subjects
+                </button>
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Subject Test Series</div>
+                  <h3 id="selectedSubjectHeading" class="text-base sm:text-lg font-extrabold text-white">Mathematics</h3>
+                </div>
+              </div>
+              <span id="subjectTotalTestsPill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">0 Tests</span>
             </div>
-            <span id="upcomingTestsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0</span>
+
+            <!-- 3 Distinct Status Cards inside Subject: Live, Upcoming, Done -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+              <button type="button" id="stuStatusCard-AVAILABLE" onclick="selectSubjectStatusCard('AVAILABLE')"
+                class="nav-card-tile p-3 sm:p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 bg-indigo-600/25 border-indigo-400 shadow-md">
+                <div class="flex items-center justify-between">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                  <span id="stuCardCountAvail" class="text-base sm:text-lg font-extrabold text-white">0</span>
+                </div>
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-white">Live</div>
+                  <div class="text-[10px] text-slate-300 hidden sm:block">Available now</div>
+                </div>
+              </button>
+
+              <button type="button" id="stuStatusCard-UPCOMING" onclick="selectSubjectStatusCard('UPCOMING')"
+                class="nav-card-tile p-3 sm:p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 bg-slate-900/75 border-slate-800 hover:border-amber-400/60">
+                <div class="flex items-center justify-between">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span id="stuCardCountUpcoming" class="text-base sm:text-lg font-extrabold text-amber-300">0</span>
+                </div>
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-white">Upcoming</div>
+                  <div class="text-[10px] text-slate-400 hidden sm:block">Scheduled tests</div>
+                </div>
+              </button>
+
+              <button type="button" id="stuStatusCard-COMPLETED" onclick="selectSubjectStatusCard('COMPLETED')"
+                class="nav-card-tile p-3 sm:p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 bg-slate-900/75 border-slate-800 hover:border-emerald-400/60">
+                <div class="flex items-center justify-between">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <span id="stuCardCountCompleted" class="text-base sm:text-lg font-extrabold text-emerald-300">0</span>
+                </div>
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-white">Done</div>
+                  <div class="text-[10px] text-slate-400 hidden sm:block">Completed &amp; key</div>
+                </div>
+              </button>
+            </div>
           </div>
-          <div id="studentUpcomingExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <!-- Active Category Tests Grid -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 id="subjectActiveCategoryHeading" class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Live Tests</h4>
+              <span id="subjectActiveCategoryCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
+            </div>
+            <div id="studentSubjectCategoryTestsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
         </div>
 
-        <!-- SECTION 3: COMPLETED TESTS & ANSWER KEYS -->
-        <div id="studentCompletedSection" class="hidden space-y-3 pt-3 border-t border-slate-800/80">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <h3 data-i18n="completedTests" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Completed Tests &amp; Answer Keys</h3>
-            </div>
-            <span id="completedTestsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
-          </div>
-          <div id="studentCompletedExamsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </div>
       </div>
 
       <div id="studentPanel-myresults" class="hidden space-y-4">
@@ -1253,7 +1496,7 @@
               </svg>
               <span>Download PDF</span>
             </button>
-            <button onclick="switchStudentTab('leaderboard')" class="py-2.5 px-4 rounded-xl btn-primary text-xs font-bold text-white flex items-center justify-center">
+            <button onclick="openLeaderboardForSubmittedTest()" class="py-2.5 px-4 rounded-xl btn-primary text-xs font-bold text-white flex items-center justify-center">
               <span>Live Leaderboard</span>
             </button>
             <button onclick="switchStudentTab('exams')" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center">
@@ -1679,7 +1922,8 @@
     let pendingOtpData = null;
     let isHandlingBack = false;
     let selectedStudentSubjectFilter = 'ALL';
-    let selectedStudentTestStatusFilter = 'ALL';
+    let selectedStudentTestStatusFilter = 'AVAILABLE';
+    let studentExamsNavStep = 'home'; // 'home' | 'subjects' | 'detail'
     let selectedAdminStudentClassFilter = 'ALL';
     let selectedTeacherStudentClassFilter = 'ALL';
     let selectedAdminLeaderboardClassFilter = 'ALL';
@@ -1688,6 +1932,91 @@
     let teacherScheduleMode = 'now';
     let scheduleTickerInterval = null;
     let currentLang = localStorage.getItem('lakshya_lang') || 'en';
+    let currentTheme = localStorage.getItem('lakshya_theme') || 'dark';
+    let deferredPwaPrompt = null;
+
+    function applyPortalThemeUI() {
+      const isLight = currentTheme === 'light';
+      document.body.classList.toggle('light-theme', isLight);
+
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f6f4ef' : '#131826');
+
+      const darkBtn = document.getElementById('themeBtnDark');
+      const lightBtn = document.getElementById('themeBtnLight');
+      if (darkBtn && lightBtn) {
+        darkBtn.className = !isLight
+          ? "px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-600 text-white transition"
+          : "px-2 py-0.5 rounded-md text-[10px] font-extrabold text-slate-400 hover:text-white transition";
+        lightBtn.className = isLight
+          ? "px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-600 text-white transition"
+          : "px-2 py-0.5 rounded-md text-[10px] font-extrabold text-slate-400 hover:text-white transition";
+      }
+
+      const hdrIcon = document.getElementById('headerThemeIcon');
+      const hdrLbl = document.getElementById('headerThemeLabel');
+      if (hdrIcon) hdrIcon.textContent = isLight ? '🌙' : '☀️';
+      if (hdrLbl) hdrLbl.textContent = isLight ? 'Dark' : 'Light';
+    }
+
+    window.setPortalTheme = function(theme) {
+      currentTheme = theme === 'light' ? 'light' : 'dark';
+      localStorage.setItem('lakshya_theme', currentTheme);
+      applyPortalThemeUI();
+    };
+
+    window.togglePortalTheme = function() {
+      setPortalTheme(currentTheme === 'light' ? 'dark' : 'light');
+    };
+
+    applyPortalThemeUI();
+
+    // Register Service Worker for PWA Installability
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('SW registration skipped:', err);
+        });
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const hdrBtn = document.getElementById('headerInstallAppBtn');
+      const drwBtn = document.getElementById('drawerInstallAppBtn');
+      if (hdrBtn) {
+        hdrBtn.classList.remove('hidden');
+        hdrBtn.classList.add('flex');
+      }
+      if (drwBtn) {
+        drwBtn.classList.remove('hidden');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
+      const hdrBtn = document.getElementById('headerInstallAppBtn');
+      const drwBtn = document.getElementById('drawerInstallAppBtn');
+      if (hdrBtn) hdrBtn.classList.add('hidden');
+      if (drwBtn) drwBtn.classList.add('hidden');
+    });
+
+    window.triggerPwaInstallPrompt = async function() {
+      if (!deferredPwaPrompt) {
+        alert("To install: Tap Chrome's 3-dot menu (⋮) at top right and choose 'Install app' or 'Add to Home screen'.");
+        return;
+      }
+      deferredPwaPrompt.prompt();
+      const { outcome } = await deferredPwaPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredPwaPrompt = null;
+        const hdrBtn = document.getElementById('headerInstallAppBtn');
+        const drwBtn = document.getElementById('drawerInstallAppBtn');
+        if (hdrBtn) hdrBtn.classList.add('hidden');
+        if (drwBtn) drwBtn.classList.add('hidden');
+      }
+    };
     let currentStudentTab = 'exams';
     let activeAdminLogSubTab = 'datewise';
     let quotaAlertShown = false;
@@ -4062,6 +4391,14 @@ Switch 1-Click to ${otherProj.label} now?`)) {
             switchStudentTab('exams', true);
             return;
           }
+          if (studentExamsNavStep === 'detail') {
+            backToStudentSubjectsStep(true);
+            return;
+          }
+          if (studentExamsNavStep === 'subjects') {
+            backToStudentHomeStep(true);
+            return;
+          }
         }
 
         if (window.currentUser.role === 'teacher') {
@@ -4110,7 +4447,7 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       );
     }
 
-    const PORTAL_CACHE_TTL_MS = 4 * 60 * 60 * 1000;
+    const PORTAL_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
     const ACCOUNTS_CACHE_KEY = 'lakshya_accounts_v1';
     const NON_REALTIME_CACHE_KEY = 'lakshya_non_realtime_v1';
 
@@ -4226,7 +4563,7 @@ Switch 1-Click to ${otherProj.label} now?`)) {
           safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(30))),
           isStudentSession
             ? Promise.resolve(auditLogsList)
-            : safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(25)))
+            : safeGetDocs(query(collection(db, "portal_audit_logs"), orderBy("timestamp", "desc"), limit(80)))
         ];
 
         const [tDocs, nDocs, noDocs, dDocs, lDocs] = await Promise.all(queriesToRun);
@@ -4562,6 +4899,7 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       masterAdminProfile = null;
       activeExam = null;
       selectedStudentSubjectFilter = 'ALL';
+      studentExamsNavStep = 'home';
       selectedAdminStudentClassFilter = 'ALL';
       selectedTeacherStudentClassFilter = 'ALL';
       selectedAdminLeaderboardClassFilter = 'ALL';
@@ -5396,6 +5734,52 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       renderAllDashboards();
     };
 
+    window.openStudentTestSeriesSubjects = function() {
+      studentExamsNavStep = 'subjects';
+      pushNavState({ screen: 'student_subjects' });
+      renderStudentExamsView();
+    };
+
+    window.backToStudentHomeStep = function(skipHistory) {
+      studentExamsNavStep = 'home';
+      if (!skipHistory) pushNavState({ screen: 'student_home' });
+      renderStudentExamsView();
+    };
+
+    window.openSubjectTestDetail = function(subjName) {
+      selectedStudentSubjectFilter = subjName;
+      studentExamsNavStep = 'detail';
+      // Auto-pick Live if available, else Upcoming if available, else Done
+      if (window.currentUser) {
+        const u = window.currentUser;
+        const subjTests = testsList.filter(t => doesItemMatchStudentClass(t, u) && (t.subject || 'General') === subjName);
+        let liveC = 0, upC = 0, doneC = 0;
+        subjTests.forEach(t => {
+          const att = resultsList.find(r => r.testId === t.id && r.studentLoginId === u.loginId);
+          if (att) doneC++;
+          else if (isTestScheduledForFuture(t)) upC++;
+          else liveC++;
+        });
+        if (liveC > 0) selectedStudentTestStatusFilter = 'AVAILABLE';
+        else if (upC > 0) selectedStudentTestStatusFilter = 'UPCOMING';
+        else if (doneC > 0) selectedStudentTestStatusFilter = 'COMPLETED';
+        else selectedStudentTestStatusFilter = 'AVAILABLE';
+      }
+      pushNavState({ screen: 'student_subject_detail', subject: subjName });
+      renderStudentExamsView();
+    };
+
+    window.backToStudentSubjectsStep = function(skipHistory) {
+      studentExamsNavStep = 'subjects';
+      if (!skipHistory) pushNavState({ screen: 'student_subjects' });
+      renderStudentExamsView();
+    };
+
+    window.selectSubjectStatusCard = function(statusKey) {
+      selectedStudentTestStatusFilter = statusKey;
+      renderStudentExamsView();
+    };
+
     window.setStudentSubjectFilter = function(subj) {
       selectedStudentSubjectFilter = subj;
       renderStudentExamsView();
@@ -5406,186 +5790,186 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       renderStudentExamsView();
     };
 
-    function buildStudentTestCardHtml(test, myAttempt) {
-      const classTag = test.targetClass || 'All Classes';
-      const isUpcoming = !myAttempt && isTestScheduledForFuture(test);
-      const countdownStr = isUpcoming ? formatCountdownDiff(Number(test.scheduledAt) - Date.now()) : '';
-
-      return `
-        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${isUpcoming ? 'border-amber-500/35' : ''}">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${test.subject}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">${classTag}</span>
-              </div>
-              <span class="text-[11px] text-slate-400">${test.duration} Mins</span>
-            </div>
-            <h4 class="text-base font-extrabold text-white">${test.title}</h4>
-            <p class="text-xs text-slate-400 mt-1">By ${test.teacherName} &bull; ${test.questions?.length || 0} Questions</p>
-            ${isUpcoming ? `
-              <div class="mt-2.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-300 font-semibold">
-                Scheduled: ${formatScheduledDateTime(test.scheduledAt)}
-              </div>
-            ` : ''}
-          </div>
-          ${myAttempt ? `
-            <div class="space-y-2">
-              <div class="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-lg px-3 py-1.5 text-center">
-                Completed &bull; Score: ${myAttempt.score}/${myAttempt.total} (${myAttempt.accuracy}%)
-              </div>
-              <button onclick="viewCompletedResult('${test.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-indigo-300 border border-slate-700">
-                View Answer Sheet &amp; PDF &rarr;
-              </button>
-            </div>
-          ` : isUpcoming ? `
-            <button type="button" disabled class="w-full py-2.5 rounded-xl bg-slate-800/90 border border-amber-500/30 text-amber-300 text-xs font-bold cursor-not-allowed">
-              Starts in ${countdownStr}
-            </button>
-          ` : `
-            <button onclick="startStudentExam('${test.id}')" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">
-              Start Test &rarr;
-            </button>
-          `}
-        </div>
-      `;
-    }
-
     window.renderStudentExamsView = function() {
       if (!window.currentUser || window.currentUser.role !== 'student') return;
 
       const u = window.currentUser;
-      document.getElementById('studentActiveClassBadge').textContent = u.studentClass ? getStandardClassLabel(u.studentClass) : 'All Classes';
+      const classLabelDisplay = u.studentClass ? getStandardClassLabel(u.studentClass) : 'All Classes';
+      document.getElementById('studentActiveClassBadge').textContent = classLabelDisplay;
 
       updateStudentUnreadBadges();
 
       const classMatchedTests = testsList.filter(t => doesItemMatchStudentClass(t, u));
 
-      const subjectCounts = {};
-      classMatchedTests.forEach(t => {
-        const s = t.subject || 'General';
-        subjectCounts[s] = (subjectCounts[s] || 0) + 1;
-      });
-      const subjects = Object.keys(subjectCounts);
-
-      if (selectedStudentSubjectFilter !== 'ALL' && !subjectCounts[selectedStudentSubjectFilter]) {
-        selectedStudentSubjectFilter = 'ALL';
-      }
-
-      const pillsContainer = document.getElementById('studentSubjectPills');
-      const allPillHtml = `
-        <button type="button" onclick="setStudentSubjectFilter('ALL')"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${selectedStudentSubjectFilter === 'ALL'
-            ? 'bg-indigo-600 border-indigo-400 text-white shadow'
-            : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white'}">
-          All (${classMatchedTests.length})
-        </button>
-      `;
-      const subjPillsHtml = subjects.map(s => `
-        <button type="button" onclick="setStudentSubjectFilter('${s.replace(/'/g, "\\'")}')"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${selectedStudentSubjectFilter === s
-            ? 'bg-indigo-600 border-indigo-400 text-white shadow'
-            : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white'}">
-          ${s} (${subjectCounts[s]})
-        </button>
-      `).join('');
-      pillsContainer.innerHTML = allPillHtml + subjPillsHtml;
-
-      const finalFilteredTests = selectedStudentSubjectFilter === 'ALL'
-        ? classMatchedTests
-        : classMatchedTests.filter(t => (t.subject || 'General') === selectedStudentSubjectFilter);
-
-      const livePendingTests = [];
-      const scheduledUpcomingTests = [];
-      const completedTests = [];
-
-      finalFilteredTests.forEach(test => {
-        const myAttempt = resultsList.find(r => r.testId === test.id && r.studentLoginId === u.loginId);
-        if (myAttempt) {
-          completedTests.push({ test, myAttempt });
-        } else if (isTestScheduledForFuture(test)) {
-          scheduledUpcomingTests.push({ test, myAttempt: null });
-        } else {
-          livePendingTests.push({ test, myAttempt: null });
+      // Group tests by Subject for Step 2 (Subject Cards)
+      const subjectStatsMap = {};
+      classMatchedTests.forEach(test => {
+        const subj = test.subject || 'General';
+        if (!subjectStatsMap[subj]) {
+          subjectStatsMap[subj] = { subject: subj, total: 0, live: 0, upcoming: 0, done: 0, latestTs: 0 };
         }
+        const entry = subjectStatsMap[subj];
+        entry.total++;
+        const ts = getEffectiveTestLiveTimestamp(test);
+        if (ts > entry.latestTs) entry.latestTs = ts;
+
+        const myAttempt = resultsList.find(r => r.testId === test.id && r.studentLoginId === u.loginId);
+        if (myAttempt) entry.done++;
+        else if (isTestScheduledForFuture(test)) entry.upcoming++;
+        else entry.live++;
       });
 
-      livePendingTests.sort((a, b) => getEffectiveTestLiveTimestamp(b.test) - getEffectiveTestLiveTimestamp(a.test));
-      scheduledUpcomingTests.sort((a, b) => Number(a.test.scheduledAt) - Number(b.test.scheduledAt));
-      completedTests.sort((a, b) => (Number(b.myAttempt.submittedTimestamp) || 0) - (Number(a.myAttempt.submittedTimestamp) || 0));
+      const subjectEntries = Object.values(subjectStatsMap).sort((a, b) => b.latestTs - a.latestTs);
 
-      // Update status tab counters
-      const totalFilteredCount = livePendingTests.length + scheduledUpcomingTests.length + completedTests.length;
-      const elAll = document.getElementById('stuCountAll');
-      const elAvail = document.getElementById('stuCountAvail');
-      const elUp = document.getElementById('stuCountUpcoming');
-      const elDone = document.getElementById('stuCountCompleted');
-      if (elAll) elAll.textContent = totalFilteredCount;
-      if (elAvail) elAvail.textContent = livePendingTests.length;
-      if (elUp) elUp.textContent = scheduledUpcomingTests.length;
-      if (elDone) elDone.textContent = completedTests.length;
-
-      ['ALL', 'AVAILABLE', 'UPCOMING', 'COMPLETED'].forEach(st => {
-        const tabBtn = document.getElementById('stuStatusTab-' + st);
-        if (!tabBtn) return;
-        const activeColor = st === 'AVAILABLE'
-          ? 'bg-indigo-600 text-white shadow'
-          : st === 'UPCOMING'
-            ? 'bg-amber-500 text-slate-950 shadow'
-            : st === 'COMPLETED'
-              ? 'bg-emerald-600 text-white shadow'
-              : 'bg-indigo-600 text-white shadow';
-        tabBtn.className = st === selectedStudentTestStatusFilter
-          ? `py-1.5 px-1.5 text-[11px] font-bold rounded-lg ${activeColor} transition truncate`
-          : 'py-1.5 px-1.5 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition truncate';
-      });
-
-      const subjSuffix = selectedStudentSubjectFilter !== 'ALL' ? ` in <strong class="text-indigo-300">${selectedStudentSubjectFilter}</strong>` : '';
-      const classLabelDisplay = u.studentClass ? getStandardClassLabel(u.studentClass) : 'your class';
-
-      // 1. Available (Live) Tests Section
-      const availSection = document.getElementById('studentAvailableSection');
-      document.getElementById('availableTestsCountBadge').textContent = livePendingTests.length;
-      const showAvail = selectedStudentTestStatusFilter === 'ALL' || selectedStudentTestStatusFilter === 'AVAILABLE';
-      if (showAvail) {
-        availSection.classList.remove('hidden');
-        document.getElementById('studentAvailableExamsGrid').innerHTML = livePendingTests.length > 0
-          ? livePendingTests.map(item => buildStudentTestCardHtml(item.test, null)).join('')
-          : `<div class="col-span-full glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
-              No live tests available right now for <strong class="text-white">${classLabelDisplay}</strong>${subjSuffix}.
-            </div>`;
-      } else {
-        availSection.classList.add('hidden');
+      // Update Step 1 ("Go to Test Series" Card summary)
+      const homeCountBadge = document.getElementById('homeTestSeriesCountBadge');
+      const homeSubText = document.getElementById('homeTestSeriesSubText');
+      if (homeCountBadge) {
+        homeCountBadge.textContent = `${classMatchedTests.length} Test${classMatchedTests.length === 1 ? '' : 's'}`;
+      }
+      if (homeSubText) {
+        homeSubText.textContent = subjectEntries.length > 0
+          ? `${subjectEntries.length} Subject${subjectEntries.length === 1 ? '' : 's'} published (${subjectEntries.map(s => s.subject).join(', ')})`
+          : `No tests published yet for ${classLabelDisplay}`;
       }
 
-      // 2. Upcoming / Scheduled Tests Section
-      const upcomingSection = document.getElementById('studentUpcomingSection');
-      document.getElementById('upcomingTestsCountBadge').textContent = scheduledUpcomingTests.length;
-      const showUpcoming = (selectedStudentTestStatusFilter === 'ALL' && scheduledUpcomingTests.length > 0) || selectedStudentTestStatusFilter === 'UPCOMING';
-      if (showUpcoming) {
-        upcomingSection.classList.remove('hidden');
-        document.getElementById('studentUpcomingExamsGrid').innerHTML = scheduledUpcomingTests.length > 0
-          ? scheduledUpcomingTests.map(item => buildStudentTestCardHtml(item.test, null)).join('')
-          : `<div class="col-span-full glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
-              No upcoming scheduled tests for <strong class="text-white">${classLabelDisplay}</strong>${subjSuffix}.
-            </div>`;
-      } else {
-        upcomingSection.classList.add('hidden');
+      // Toggle visible step container
+      const stepHomeEl = document.getElementById('studentStepHome');
+      const stepSubjectsEl = document.getElementById('studentStepSubjects');
+      const stepDetailEl = document.getElementById('studentStepSubjectDetail');
+
+      if (studentExamsNavStep === 'detail' && !subjectStatsMap[selectedStudentSubjectFilter]) {
+        studentExamsNavStep = 'subjects';
       }
 
-      // 3. Completed Tests & Answer Keys Section
-      const completedSection = document.getElementById('studentCompletedSection');
-      document.getElementById('completedTestsCountBadge').textContent = completedTests.length;
-      const showCompleted = (selectedStudentTestStatusFilter === 'ALL' && completedTests.length > 0) || selectedStudentTestStatusFilter === 'COMPLETED';
-      if (showCompleted) {
-        completedSection.classList.remove('hidden');
-        document.getElementById('studentCompletedExamsGrid').innerHTML = completedTests.length > 0
-          ? completedTests.map(item => buildStudentTestCardHtml(item.test, item.myAttempt)).join('')
-          : `<div class="col-span-full glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
-              You have not completed any tests yet for <strong class="text-white">${classLabelDisplay}</strong>${subjSuffix}.
-            </div>`;
+      stepHomeEl.classList.toggle('hidden', studentExamsNavStep !== 'home');
+      stepSubjectsEl.classList.toggle('hidden', studentExamsNavStep !== 'subjects');
+      stepDetailEl.classList.toggle('hidden', studentExamsNavStep !== 'detail');
+
+      // Render Step 2: Subject Cards Grid
+      document.getElementById('subjectsTotalBadge').textContent = `${subjectEntries.length} Subject${subjectEntries.length === 1 ? '' : 's'}`;
+      const subjGrid = document.getElementById('studentSubjectCardsGrid');
+      if (subjectEntries.length === 0) {
+        subjGrid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">No subjects or tests published yet for <strong class="text-white">${classLabelDisplay}</strong>.</div>`;
       } else {
-        completedSection.classList.add('hidden');
+        subjGrid.innerHTML = subjectEntries.map(st => {
+          const safeSubj = st.subject.replace(/'/g, "\'");
+          const lastDateStr = st.latestTs
+            ? new Date(st.latestTs).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+            : '';
+          return `
+            <button type="button" onclick="openSubjectTestDetail('${safeSubj}')"
+              class="nav-card-tile glass-card rounded-2xl p-5 border border-slate-800 hover:border-indigo-400/70 text-left flex flex-col justify-between gap-4 transition group">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    Subject
+                  </span>
+                  <span class="text-xs font-extrabold text-amber-400">${st.total} Test${st.total === 1 ? '' : 's'}</span>
+                </div>
+                <h4 class="text-lg font-extrabold text-white group-hover:text-indigo-300 transition">${st.subject}</h4>
+                ${lastDateStr ? `<p class="text-[11px] text-slate-400 mt-1">Latest Published: <strong class="text-slate-200">${lastDateStr}</strong></p>` : ''}
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-800/80 text-center text-[11px]">
+                <div class="px-2 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-500/25">
+                  <div class="font-extrabold text-indigo-300">${st.live}</div>
+                  <div class="text-[9px] uppercase text-slate-400 font-bold">Live</div>
+                </div>
+                <div class="px-2 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/25">
+                  <div class="font-extrabold text-amber-300">${st.upcoming}</div>
+                  <div class="text-[9px] uppercase text-slate-400 font-bold">Upcoming</div>
+                </div>
+                <div class="px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/25">
+                  <div class="font-extrabold text-emerald-300">${st.done}</div>
+                  <div class="text-[9px] uppercase text-slate-400 font-bold">Done</div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Render Step 3: Inside Selected Subject -> 3 Status Cards (Live / Upcoming / Done) + Filtered Tests
+      if (studentExamsNavStep === 'detail') {
+        const activeSubj = selectedStudentSubjectFilter;
+        document.getElementById('selectedSubjectHeading').textContent = activeSubj;
+
+        const subjTests = classMatchedTests.filter(t => (t.subject || 'General') === activeSubj);
+        const liveList = [];
+        const upcomingList = [];
+        const doneList = [];
+
+        subjTests.forEach(test => {
+          const myAttempt = resultsList.find(r => r.testId === test.id && r.studentLoginId === u.loginId);
+          if (myAttempt) doneList.push({ test, myAttempt });
+          else if (isTestScheduledForFuture(test)) upcomingList.push({ test, myAttempt: null });
+          else liveList.push({ test, myAttempt: null });
+        });
+
+        liveList.sort((a, b) => getEffectiveTestLiveTimestamp(b.test) - getEffectiveTestLiveTimestamp(a.test));
+        upcomingList.sort((a, b) => Number(a.test.scheduledAt) - Number(b.test.scheduledAt));
+        doneList.sort((a, b) => (Number(b.myAttempt.submittedTimestamp) || 0) - (Number(a.myAttempt.submittedTimestamp) || 0));
+
+        document.getElementById('subjectTotalTestsPill').textContent = `${subjTests.length} Test${subjTests.length === 1 ? '' : 's'}`;
+        document.getElementById('stuCardCountAvail').textContent = liveList.length;
+        document.getElementById('stuCardCountUpcoming').textContent = upcomingList.length;
+        document.getElementById('stuCardCountCompleted').textContent = doneList.length;
+
+        const validStatuses = ['AVAILABLE', 'UPCOMING', 'COMPLETED'];
+        if (!validStatuses.includes(selectedStudentTestStatusFilter)) {
+          selectedStudentTestStatusFilter = 'AVAILABLE';
+        }
+
+        // Highlight active status card
+        const cardStyles = {
+          AVAILABLE: {
+            active: "nav-card-tile p-3 sm:p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 bg-indigo-600/25 border-indigo-400 shadow-md",
+            idle: "nav-card-tile p-3 sm:p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 bg-slate-900/75 border-slate-800 hover:border-indigo-400/60"
+          },
+          UPCOMING: {
+            active: "nav-card-tile p-3 sm:p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 bg-amber-500/20 border-amber-400 shadow-md",
+            idle: "nav-card-tile p-3 sm:p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 bg-slate-900/75 border-slate-800 hover:border-amber-400/60"
+          },
+          COMPLETED: {
+            active: "nav-card-tile p-3 sm:p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 bg-emerald-500/20 border-emerald-400 shadow-md",
+            idle: "nav-card-tile p-3 sm:p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 bg-slate-900/75 border-slate-800 hover:border-emerald-400/60"
+          }
+        };
+
+        validStatuses.forEach(stKey => {
+          const btnEl = document.getElementById('stuStatusCard-' + stKey);
+          if (btnEl) {
+            btnEl.className = stKey === selectedStudentTestStatusFilter ? cardStyles[stKey].active : cardStyles[stKey].idle;
+          }
+        });
+
+        const headingEl = document.getElementById('subjectActiveCategoryHeading');
+        const countEl = document.getElementById('subjectActiveCategoryCount');
+        const gridEl = document.getElementById('studentSubjectCategoryTestsGrid');
+
+        if (selectedStudentTestStatusFilter === 'AVAILABLE') {
+          headingEl.textContent = `${activeSubj} • Live Tests`;
+          headingEl.className = "text-xs font-extrabold uppercase tracking-wider text-indigo-300";
+          countEl.textContent = liveList.length;
+          gridEl.innerHTML = liveList.length > 0
+            ? liveList.map(item => buildStudentTestCardHtml(item.test, null)).join('')
+            : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">No live tests available right now in <strong class="text-white">${activeSubj}</strong>.</div>`;
+        } else if (selectedStudentTestStatusFilter === 'UPCOMING') {
+          headingEl.textContent = `${activeSubj} • Upcoming Scheduled Tests`;
+          headingEl.className = "text-xs font-extrabold uppercase tracking-wider text-amber-300";
+          countEl.textContent = upcomingList.length;
+          gridEl.innerHTML = upcomingList.length > 0
+            ? upcomingList.map(item => buildStudentTestCardHtml(item.test, null)).join('')
+            : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">No upcoming scheduled tests in <strong class="text-white">${activeSubj}</strong>.</div>`;
+        } else {
+          headingEl.textContent = `${activeSubj} • Completed Tests & Answer Keys`;
+          headingEl.className = "text-xs font-extrabold uppercase tracking-wider text-emerald-300";
+          countEl.textContent = doneList.length;
+          gridEl.innerHTML = doneList.length > 0
+            ? doneList.map(item => buildStudentTestCardHtml(item.test, item.myAttempt)).join('')
+            : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">You have not completed any <strong class="text-white">${activeSubj}</strong> tests yet.</div>`;
+        }
       }
     };
 
@@ -5750,6 +6134,10 @@ Switch 1-Click to ${otherProj.label} now?`)) {
         renderStudentDoubtsView();
         if (!skipHistory) pushNavState({ screen: 'student_tab', tab });
       } else if (tab === 'leaderboard') {
+        const filterSel = document.getElementById('leaderboardTestFilter');
+        if (filterSel && window.preferredLeaderboardTestId && Array.from(filterSel.options).some(o => o.value === window.preferredLeaderboardTestId)) {
+          filterSel.value = window.preferredLeaderboardTestId;
+        }
         renderStudentLeaderboard();
         if (!skipHistory) pushNavState({ screen: 'student_leaderboard' });
       }
@@ -6823,17 +7211,32 @@ Switch 1-Click to ${otherProj.label} now?`)) {
           .sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
 
         const filterSel = document.getElementById('leaderboardTestFilter');
-        const currentFilter = filterSel.value;
-        filterSel.innerHTML = `<option value="ALL">My Attempted Tests (Latest First)</option>` +
+        const currentFilter = window.preferredLeaderboardTestId || filterSel.value;
+        filterSel.innerHTML = `<option value="ALL">All Attempted Tests</option>` +
           attemptedClassTests.map((t, idx) => `<option value="${t.id}">${idx === 0 ? '★ ' : ''}${t.title} (${t.subject})</option>`).join('');
-        if (currentFilter && (currentFilter === 'ALL' || attemptedClassTests.some(t => t.id === currentFilter))) {
+        if (currentFilter && currentFilter !== 'ALL' && attemptedClassTests.some(t => t.id === currentFilter)) {
           filterSel.value = currentFilter;
+        } else if (attemptedClassTests.length > 0 && currentFilter !== 'ALL') {
+          filterSel.value = attemptedClassTests[0].id;
         } else {
-          filterSel.value = 'ALL';
+          filterSel.value = currentFilter || 'ALL';
         }
         renderStudentLeaderboard();
       }
     }
+
+    window.preferredLeaderboardTestId = null;
+
+    window.openLeaderboardForSubmittedTest = async function() {
+      const targetId = lastSubmissionData?.testId || null;
+      window.preferredLeaderboardTestId = targetId;
+      await switchStudentTab('leaderboard');
+      const filterSel = document.getElementById('leaderboardTestFilter');
+      if (filterSel && targetId && Array.from(filterSel.options).some(o => o.value === targetId)) {
+        filterSel.value = targetId;
+        renderStudentLeaderboard();
+      }
+    };
 
     window.renderStudentLeaderboard = function() {
       if (!window.currentUser || window.currentUser.role !== 'student') return;
