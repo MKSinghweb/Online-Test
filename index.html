@@ -5734,6 +5734,70 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       renderAllDashboards();
     };
 
+    function formatTestPublishedDate(testObj) {
+      const rawTs = Number(testObj?.createdAt || testObj?.scheduledAt || 0);
+      if (!rawTs) return 'Recently';
+      return new Date(rawTs).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function buildStudentTestCardHtml(test, myAttempt) {
+      if (!test) return '';
+      const classTag = test.targetClass || 'All Classes';
+      const isUpcoming = !myAttempt && isTestScheduledForFuture(test);
+      const countdownStr = isUpcoming ? formatCountdownDiff(Number(test.scheduledAt) - Date.now()) : '';
+      const publishedDateStr = formatTestPublishedDate(test);
+      const qCount = Array.isArray(test.questions) ? test.questions.length : 0;
+
+      return `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${isUpcoming ? 'border-amber-500/35' : ''}">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${test.subject || 'General'}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">${classTag}</span>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-400">${test.duration || 15} Mins</span>
+            </div>
+            <h4 class="text-base font-extrabold text-white">${test.title || 'Untitled Test'}</h4>
+            <p class="text-xs text-slate-400 mt-1">By ${test.teacherName || 'Teacher'} &bull; ${qCount} Questions</p>
+            <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] text-slate-300 font-medium">
+              <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Published: <strong class="text-white">${publishedDateStr}</strong></span>
+            </div>
+            ${isUpcoming ? `
+              <div class="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-300 font-semibold">
+                Starts at: ${formatScheduledDateTime(test.scheduledAt)}
+              </div>
+            ` : ''}
+          </div>
+          ${myAttempt ? `
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-lg px-3 py-1.5 text-center">
+                Completed &bull; Score: ${myAttempt.score}/${myAttempt.total} (${myAttempt.accuracy}%)
+              </div>
+              <button onclick="viewCompletedResult('${test.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-indigo-300 border border-slate-700">
+                View Answer Sheet &amp; PDF &rarr;
+              </button>
+            </div>
+          ` : isUpcoming ? `
+            <button type="button" disabled class="w-full py-2.5 rounded-xl bg-slate-800/90 border border-amber-500/30 text-amber-300 text-xs font-bold cursor-not-allowed">
+              Starts in ${countdownStr}
+            </button>
+          ` : `
+            <button onclick="startStudentExam('${test.id}')" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">
+              Start Test &rarr;
+            </button>
+          `}
+        </div>
+      `;
+    }
+
     window.openStudentTestSeriesSubjects = function() {
       studentExamsNavStep = 'subjects';
       pushNavState({ screen: 'student_subjects' });
