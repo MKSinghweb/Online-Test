@@ -5948,27 +5948,49 @@ Switch 1-Click to ${otherProj.label} now?`)) {
         const countEl = document.getElementById('subjectActiveCategoryCount');
         const gridEl = document.getElementById('studentSubjectCategoryTestsGrid');
 
+        const renderSafeCards = (itemsList, emptyMsg) => {
+          if (!itemsList || itemsList.length === 0) {
+            return `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">${emptyMsg}</div>`;
+          }
+          const htmlParts = [];
+          for (let i = 0; i < itemsList.length; i++) {
+            try {
+              const entry = itemsList[i];
+              const cardHtml = buildStudentTestCardHtml(entry.test, entry.myAttempt || null);
+              if (cardHtml) htmlParts.push(cardHtml);
+            } catch (cardErr) {
+              console.warn("Skipped malformed test card at index", i, cardErr);
+            }
+          }
+          return htmlParts.length > 0
+            ? htmlParts.join('')
+            : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">${emptyMsg}</div>`;
+        };
+
         if (selectedStudentTestStatusFilter === 'AVAILABLE') {
           headingEl.textContent = `${activeSubj} • Live Tests`;
           headingEl.className = "text-xs font-extrabold uppercase tracking-wider text-indigo-300";
           countEl.textContent = liveList.length;
-          gridEl.innerHTML = liveList.length > 0
-            ? liveList.map(item => buildStudentTestCardHtml(item.test, null)).join('')
-            : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">No live tests available right now in <strong class="text-white">${activeSubj}</strong>.</div>`;
+          gridEl.innerHTML = renderSafeCards(
+            liveList,
+            `No live tests available right now in <strong class="text-white">${activeSubj}</strong>.`
+          );
         } else if (selectedStudentTestStatusFilter === 'UPCOMING') {
           headingEl.textContent = `${activeSubj} • Upcoming Scheduled Tests`;
           headingEl.className = "text-xs font-extrabold uppercase tracking-wider text-amber-300";
           countEl.textContent = upcomingList.length;
-          gridEl.innerHTML = upcomingList.length > 0
-            ? upcomingList.map(item => buildStudentTestCardHtml(item.test, null)).join('')
-            : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">No upcoming scheduled tests in <strong class="text-white">${activeSubj}</strong>.</div>`;
+          gridEl.innerHTML = renderSafeCards(
+            upcomingList,
+            `No upcoming scheduled tests in <strong class="text-white">${activeSubj}</strong>.`
+          );
         } else {
           headingEl.textContent = `${activeSubj} • Completed Tests & Answer Keys`;
           headingEl.className = "text-xs font-extrabold uppercase tracking-wider text-emerald-300";
           countEl.textContent = doneList.length;
-          gridEl.innerHTML = doneList.length > 0
-            ? doneList.map(item => buildStudentTestCardHtml(item.test, item.myAttempt)).join('')
-            : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">You have not completed any <strong class="text-white">${activeSubj}</strong> tests yet.</div>`;
+          gridEl.innerHTML = renderSafeCards(
+            doneList,
+            `You have not completed any <strong class="text-white">${activeSubj}</strong> tests yet.`
+          );
         }
       }
     };
