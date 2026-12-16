@@ -558,6 +558,35 @@
 
     <!-- ==================== 2. MASTER ADMIN DASHBOARD ==================== -->
     <section id="adminView" class="hidden space-y-6">
+      <!-- Admin Clean Step Cards -->
+      <div class="glass-card rounded-2xl p-4 space-y-3 border border-amber-500/25">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Master Admin Control</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">Quick Section Cards</h3>
+          </div>
+          <span class="text-[11px] text-slate-400">Tap any card to open</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" onclick="switchAdminTab('teachers')" class="nav-card-tile p-3 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-400/40 text-left transition">
+            <div class="text-xs font-extrabold text-white">Teachers</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">Accounts &amp; PINs</div>
+          </button>
+          <button type="button" onclick="switchAdminTab('students')" class="nav-card-tile p-3 rounded-2xl bg-slate-900/85 hover:bg-slate-800/85 border border-slate-800 hover:border-indigo-400/50 text-left transition">
+            <div class="text-xs font-extrabold text-white">Students</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Class-wise list</div>
+          </button>
+          <button type="button" onclick="switchAdminTab('tests')" class="nav-card-tile p-3 rounded-2xl bg-slate-900/85 hover:bg-slate-800/85 border border-slate-800 hover:border-emerald-400/50 text-left transition">
+            <div class="text-xs font-extrabold text-white">Tests &amp; Rank</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">All tests &amp; scores</div>
+          </button>
+          <button type="button" onclick="switchAdminTab('logs')" class="nav-card-tile p-3 rounded-2xl bg-slate-900/85 hover:bg-slate-800/85 border border-slate-800 hover:border-amber-400/50 text-left transition">
+            <div class="text-xs font-extrabold text-white">Activity Logs</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Logins &amp; usage</div>
+          </button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="glass-card rounded-2xl p-4 min-w-0">
           <div class="text-xs text-slate-400 font-medium">Total Teachers</div>
@@ -846,8 +875,51 @@
 
     <!-- ==================== 3. SUBJECT TEACHER DASHBOARD ==================== -->
     <section id="teacherView" class="hidden space-y-6">
-      <div id="teacherPanel-create" class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+      <div id="teacherPanel-create" class="space-y-5">
+        <!-- Teacher Clean Step-by-Step Hub Card -->
+        <div id="teacherStepHub" class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 border border-indigo-500/25">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Teacher Workspace</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">Select Action Card</h3>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Clean Step Mode
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            <button type="button" id="tHubCard-builder" onclick="setTeacherHomeSubStep('builder')"
+              class="nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-400/50 text-left flex flex-col justify-between gap-1.5 transition">
+              <div class="text-xs sm:text-sm font-extrabold text-white">1. Build Test</div>
+              <div class="text-[10px] text-slate-300">Create &amp; schedule MCQ</div>
+            </button>
+
+            <button type="button" id="tHubCard-preview" onclick="setTeacherHomeSubStep('preview')"
+              class="nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-400/50 text-left flex flex-col justify-between gap-1.5 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-extrabold text-white">2. Draft &amp; Publish</span>
+                <span id="teacherHubDraftBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0 Qs</span>
+              </div>
+              <div class="text-[10px] text-slate-400">Review &amp; go live</div>
+            </button>
+
+            <button type="button" onclick="switchTeacherTab('results')"
+              class="nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-400/50 text-left flex flex-col justify-between gap-1.5 transition">
+              <div class="text-xs sm:text-sm font-extrabold text-white">3. My Tests &amp; Rank</div>
+              <div class="text-[10px] text-slate-400">Class tests &amp; leaderboard</div>
+            </button>
+
+            <button type="button" onclick="switchTeacherTab('doubts')"
+              class="nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-400/50 text-left flex flex-col justify-between gap-1.5 transition">
+              <div class="text-xs sm:text-sm font-extrabold text-white">4. Student Doubts</div>
+              <div class="text-[10px] text-slate-400">Reply to questions</div>
+            </button>
+          </div>
+        </div>
+
+        <div id="teacherCreateWorkspaceGrid" class="grid lg:grid-cols-12 gap-6">
+        <div id="teacherBuilderCol" class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 data-i18n="tBuildTitle" class="text-base font-bold text-white">Build Subject Test</h3>
           <div class="space-y-3">
             <div>
@@ -966,7 +1038,7 @@
           </div>
         </div>
 
-        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
+        <div id="teacherPreviewCol" class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
               <div>
@@ -982,6 +1054,9 @@
             </div>
             <div id="draftQuestionsList" class="mt-4 space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
+        </div>
+      </div>
+
         </div>
       </div>
 
@@ -1930,6 +2005,62 @@
     let selectedTeacherMyTestsClassFilter = 'ALL';
     let selectedTeacherLeaderboardClassFilter = 'ALL';
     let teacherScheduleMode = 'now';
+    let teacherHomeSubStep = 'home'; // 'home' | 'builder' | 'preview'
+    let teacherCreateStep = 'builder';
+    let adminHomeSubStep = 'home';
+
+    window.setTeacherHomeSubStep = function(subStep, skipHistory) {
+      teacherHomeSubStep = subStep;
+      teacherCreateStep = subStep === 'preview' ? 'preview' : 'builder';
+      const builderCol = document.getElementById('teacherBuilderCol');
+      const previewCol = document.getElementById('teacherPreviewCol');
+      const hubCardB = document.getElementById('tHubCard-builder');
+      const hubCardP = document.getElementById('tHubCard-preview');
+
+      if (builderCol && previewCol) {
+        if (window.innerWidth < 1024) {
+          if (subStep === 'home') {
+            builderCol.classList.remove('hidden');
+            previewCol.classList.remove('hidden');
+          } else if (subStep === 'builder') {
+            builderCol.classList.remove('hidden');
+            previewCol.classList.add('hidden');
+          } else if (subStep === 'preview') {
+            builderCol.classList.add('hidden');
+            previewCol.classList.remove('hidden');
+          }
+        } else {
+          builderCol.classList.remove('hidden');
+          previewCol.classList.remove('hidden');
+        }
+      }
+
+      if (hubCardB) {
+        hubCardB.className = subStep === 'builder'
+          ? "nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-indigo-600/30 border border-indigo-400 text-left flex flex-col justify-between gap-1.5 shadow transition"
+          : "nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-indigo-600/15 hover:bg-indigo-600/25 border border-indigo-500/35 text-left flex flex-col justify-between gap-1.5 transition";
+      }
+      if (hubCardP) {
+        hubCardP.className = subStep === 'preview'
+          ? "nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-emerald-600/25 border border-emerald-400 text-left flex flex-col justify-between gap-1.5 shadow transition"
+          : "nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-400/50 text-left flex flex-col justify-between gap-1.5 transition";
+      }
+
+      if (!skipHistory && subStep !== 'home') {
+        pushNavState({ screen: 'teacher_substep', subStep });
+      }
+    };
+
+    window.setTeacherCreateStep = function(step, skipHistory) {
+      setTeacherHomeSubStep(step, skipHistory);
+    };
+
+    window.setAdminHomeSubStep = function(subStep, skipHistory) {
+      adminHomeSubStep = subStep;
+      if (!skipHistory && subStep !== 'home') {
+        pushNavState({ screen: 'admin_substep', subStep });
+      }
+    };
     let scheduleTickerInterval = null;
     let currentLang = localStorage.getItem('lakshya_lang') || 'en';
     let currentTheme = localStorage.getItem('lakshya_theme') || 'dark';
@@ -4362,7 +4493,6 @@ Switch 1-Click to ${otherProj.label} now?`)) {
         }
 
         if (!window.currentUser) {
-          pushNavState({ screen: 'login' });
           return;
         }
 
@@ -4399,26 +4529,40 @@ Switch 1-Click to ${otherProj.label} now?`)) {
             backToStudentHomeStep(true);
             return;
           }
+          // At Student Home without logout — allow natural exit/back without logout prompt
+          return;
         }
 
         if (window.currentUser.role === 'teacher') {
-          if (document.getElementById('teacherPanel-create').classList.contains('hidden')) {
+          if (teacherCreateStep === 'preview') {
+            setTeacherCreateStep('builder', true);
+            return;
+          }
+          if (!document.getElementById('teacherPanel-create').classList.contains('hidden')) {
+            if (teacherHomeSubStep !== 'home') {
+              setTeacherHomeSubStep('home', true);
+              return;
+            }
+          } else {
             switchTeacherTab('create', true);
             return;
           }
+          // At Teacher Home without logout — allow natural exit/back without logout prompt
+          return;
         }
 
         if (window.currentUser.role === 'admin') {
-          if (document.getElementById('adminPanel-teachers').classList.contains('hidden')) {
+          if (!document.getElementById('adminPanel-teachers').classList.contains('hidden')) {
+            if (adminHomeSubStep !== 'home') {
+              setAdminHomeSubStep('home', true);
+              return;
+            }
+          } else {
             switchAdminTab('teachers', true);
             return;
           }
-        }
-
-        if (confirm("Do you want to logout from your account?")) {
-          logout();
-        } else {
-          pushNavState({ screen: 'dashboard' });
+          // At Admin Home without logout — allow natural exit/back without logout prompt
+          return;
         }
       } finally {
         isHandlingBack = false;
@@ -5561,6 +5705,8 @@ Switch 1-Click to ${otherProj.label} now?`)) {
 
     function renderDraftQuestions() {
       document.getElementById('draftCount').textContent = draftQuestions.length;
+      const hubBadge = document.getElementById('teacherHubDraftBadge');
+      if (hubBadge) hubBadge.textContent = `${draftQuestions.length} Qs`;
       const box = document.getElementById('draftQuestionsList');
       if (draftQuestions.length === 0) {
         box.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">No questions in draft yet. Paste text, upload an English PDF/TXT, or add questions manually.</div>`;
@@ -5725,12 +5871,52 @@ Switch 1-Click to ${otherProj.label} now?`)) {
     };
 
     window.deleteTest = async function(testId, title) {
-      if (!confirm(`Delete test "${title}"?`)) return;
-      await deleteDoc(doc(db, "portal_tests", testId));
+      if (!confirm(`Delete test "${title}"? Its leaderboard & results will also be removed.`)) return;
+      try {
+        await deleteDoc(doc(db, "portal_tests", testId));
+      } catch (err) {
+        console.error("Error deleting test doc:", err);
+        handleFirestoreError(err);
+      }
       testsList = testsList.filter(t => t.id !== testId);
+
       try {
         await deleteDoc(doc(db, "portal_test_keys", testId));
       } catch (e) {}
+      delete testKeysMap[testId];
+
+      // Remove all matching result records in Firestore & local state for this testId
+      const matchingResults = resultsList.filter(r => r.testId === testId);
+      resultsList = resultsList.filter(r => r.testId !== testId);
+
+      for (const resRow of matchingResults) {
+        const docKey = resRow.id || `${testId}_${resRow.studentLoginId}`;
+        try {
+          await deleteDoc(doc(db, "portal_results", docKey));
+        } catch (resErr) {
+          console.warn("Could not delete result doc:", docKey, resErr);
+        }
+      }
+
+      // Also query Firestore directly for any result docs matching testId (in case of custom IDs or uncached docs)
+      try {
+        const allResDocs = await safeGetDocs(collection(db, "portal_results"));
+        for (const dRow of allResDocs) {
+          if (dRow.testId === testId) {
+            resultsList = resultsList.filter(r => r.id !== dRow.id);
+            try {
+              await deleteDoc(doc(db, "portal_results", dRow.id));
+            } catch (e2) {}
+          }
+        }
+      } catch (qErr) {
+        console.warn("Result cleanup query warning:", qErr);
+      }
+
+      if (lastSubmissionData && lastSubmissionData.testId === testId) {
+        lastSubmissionData = null;
+      }
+
       renderAllDashboards();
     };
 
@@ -7351,10 +7537,11 @@ Switch 1-Click to ${otherProj.label} now?`)) {
         return;
       }
 
+      const activeTestIdsSet = new Set(testsList.map(t => t.id));
       const filterId = document.getElementById('leaderboardTestFilter').value;
 
       const classOnlyResults = getClassScopedResultsForStudent(u).filter(r =>
-        isMasterAdminSession || myAttemptedTestIds.has(r.testId)
+        activeTestIdsSet.has(r.testId) && (isMasterAdminSession || myAttemptedTestIds.has(r.testId))
       );
 
       const rawFiltered = filterId === 'ALL'
