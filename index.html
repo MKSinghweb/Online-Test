@@ -1067,10 +1067,45 @@
         </div>
       </div>
 
-      <div id="teacherPanel-students" class="hidden grid lg:grid-cols-3 gap-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit min-w-0">
-          <h3 data-i18n="tAddStudentTitle" class="text-base font-bold text-white mb-1">Add My Student</h3>
-          <p class="text-xs text-slate-400 mb-4">Set a 4-Digit Secret PIN for password recovery protection.</p>
+      <div id="teacherPanel-students" class="hidden space-y-5">
+        <!-- Top Choice Cards for Teacher Students Tab -->
+        <div id="teacherStudentsMenuCards" class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 border border-indigo-500/25">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Student Management</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">Choose a Card</h3>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <button type="button" onclick="openTeacherStudentsSection('add')"
+              class="nav-card-tile p-4 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-400/50 text-left flex items-center justify-between gap-3 transition">
+              <div>
+                <div class="text-sm font-extrabold text-white">Add Student</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Register new student with Login ID &amp; 4-digit PIN</div>
+              </div>
+              <span class="text-indigo-300 font-extrabold text-base">&rarr;</span>
+            </button>
+
+            <button type="button" onclick="openTeacherStudentsSection('list')"
+              class="nav-card-tile p-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/50 text-left flex items-center justify-between gap-3 transition">
+              <div>
+                <div class="text-sm font-extrabold text-white">My Registered Students</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Open class card to view students of one class</div>
+              </div>
+              <span class="text-emerald-300 font-extrabold text-base">&rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Section A: Add Student Form Card -->
+        <div id="teacherStudentsSection-add" class="hidden max-w-xl glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div>
+              <h3 data-i18n="tAddStudentTitle" class="text-base font-bold text-white">Add My Student</h3>
+              <p class="text-xs text-slate-400">Set a 4-Digit Secret PIN for password recovery protection.</p>
+            </div>
+            <button type="button" onclick="openTeacherStudentsSection('menu')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+              &larr; Back to Cards
+            </button>
+          </div>
           <form onsubmit="addStudentRecord(event, currentUser.name + ' (Teacher)')" class="space-y-3">
             <input type="text" id="teacherSName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
             <select id="teacherSClass" required class="w-full px-3 py-2 rounded-xl input-dark text-xs">
@@ -1094,99 +1129,173 @@
           </form>
         </div>
 
-        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Section B: My Registered Students -> Class Cards -> Selected Class Only -->
+        <div id="teacherStudentsSection-list" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
             <div>
               <h3 data-i18n="tMyStudentsTitle" class="text-base font-bold text-white">My Registered Students (Class-Wise)</h3>
-              <p class="text-[11px] text-slate-400">Separated automatically by class with Secret PIN</p>
+              <p class="text-[11px] text-slate-400">Tap a class card to view only that class's students</p>
             </div>
-            <input type="text" id="teacherStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-56" />
+            <button type="button" onclick="openTeacherStudentsSection('menu')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+              &larr; Back to Cards
+            </button>
           </div>
-
-          <div id="teacherStudentClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
+          <input type="text" id="teacherStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-64" />
+          <div id="teacherStudentClassPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
           <div id="teacherStudentsGroupedContainer" class="space-y-4"></div>
         </div>
       </div>
 
-      <div id="teacherPanel-resources" class="hidden grid lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
-          <h3 data-i18n="tPostNoticeTitle" class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
-          <form onsubmit="publishNoticeItem(event, currentUser.name)" class="space-y-3">
-            <input type="text" id="teacherNoticeTitle" required placeholder="Notice Title (e.g. Tomorrow Science Test)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <div class="grid grid-cols-2 gap-2">
-              <select id="teacherNoticeClass" class="px-3 py-2 rounded-xl input-dark text-xs font-bold text-amber-300">
-                <option value="">-- Select Class --</option>
-                <option value="Class 10">Class 10</option>
-                <option value="Class 9">Class 9</option>
-                <option value="Class 8">Class 8</option>
-                <option value="Class 7">Class 7</option>
-                <option value="Class 6">Class 6</option>
-                <option value="Class 5">Class 5</option>
-                <option value="Class 4">Class 4</option>
-                <option value="Class 3">Class 3</option>
-                <option value="Class 2">Class 2</option>
-                <option value="All Classes">All Classes</option>
-              </select>
-              <select id="teacherNoticeTag" class="px-3 py-2 rounded-xl input-dark text-xs">
-                <option value="Upcoming Test">Upcoming Test</option>
-                <option value="Important Notice">Important Notice</option>
-                <option value="Homework / Info">Homework / Info</option>
-              </select>
-            </div>
-            <textarea id="teacherNoticeBody" rows="3" required placeholder="Write announcement details..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
-            <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">Post Notice to Students</button>
-          </form>
-          <div id="teacherNoticesList" class="space-y-2.5 pt-3 border-t border-slate-800 max-h-80 overflow-y-auto"></div>
+      <div id="teacherPanel-resources" class="hidden space-y-5">
+        <!-- Top Choice Cards: Notice & Notes -->
+        <div id="teacherResourcesMenuCards" class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 border border-indigo-500/25">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Notices &amp; Study Material</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">Choose a Card</h3>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <button type="button" onclick="openTeacherResourcesSection('notice')"
+              class="nav-card-tile p-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-left flex items-center justify-between gap-3 transition">
+              <div>
+                <div class="text-sm font-extrabold text-white">Notice</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Write notice &amp; view published notices</div>
+              </div>
+              <span class="text-amber-300 font-extrabold text-base">&rarr;</span>
+            </button>
+
+            <button type="button" onclick="openTeacherResourcesSection('notes')"
+              class="nav-card-tile p-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/50 text-left flex items-center justify-between gap-3 transition">
+              <div>
+                <div class="text-sm font-extrabold text-white">Notes</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Upload PDF/study notes &amp; view shared notes</div>
+              </div>
+              <span class="text-emerald-300 font-extrabold text-base">&rarr;</span>
+            </button>
+          </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
-          <h3 data-i18n="tUploadNotesTitle" class="text-base font-bold text-white">Upload Study Notes / PDF Files</h3>
-          <form onsubmit="publishNoteItem(event, currentUser.name)" class="space-y-3">
-            <input type="text" id="teacherNoteTitle" required placeholder="Note Title (e.g. Important Formulas PDF)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <div class="grid grid-cols-2 gap-2">
-              <select id="teacherNoteClass" class="px-3 py-2 rounded-xl input-dark text-xs font-bold text-amber-300">
-                <option value="">-- Select Class --</option>
-                <option value="Class 10">Class 10</option>
-                <option value="Class 9">Class 9</option>
-                <option value="Class 8">Class 8</option>
-                <option value="Class 7">Class 7</option>
-                <option value="Class 6">Class 6</option>
-                <option value="Class 5">Class 5</option>
-                <option value="Class 4">Class 4</option>
-                <option value="Class 3">Class 3</option>
-                <option value="Class 2">Class 2</option>
-                <option value="All Classes">All Classes</option>
-              </select>
-              <select id="teacherNoteSubject" class="px-3 py-2 rounded-xl input-dark text-xs">
-                <option value="Mathematics">Mathematics</option>
-                <option value="Science">Science</option>
-                <option value="Social Science">Social Science</option>
-                <option value="Hindi">Hindi</option>
-                <option value="Sanskrit">Sanskrit</option>
-                <option value="English">English</option>
-                <option value="General Knowledge">General Knowledge</option>
-              </select>
+        <!-- Inside Notice Card: Form Card + Separate Published Notices Card -->
+        <div id="teacherResourcesSection-notice" class="hidden space-y-5 min-w-0">
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2 border border-amber-500/30">
+            <button type="button" onclick="openTeacherResourcesSection('menu')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+              &larr; Back to Cards
+            </button>
+            <span class="text-xs font-extrabold text-amber-300">Notice Board</span>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Sub-Card 1: Notice Likhne Ka Form -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0 h-fit">
+              <h3 data-i18n="tPostNoticeTitle" class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
+              <form onsubmit="publishNoticeItem(event, currentUser.name)" class="space-y-3">
+                <input type="text" id="teacherNoticeTitle" required placeholder="Notice Title (e.g. Tomorrow Science Test)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="teacherNoticeClass" class="px-3 py-2 rounded-xl input-dark text-xs font-bold text-amber-300">
+                    <option value="">-- Select Class --</option>
+                    <option value="Class 10">Class 10</option>
+                    <option value="Class 9">Class 9</option>
+                    <option value="Class 8">Class 8</option>
+                    <option value="Class 7">Class 7</option>
+                    <option value="Class 6">Class 6</option>
+                    <option value="Class 5">Class 5</option>
+                    <option value="Class 4">Class 4</option>
+                    <option value="Class 3">Class 3</option>
+                    <option value="Class 2">Class 2</option>
+                    <option value="All Classes">All Classes</option>
+                  </select>
+                  <select id="teacherNoticeTag" class="px-3 py-2 rounded-xl input-dark text-xs">
+                    <option value="Upcoming Test">Upcoming Test</option>
+                    <option value="Important Notice">Important Notice</option>
+                    <option value="Homework / Info">Homework / Info</option>
+                  </select>
+                </div>
+                <textarea id="teacherNoticeBody" rows="3" required placeholder="Write announcement details..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+                <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">Post Notice to Students</button>
+              </form>
             </div>
 
-            <div class="p-3 rounded-xl border border-dashed border-emerald-500/40 bg-slate-900/60 space-y-1">
-              <input type="file" id="teacherNotePdfInput" accept="application/pdf,.pdf" onchange="handleNotePdfSelect(event, 'teacher')" class="hidden" />
-              <div class="flex items-center justify-between gap-2">
-                <button type="button" onclick="document.getElementById('teacherNotePdfInput').click()" class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 text-xs font-bold transition">
-                  Upload PDF Notes
-                </button>
-                <span id="teacherNotePdfName" class="text-[11px] text-slate-300 truncate flex-1">No PDF selected</span>
-                <button type="button" id="teacherNotePdfClearBtn" onclick="clearSelectedNotePdf('teacher')" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-bold">Remove</button>
+            <!-- Sub-Card 2: Publish Kiye Huye Notice Ka Alag Card -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <div>
+                  <h4 class="text-sm sm:text-base font-extrabold text-white">Published Notices</h4>
+                  <p class="text-[11px] text-slate-400">Notices posted by you with student read status</p>
+                </div>
               </div>
-              <p class="text-[10px] text-amber-300/90 leading-snug">
-                * 700 KB se kam ka PDF hi upload karein (700 KB se bada PDF upload nahi hoga; badi file ke liye neeche Google Drive Link dalein).
-              </p>
+              <div id="teacherNoticesList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inside Notes Card: Upload Form Card + Separate Shared Notes Card -->
+        <div id="teacherResourcesSection-notes" class="hidden space-y-5 min-w-0">
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2 border border-emerald-500/30">
+            <button type="button" onclick="openTeacherResourcesSection('menu')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+              &larr; Back to Cards
+            </button>
+            <span class="text-xs font-extrabold text-emerald-300">Study Notes</span>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0 h-fit">
+              <h3 data-i18n="tUploadNotesTitle" class="text-base font-bold text-white">Upload Study Notes / PDF Files</h3>
+              <form onsubmit="publishNoteItem(event, currentUser.name)" class="space-y-3">
+                <input type="text" id="teacherNoteTitle" required placeholder="Note Title (e.g. Important Formulas PDF)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="teacherNoteClass" class="px-3 py-2 rounded-xl input-dark text-xs font-bold text-amber-300">
+                    <option value="">-- Select Class --</option>
+                    <option value="Class 10">Class 10</option>
+                    <option value="Class 9">Class 9</option>
+                    <option value="Class 8">Class 8</option>
+                    <option value="Class 7">Class 7</option>
+                    <option value="Class 6">Class 6</option>
+                    <option value="Class 5">Class 5</option>
+                    <option value="Class 4">Class 4</option>
+                    <option value="Class 3">Class 3</option>
+                    <option value="Class 2">Class 2</option>
+                    <option value="All Classes">All Classes</option>
+                  </select>
+                  <select id="teacherNoteSubject" class="px-3 py-2 rounded-xl input-dark text-xs">
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Science">Science</option>
+                    <option value="Social Science">Social Science</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Sanskrit">Sanskrit</option>
+                    <option value="English">English</option>
+                    <option value="General Knowledge">General Knowledge</option>
+                  </select>
+                </div>
+
+                <div class="p-3 rounded-xl border border-dashed border-emerald-500/40 bg-slate-900/60 space-y-1">
+                  <input type="file" id="teacherNotePdfInput" accept="application/pdf,.pdf" onchange="handleNotePdfSelect(event, 'teacher')" class="hidden" />
+                  <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="document.getElementById('teacherNotePdfInput').click()" class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 text-xs font-bold transition">
+                      Upload PDF Notes
+                    </button>
+                    <span id="teacherNotePdfName" class="text-[11px] text-slate-300 truncate flex-1">No PDF selected</span>
+                    <button type="button" id="teacherNotePdfClearBtn" onclick="clearSelectedNotePdf('teacher')" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-bold">Remove</button>
+                  </div>
+                  <p class="text-[10px] text-amber-300/90 leading-snug">
+                    * 700 KB se kam ka PDF hi upload karein (700 KB se bada PDF upload nahi hoga; badi file ke liye neeche Google Drive Link dalein).
+                  </p>
+                </div>
+
+                <input type="url" id="teacherNoteLink" placeholder="PDF / Google Drive Link (Optional)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
+                <textarea id="teacherNoteSummary" rows="2" required placeholder="Write short notes, key points, or instructions..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
+                <button type="submit" id="teacherNoteSubmitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Share Study Note</button>
+              </form>
             </div>
 
-            <input type="url" id="teacherNoteLink" placeholder="PDF / Google Drive Link (Optional)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <textarea id="teacherNoteSummary" rows="2" required placeholder="Write short notes, key points, or instructions..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
-            <button type="submit" id="teacherNoteSubmitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Share Study Note</button>
-          </form>
-          <div id="teacherNotesList" class="space-y-2 pt-3 border-t border-slate-800 max-h-72 overflow-y-auto"></div>
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <div>
+                  <h4 class="text-sm sm:text-base font-extrabold text-white">Shared Study Notes</h4>
+                  <p class="text-[11px] text-slate-400">Notes &amp; PDFs uploaded by you</p>
+                </div>
+              </div>
+              <div id="teacherNotesList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -4030,6 +4139,43 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       renderTeacherLeaderboard();
     };
 
+        let selectedTeacherTestsOpenedClass = null;
+    let selectedTeacherLbOpenedClass = null;
+
+    window.openTeacherTestsClassDetail = function(clsLabel, skipHistory) {
+      selectedTeacherTestsOpenedClass = clsLabel || null;
+      selectedTeacherMyTestsClassFilter = clsLabel || 'ALL';
+      renderAllDashboards();
+      if (!skipHistory && clsLabel) {
+        pushNavState({ screen: 'teacher_tests_class', cls: clsLabel });
+      }
+    };
+
+    window.backToTeacherTestsClassCards = function(skipHistory) {
+      selectedTeacherTestsOpenedClass = null;
+      renderAllDashboards();
+      if (!skipHistory) {
+        pushNavState({ screen: 'teacher_tests_cards' });
+      }
+    };
+
+    window.openTeacherLbClassDetail = function(clsLabel, skipHistory) {
+      selectedTeacherLbOpenedClass = clsLabel || null;
+      selectedTeacherLeaderboardClassFilter = clsLabel || 'ALL';
+      renderTeacherLeaderboard();
+      if (!skipHistory && clsLabel) {
+        pushNavState({ screen: 'teacher_lb_class', cls: clsLabel });
+      }
+    };
+
+    window.backToTeacherLbClassCards = function(skipHistory) {
+      selectedTeacherLbOpenedClass = null;
+      renderTeacherLeaderboard();
+      if (!skipHistory) {
+        pushNavState({ screen: 'teacher_lb_cards' });
+      }
+    };
+
     function renderTeacherClassWiseTests(myTests) {
       const pillsEl = document.getElementById('teacherMyTestsClassPills');
       const containerEl = document.getElementById('teacherMyTestsGroupedContainer');
@@ -4050,26 +4196,43 @@ Switch 1-Click to ${otherProj.label} now?`)) {
         return;
       }
 
-      const activeClassCard = (selectedTeacherMyTestsClassFilter === 'ALL' || !classGroupsMap[selectedTeacherMyTestsClassFilter])
-        ? sortedClassLabels[0]
-        : selectedTeacherMyTestsClassFilter;
+      if (selectedTeacherTestsOpenedClass && !classGroupsMap[selectedTeacherTestsOpenedClass]) {
+        selectedTeacherTestsOpenedClass = null;
+      }
 
-      pillsEl.innerHTML = sortedClassLabels.map(lbl => {
-        const isSel = activeClassCard === lbl;
-        const safeLbl = lbl.replace(/'/g, "\\'");
-        const subjCount = new Set(classGroupsMap[lbl].map(x => x.subject || 'General')).size;
-        return `
-          <button type="button" onclick="setTeacherMyTestsClassFilter('${safeLbl}')"
-            class="nav-card-tile px-3.5 py-2.5 rounded-2xl text-left whitespace-nowrap transition border shrink-0 flex flex-col gap-0.5 ${isSel
-              ? 'bg-indigo-600/25 border-indigo-400 text-white shadow-md'
-              : 'bg-slate-900/85 border-slate-800 text-slate-300 hover:border-indigo-400/50 hover:text-white'}">
-            <span class="text-xs font-extrabold">${lbl} Card</span>
-            <span class="text-[10px] font-semibold ${isSel ? 'text-indigo-200' : 'text-slate-400'}">${subjCount} Subject${subjCount === 1 ? '' : 's'} &bull; ${classGroupsMap[lbl].length} Test${classGroupsMap[lbl].length === 1 ? '' : 's'}</span>
-          </button>
-        `;
-      }).join('');
+      // If no class card is opened yet, show ONLY the Class Cards grid and keep detail hidden
+      if (!selectedTeacherTestsOpenedClass) {
+        pillsEl.className = "grid sm:grid-cols-2 lg:grid-cols-3 gap-3";
+        pillsEl.innerHTML = sortedClassLabels.map(lbl => {
+          const safeLbl = lbl.replace(/'/g, "\\'");
+          const subjCount = new Set(classGroupsMap[lbl].map(x => x.subject || 'General')).size;
+          return `
+            <button type="button" onclick="openTeacherTestsClassDetail('${safeLbl}')"
+              class="nav-card-tile p-4 rounded-2xl bg-slate-900/90 hover:bg-indigo-600/20 border border-slate-800 hover:border-indigo-400 text-left flex items-center justify-between gap-3 transition group">
+              <div>
+                <div class="text-sm font-extrabold text-white group-hover:text-indigo-300 transition">${lbl}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${subjCount} Subject${subjCount === 1 ? '' : 's'} &bull; ${classGroupsMap[lbl].length} Test${classGroupsMap[lbl].length === 1 ? '' : 's'}</div>
+              </div>
+              <span class="text-indigo-300 font-extrabold text-base">&rarr;</span>
+            </button>
+          `;
+        }).join('');
+        containerEl.innerHTML = '';
+        return;
+      }
 
-      const groupTests = [...classGroupsMap[activeClassCard]]
+      // Inside a specific Class Card: hide other class cards, show Back button + that class's subjects & tests
+      pillsEl.className = "flex items-center justify-between gap-2 pb-1";
+      const safeOpened = selectedTeacherTestsOpenedClass.replace(/'/g, "\\'");
+      pillsEl.innerHTML = `
+        <button type="button" onclick="backToTeacherTestsClassCards()"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+          &larr; Back to Class Cards
+        </button>
+        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-600/25 text-indigo-300 border border-indigo-400/50">${safeOpened}</span>
+      `;
+
+      const groupTests = [...classGroupsMap[selectedTeacherTestsOpenedClass]]
         .sort((a, b) => getEffectiveTestLiveTimestamp(b) - getEffectiveTestLiveTimestamp(a));
 
       const subjectBuckets = new Map();
@@ -4165,7 +4328,7 @@ Switch 1-Click to ${otherProj.label} now?`)) {
           <div class="px-3.5 py-2.5 bg-gradient-to-r from-indigo-950/90 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-              <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide truncate">${activeClassCard} — Subjects &amp; Tests</h4>
+              <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide truncate">${selectedTeacherTestsOpenedClass} — Subjects &amp; Tests</h4>
             </div>
             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
               ${subjectBuckets.size} Subject${subjectBuckets.size > 1 ? 's' : ''} &bull; ${groupTests.length} Tests
@@ -4180,22 +4343,186 @@ Switch 1-Click to ${otherProj.label} now?`)) {
 
     window.renderTeacherLeaderboard = function() {
       if (!window.currentUser || window.currentUser.role !== 'teacher') return;
+      const pillsEl = document.getElementById('teacherLeaderboardClassPills');
+      const containerEl = document.getElementById('teacherLeaderboardGroupedContainer');
+      if (!pillsEl || !containerEl) return;
+
       const myRawResults = isMasterAdminSession
         ? resultsList
         : resultsList.filter(r => r.teacherId === window.currentUser.id);
 
-      renderClassWiseGroupedLeaderboard({
-        rowsSource: myRawResults,
-        activeClassFilter: selectedTeacherLeaderboardClassFilter,
-        onFilterFnName: 'setTeacherLeaderboardClassFilter',
-        pillsContainerId: 'teacherLeaderboardClassPills',
-        groupedContainerId: 'teacherLeaderboardGroupedContainer',
-        showAdminRemoveBtn: false,
-        emptyMessage: 'No student submissions on your tests yet.'
+      const uniqueMap = new Map();
+      myRawResults.forEach(row => {
+        const key = `${row.studentLoginId}_${row.testId}`;
+        if (!uniqueMap.has(key)) uniqueMap.set(key, row);
       });
+      const dedupedAll = Array.from(uniqueMap.values());
+
+      const classGroupsMap = {};
+      dedupedAll.forEach(row => {
+        const clsLabel = getResultClassLabel(row);
+        if (!classGroupsMap[clsLabel]) classGroupsMap[clsLabel] = [];
+        classGroupsMap[clsLabel].push(row);
+      });
+
+      const sortedClassLabels = Object.keys(classGroupsMap).sort((a, b) => getClassSortWeight(b) - getClassSortWeight(a));
+
+      if (sortedClassLabels.length === 0) {
+        pillsEl.innerHTML = '';
+        containerEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No student submissions on your tests yet.</div>`;
+        return;
+      }
+
+      if (selectedTeacherLbOpenedClass && !classGroupsMap[selectedTeacherLbOpenedClass]) {
+        selectedTeacherLbOpenedClass = null;
+      }
+
+      if (!selectedTeacherLbOpenedClass) {
+        pillsEl.className = "grid sm:grid-cols-2 lg:grid-cols-3 gap-3";
+        pillsEl.innerHTML = sortedClassLabels.map(lbl => {
+          const safeLbl = lbl.replace(/'/g, "\\'");
+          return `
+            <button type="button" onclick="openTeacherLbClassDetail('${safeLbl}')"
+              class="nav-card-tile p-4 rounded-2xl bg-slate-900/90 hover:bg-emerald-600/20 border border-slate-800 hover:border-emerald-400 text-left flex items-center justify-between gap-3 transition group">
+              <div>
+                <div class="text-sm font-extrabold text-white group-hover:text-emerald-300 transition">${lbl} Leaderboard</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${classGroupsMap[lbl].length} Submission${classGroupsMap[lbl].length === 1 ? '' : 's'}</div>
+              </div>
+              <span class="text-emerald-300 font-extrabold text-base">&rarr;</span>
+            </button>
+          `;
+        }).join('');
+        containerEl.innerHTML = '';
+        return;
+      }
+
+      pillsEl.className = "flex items-center justify-between gap-2 pb-1";
+      const safeLbOpened = selectedTeacherLbOpenedClass.replace(/'/g, "\\'");
+      pillsEl.innerHTML = `
+        <button type="button" onclick="backToTeacherLbClassCards()"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+          &larr; Back to Class Cards
+        </button>
+        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600/25 text-emerald-300 border border-emerald-400/50">${safeLbOpened}</span>
+      `;
+
+      const classRows = classGroupsMap[selectedTeacherLbOpenedClass];
+      const groupsByTest = new Map();
+      classRows.forEach(r => {
+        if (!groupsByTest.has(r.testId)) groupsByTest.set(r.testId, []);
+        groupsByTest.get(r.testId).push(r);
+      });
+
+      const orderedTestGroups = Array.from(groupsByTest.entries())
+        .map(([testId, rows]) => ({
+          testId,
+          createdAt: getTestCreatedTimestamp(testId, rows),
+          rows: rows.sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec)
+        }))
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      let desktopRowsHtml = '';
+      let mobileCardsHtml = '';
+
+      orderedTestGroups.forEach((group, gIdx) => {
+        const sample = group.rows[0];
+        const examBadge = gIdx === 0
+          ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 shrink-0">Latest Exam</span>`
+          : `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 shrink-0">Previous</span>`;
+
+        desktopRowsHtml += `
+          <tr class="bg-slate-950/85 border-y border-indigo-500/25">
+            <td colspan="6" class="py-2 px-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  ${examBadge}
+                  <span class="text-xs font-extrabold text-white">${sample.testTitle}</span>
+                  <span class="text-[11px] text-indigo-300">(${sample.subject})</span>
+                </div>
+                <span class="text-[10px] font-bold text-slate-400">${group.rows.length} Student${group.rows.length > 1 ? 's' : ''}</span>
+              </div>
+            </td>
+          </tr>
+        `;
+
+        mobileCardsHtml += `
+          <div class="px-3 py-2 bg-slate-950/90 border-y border-indigo-500/25 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${examBadge}
+                <span class="text-xs font-extrabold text-white truncate">${sample.testTitle}</span>
+              </div>
+              <div class="text-[10px] text-indigo-300 mt-0.5">${sample.subject}</div>
+            </div>
+            <span class="text-[10px] font-bold text-slate-400 shrink-0">${group.rows.length}</span>
+          </div>
+        `;
+
+        group.rows.forEach((r, idx) => {
+          desktopRowsHtml += `
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-2.5 px-3 font-extrabold text-amber-400">#${idx + 1}</td>
+              <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
+                <div class="flex items-center gap-2">
+                  ${getStudentAvatarHtml(r.studentLoginId, r.studentName, r.studentPhotoUrl)}
+                  <span>${r.studentName}</span>
+                </div>
+              </td>
+              <td class="py-2.5 px-3 font-bold text-emerald-300">${r.score}/${r.total}</td>
+              <td class="py-2.5 px-3 text-slate-200">${r.accuracy}%</td>
+              <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${r.timeFormatted}</td>
+              <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${r.submittedAt || '-'}</td>
+            </tr>
+          `;
+
+          mobileCardsHtml += `
+            <div class="px-3 py-2.5 flex items-center justify-between gap-2 border-b border-slate-800/60 last:border-b-0">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="text-xs font-extrabold text-amber-400 w-6 shrink-0">#${idx + 1}</span>
+                ${getStudentAvatarHtml(r.studentLoginId, r.studentName, r.studentPhotoUrl)}
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-white truncate">${r.studentName}</div>
+                  <div class="text-[10px] text-slate-400">${r.timeFormatted} &bull; ${r.accuracy}%</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-lg shrink-0">${r.score}/${r.total}</span>
+            </div>
+          `;
+        });
+      });
+
+      containerEl.innerHTML = `
+        <div class="rounded-2xl bg-slate-900/75 border border-slate-800 overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-gradient-to-r from-indigo-950/90 to-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+              <h4 class="text-xs sm:text-sm font-extrabold text-white tracking-wide truncate">${selectedTeacherLbOpenedClass} Leaderboard</h4>
+            </div>
+            <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
+              ${orderedTestGroups.length} Test${orderedTestGroups.length > 1 ? 's' : ''} • ${classRows.length}
+            </span>
+          </div>
+          <div class="sm:hidden">${mobileCardsHtml}</div>
+          <div class="hidden sm:block overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px] bg-slate-950/40">
+                  <th class="py-2 px-3">Rank</th>
+                  <th class="py-2 px-3">Student Name</th>
+                  <th class="py-2 px-3">Score</th>
+                  <th class="py-2 px-3">Accuracy</th>
+                  <th class="py-2 px-3">Time</th>
+                  <th class="py-2 px-3">Submitted At</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">${desktopRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
     };
 
-    window.setAdminStudentClassFilter = function(clsLabel) {
+window.setAdminStudentClassFilter = function(clsLabel) {
       selectedAdminStudentClassFilter = clsLabel;
       renderAllDashboards();
     };
@@ -4674,9 +5001,27 @@ Switch 1-Click to ${otherProj.label} now?`)) {
         }
 
         if (window.currentUser.role === 'teacher') {
-          if (!document.getElementById('teacherPanel-results').classList.contains('hidden') && teacherResultsActiveSection !== 'menu') {
-            openTeacherResultsSection('menu', true);
+          if (!document.getElementById('teacherPanel-students').classList.contains('hidden') && teacherStudentsActiveSection !== 'menu') {
+            openTeacherStudentsSection('menu', true);
             return;
+          }
+          if (!document.getElementById('teacherPanel-resources').classList.contains('hidden') && teacherResourcesActiveSection !== 'menu') {
+            openTeacherResourcesSection('menu', true);
+            return;
+          }
+          if (!document.getElementById('teacherPanel-results').classList.contains('hidden')) {
+            if (teacherResultsActiveSection === 'tests' && selectedTeacherTestsOpenedClass) {
+              backToTeacherTestsClassCards(true);
+              return;
+            }
+            if (teacherResultsActiveSection === 'leaderboard' && selectedTeacherLbOpenedClass) {
+              backToTeacherLbClassCards(true);
+              return;
+            }
+            if (teacherResultsActiveSection !== 'menu') {
+              openTeacherResultsSection('menu', true);
+              return;
+            }
           }
           if (!document.getElementById('teacherPanel-create').classList.contains('hidden')) {
             if (teacherHomeSubStep !== 'home') {
@@ -5675,13 +6020,52 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       }
     };
 
+    let teacherStudentsActiveSection = 'menu';
+    let teacherResourcesActiveSection = 'menu';
+
+    window.openTeacherStudentsSection = function(secName, skipHistory) {
+      teacherStudentsActiveSection = secName || 'menu';
+      const menuCards = document.getElementById('teacherStudentsMenuCards');
+      const addSec = document.getElementById('teacherStudentsSection-add');
+      const listSec = document.getElementById('teacherStudentsSection-list');
+
+      if (menuCards) menuCards.classList.toggle('hidden', teacherStudentsActiveSection !== 'menu');
+      if (addSec) addSec.classList.toggle('hidden', teacherStudentsActiveSection !== 'add');
+      if (listSec) listSec.classList.toggle('hidden', teacherStudentsActiveSection !== 'list');
+
+      if (!skipHistory && teacherStudentsActiveSection !== 'menu') {
+        pushNavState({ screen: 'teacher_students_sec', sec: teacherStudentsActiveSection });
+      }
+    };
+
+    window.openTeacherResourcesSection = function(secName, skipHistory) {
+      teacherResourcesActiveSection = secName || 'menu';
+      const menuCards = document.getElementById('teacherResourcesMenuCards');
+      const noticeSec = document.getElementById('teacherResourcesSection-notice');
+      const notesSec = document.getElementById('teacherResourcesSection-notes');
+
+      if (menuCards) menuCards.classList.toggle('hidden', teacherResourcesActiveSection !== 'menu');
+      if (noticeSec) noticeSec.classList.toggle('hidden', teacherResourcesActiveSection !== 'notice');
+      if (notesSec) notesSec.classList.toggle('hidden', teacherResourcesActiveSection !== 'notes');
+
+      if (!skipHistory && teacherResourcesActiveSection !== 'menu') {
+        pushNavState({ screen: 'teacher_resources_sec', sec: teacherResourcesActiveSection });
+      }
+    };
+
     window.switchTeacherTab = function(tab, skipHistory) {
       ['create', 'students', 'resources', 'results', 'doubts'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
       });
       if (tab === 'create') {
         setTeacherHomeSubStep('home', true);
+      } else if (tab === 'students') {
+        openTeacherStudentsSection('menu', true);
+      } else if (tab === 'resources') {
+        openTeacherResourcesSection('menu', true);
       } else if (tab === 'results') {
+        selectedTeacherTestsOpenedClass = null;
+        selectedTeacherLbOpenedClass = null;
         openTeacherResultsSection('menu', true);
       }
       renderRoleNavigationMenu(tab);
@@ -6314,14 +6698,24 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       renderAllDashboards();
     };
 
-    function formatTestPublishedDate(testObj) {
-      const rawTs = Number(testObj?.createdAt || testObj?.scheduledAt || 0);
-      if (!rawTs) return 'Recently';
-      return new Date(rawTs).toLocaleDateString('en-IN', {
+    function formatDateOnly(ts) {
+      if (!ts) return '';
+      return new Date(Number(ts)).toLocaleDateString('en-IN', {
         day: '2-digit',
         month: 'short',
         year: 'numeric'
       });
+    }
+
+    function formatTestPublishedDate(testObj) {
+      // For scheduled tests, student sees the scheduled date (when it becomes live for students),
+      // while the internal creation/draft timestamp stays hidden from students.
+      if (testObj && testObj.scheduledAt && Number(testObj.scheduledAt) > 0) {
+        return formatDateOnly(testObj.scheduledAt);
+      }
+      const rawTs = Number(testObj?.createdAt || 0);
+      if (!rawTs) return 'Recently';
+      return formatDateOnly(rawTs);
     }
 
     function buildStudentTestCardHtml(test, myAttempt) {
@@ -6329,7 +6723,9 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       const classTag = test.targetClass || 'All Classes';
       const isUpcoming = !myAttempt && isTestScheduledForFuture(test);
       const countdownStr = isUpcoming ? formatCountdownDiff(Number(test.scheduledAt) - Date.now()) : '';
+      const hasScheduledDate = Boolean(test.scheduledAt && Number(test.scheduledAt) > 0);
       const publishedDateStr = formatTestPublishedDate(test);
+      const completedDateStr = myAttempt ? formatDateOnly(myAttempt.submittedTimestamp) : '';
       const qCount = Array.isArray(test.questions) ? test.questions.length : 0;
 
       return `
@@ -6348,8 +6744,13 @@ Switch 1-Click to ${otherProj.label} now?`)) {
               <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span>Published: <strong class="text-white">${publishedDateStr}</strong></span>
+              <span>${hasScheduledDate ? 'Scheduled For' : 'Published'}: <strong class="text-white">${publishedDateStr}</strong></span>
             </div>
+            ${myAttempt && completedDateStr ? `
+              <div class="mt-1.5 text-[11px] text-emerald-300/90 font-medium">
+                Attempted on: <strong class="text-emerald-200">${completedDateStr}</strong>
+              </div>
+            ` : ''}
             ${isUpcoming ? `
               <div class="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-300 font-semibold">
                 Starts at: ${formatScheduledDateTime(test.scheduledAt)}
