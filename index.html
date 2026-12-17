@@ -918,6 +918,13 @@
           </div>
         </div>
 
+        <div id="teacherCreateBackBar" class="hidden glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2 border border-indigo-500/25">
+          <button type="button" onclick="setTeacherHomeSubStep('home')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+            &larr; Back to Cards
+          </button>
+          <span class="text-xs font-extrabold text-indigo-300" id="teacherActiveSubStepLabel">Build Subject Test</span>
+        </div>
+
         <div id="teacherCreateWorkspaceGrid" class="hidden grid lg:grid-cols-12 gap-6">
         <div id="teacherBuilderCol" class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h3 data-i18n="tBuildTitle" class="text-base font-bold text-white">Build Subject Test</h3>
@@ -1183,20 +1190,56 @@
         </div>
       </div>
 
-      <div id="teacherPanel-results" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+      <div id="teacherPanel-results" class="hidden space-y-5">
+        <div id="teacherResultsMenuCards" class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 border border-indigo-500/25">
           <div>
-            <h3 data-i18n="tMyPublishedTestsTitle" class="text-base font-bold text-white">My Published Subject Tests (Class-Wise)</h3>
-            <p class="text-[11px] text-slate-400">Separated by target class with latest tests on top &bull; Tap View to inspect questions</p>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Tests &amp; Rankings</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">Choose a Card</h3>
           </div>
-          <div id="teacherMyTestsClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <button type="button" onclick="openTeacherResultsSection('tests')"
+              class="nav-card-tile p-4 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-400/50 text-left flex items-center justify-between gap-3 transition">
+              <div>
+                <div class="text-sm font-extrabold text-white">My Published Subject Tests</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Class cards, subjects, edit, view &amp; schedule</div>
+              </div>
+              <span class="text-indigo-300 font-extrabold text-base">&rarr;</span>
+            </button>
+
+            <button type="button" onclick="openTeacherResultsSection('leaderboard')"
+              class="nav-card-tile p-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/50 text-left flex items-center justify-between gap-3 transition">
+              <div>
+                <div class="text-sm font-extrabold text-white">My Tests Live Leaderboard</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Class-wise student scores &amp; ranks</div>
+              </div>
+              <span class="text-emerald-300 font-extrabold text-base">&rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="teacherResultsSection-tests" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div>
+              <h3 data-i18n="tMyPublishedTestsTitle" class="text-base font-bold text-white">My Published Subject Tests (Class-Wise)</h3>
+              <p class="text-[11px] text-slate-400">Select a class card to view subjects &amp; tests</p>
+            </div>
+            <button type="button" onclick="openTeacherResultsSection('menu')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+              &larr; Back to Cards
+            </button>
+          </div>
+          <div id="teacherMyTestsClassPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
           <div id="teacherMyTestsGroupedContainer" class="space-y-4"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
-          <div>
-            <h3 data-i18n="tMyLeaderboardTitle" class="text-base font-bold text-white">My Tests Live Leaderboard (Class-Wise)</h3>
-            <p class="text-[11px] text-slate-400">Separate class rankings with latest exam on top</p>
+        <div id="teacherResultsSection-leaderboard" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div>
+              <h3 data-i18n="tMyLeaderboardTitle" class="text-base font-bold text-white">My Tests Live Leaderboard (Class-Wise)</h3>
+              <p class="text-[11px] text-slate-400">Separate class rankings with latest exam on top</p>
+            </div>
+            <button type="button" onclick="openTeacherResultsSection('menu')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+              &larr; Back to Cards
+            </button>
           </div>
           <div id="teacherLeaderboardClassPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
           <div id="teacherLeaderboardGroupedContainer" class="space-y-5"></div>
@@ -2081,24 +2124,32 @@
     window.setTeacherHomeSubStep = function(subStep, skipHistory) {
       teacherHomeSubStep = subStep;
       teacherCreateStep = subStep === 'preview' ? 'preview' : 'builder';
+      const stepHub = document.getElementById('teacherStepHub');
       const workspaceGrid = document.getElementById('teacherCreateWorkspaceGrid');
       const builderCol = document.getElementById('teacherBuilderCol');
       const previewCol = document.getElementById('teacherPreviewCol');
       const hubCardB = document.getElementById('tHubCard-builder');
       const hubCardP = document.getElementById('tHubCard-preview');
+      const backBar = document.getElementById('teacherCreateBackBar');
 
+      const insideSubView = (subStep === 'builder' || subStep === 'preview');
+      if (stepHub) {
+        stepHub.classList.toggle('hidden', insideSubView);
+      }
+      if (backBar) {
+        backBar.classList.toggle('hidden', !insideSubView);
+      }
+      const subLblEl = document.getElementById('teacherActiveSubStepLabel');
+      if (subLblEl) {
+        subLblEl.textContent = subStep === 'preview' ? 'Draft & Publish Preview' : 'Build Subject Test';
+      }
       if (workspaceGrid) {
-        workspaceGrid.classList.toggle('hidden', subStep === 'home');
+        workspaceGrid.classList.toggle('hidden', !insideSubView);
       }
 
-      if (builderCol && previewCol && subStep !== 'home') {
-        if (window.innerWidth < 1024) {
-          builderCol.classList.toggle('hidden', subStep !== 'builder');
-          previewCol.classList.toggle('hidden', subStep !== 'preview');
-        } else {
-          builderCol.classList.remove('hidden');
-          previewCol.classList.remove('hidden');
-        }
+      if (builderCol && previewCol && insideSubView) {
+        builderCol.classList.toggle('hidden', subStep !== 'builder');
+        previewCol.classList.toggle('hidden', subStep !== 'preview');
       }
 
       if (hubCardB) {
@@ -2113,14 +2164,11 @@
       }
 
       if (!skipHistory) {
-        if (subStep === 'builder' && builderCol) {
-          builderCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (subStep === 'builder') {
           const titleInp = document.getElementById('testTitleInput');
-          if (titleInp) setTimeout(() => titleInp.focus(), 200);
-        } else if (subStep === 'preview' && previewCol) {
-          previewCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (titleInp) setTimeout(() => titleInp.focus(), 120);
         }
-        if (subStep !== 'home') {
+        if (insideSubView) {
           pushNavState({ screen: 'teacher_substep', subStep });
         }
       }
@@ -4626,8 +4674,8 @@ Switch 1-Click to ${otherProj.label} now?`)) {
         }
 
         if (window.currentUser.role === 'teacher') {
-          if (teacherCreateStep === 'preview') {
-            setTeacherCreateStep('builder', true);
+          if (!document.getElementById('teacherPanel-results').classList.contains('hidden') && teacherResultsActiveSection !== 'menu') {
+            openTeacherResultsSection('menu', true);
             return;
           }
           if (!document.getElementById('teacherPanel-create').classList.contains('hidden')) {
@@ -5610,10 +5658,32 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       renderAllDashboards();
     };
 
+    let teacherResultsActiveSection = 'menu';
+
+    window.openTeacherResultsSection = function(secName, skipHistory) {
+      teacherResultsActiveSection = secName || 'menu';
+      const menuCards = document.getElementById('teacherResultsMenuCards');
+      const testsSec = document.getElementById('teacherResultsSection-tests');
+      const lbSec = document.getElementById('teacherResultsSection-leaderboard');
+
+      if (menuCards) menuCards.classList.toggle('hidden', teacherResultsActiveSection !== 'menu');
+      if (testsSec) testsSec.classList.toggle('hidden', teacherResultsActiveSection !== 'tests');
+      if (lbSec) lbSec.classList.toggle('hidden', teacherResultsActiveSection !== 'leaderboard');
+
+      if (!skipHistory && teacherResultsActiveSection !== 'menu') {
+        pushNavState({ screen: 'teacher_results_sec', sec: teacherResultsActiveSection });
+      }
+    };
+
     window.switchTeacherTab = function(tab, skipHistory) {
       ['create', 'students', 'resources', 'results', 'doubts'].forEach(t => {
         document.getElementById('teacherPanel-' + t).classList.toggle('hidden', t !== tab);
       });
+      if (tab === 'create') {
+        setTeacherHomeSubStep('home', true);
+      } else if (tab === 'results') {
+        openTeacherResultsSection('menu', true);
+      }
       renderRoleNavigationMenu(tab);
       if (tab === 'doubts') {
         renderTeacherDoubtsPanel();
