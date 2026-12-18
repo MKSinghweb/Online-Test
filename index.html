@@ -4969,6 +4969,27 @@ window.setAdminStudentClassFilter = function(clsLabel) {
     }
 
     let lastPushedNavKey = '';
+    let navPushDepth = 0;
+    const MAX_NAV_PUSH_DEPTH = 2;
+    let lastBackExitHintAt = 0;
+    let exitArmedUntil = 0;
+
+    function showQuickExitToast(msg) {
+      let toast = document.getElementById('quickExitToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'quickExitToast';
+        toast.className = 'fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-slate-900/95 text-amber-300 border border-amber-400/50 text-xs font-bold shadow-2xl pointer-events-none transition-opacity duration-200';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 1900);
+    }
+
     function pushNavState(stateObj) {
       if (isHandlingBack) return;
       try {
@@ -4978,7 +4999,12 @@ window.setAdminStudentClassFilter = function(clsLabel) {
           return;
         }
         lastPushedNavKey = key;
-        window.history.pushState(stateObj, "");
+        if (navPushDepth < MAX_NAV_PUSH_DEPTH) {
+          navPushDepth++;
+          window.history.pushState(stateObj, "");
+        } else {
+          window.history.replaceState(stateObj, "");
+        }
       } catch (e) {}
     }
 
@@ -5123,6 +5149,37 @@ window.setAdminStudentClassFilter = function(clsLabel) {
           return;
         }
       } finally {
+        navPushDepth = Math.max(0, navPushDepth - 1);
+        if (window.currentUser && !activeExam && document.getElementById('sideMenuDrawer').classList.contains('translate-x-full')) {
+          const onStudentHome = window.currentUser.role === 'student' && currentStudentTab === 'exams' && studentExamsNavStep === 'home';
+          const onTeacherHome = window.currentUser.role === 'teacher' && !document.getElementById('teacherPanel-create').classList.contains('hidden') && teacherHomeSubStep === 'home';
+          const onAdminHome = window.currentUser.role === 'admin' && !document.getElementById('adminPanel-teachers').classList.contains('hidden') && adminHomeSubStep === 'home';
+          if (onStudentHome || onTeacherHome || onAdminHome) {
+            const nowTs = Date.now();
+            if (nowTs < exitArmedUntil) {
+              // Second back within 2s: clean up any leftover sentinel states and let browser exit
+              try {
+                if (navPushDepth > 0) {
+                  const steps = navPushDepth;
+                  navPushDepth = 0;
+                  window.history.go(-steps);
+                }
+              } catch (e) {}
+            } else {
+              exitArmedUntil = nowTs + 2200;
+              if (nowTs - lastBackExitHintAt > 1200) {
+                lastBackExitHintAt = nowTs;
+                showQuickExitToast("Ek baar aur Back dabayein app se bahar nikalne ke liye");
+              }
+              try {
+                window.history.pushState({ screen: 'exit_guard' }, "");
+                navPushDepth = 1;
+              } catch (e) {}
+            }
+          }
+        }
+        isHandlingBack = false;
+      }
         isHandlingBack = false;
       }
     });
@@ -7051,8 +7108,9 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
       const classMatchedTests = testsList.filter(t => doesItemMatchStudentClass(t, u));
 
-      // Group tests by Subject for Step 2 (Subject Cards)
+      // Group tests by Subject for Step 2 (Subject Cards) + merge archived attempts (0 extra reads)
       const subjectStatsMap = {};
+      const activeTestIdsForStudent = new Set(classMatchedTests.map(t => t.id));
       classMatchedTests.forEach(test => {
         const subj = test.subject || 'General';
         if (!subjectStatsMap[subj]) {
@@ -7067,6 +7125,21 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         if (myAttempt) entry.done++;
         else if (isTestScheduledForFuture(test)) entry.upcoming++;
         else entry.live++;
+      });
+
+      const myArchivedAttempts = resultsList.filter(r =>
+        r.studentLoginId === u.loginId && !activeTestIdsForStudent.has(r.testId)
+      );
+      myArchivedAttempts.forEach(att => {
+        const subj = att.subject || 'General';
+        if (!subjectStatsMap[subj]) {
+          subjectStatsMap[subj] = { subject: subj, total: 0, live: 0, upcoming: 0, done: 0, latestTs: 0 };
+        }
+        const entry = subjectStatsMap[subj];
+        entry.total++;
+        entry.done++;
+        const ts = Number(att.submittedTimestamp) || 0;
+        if (ts > entry.latestTs) entry.latestTs = ts;
       });
 
       const subjectEntries = Object.values(subjectStatsMap).sort((a, b) => b.latestTs - a.latestTs);
@@ -7157,11 +7230,28 @@ window.setAdminStudentClassFilter = function(clsLabel) {
           else liveList.push({ test, myAttempt: null });
         });
 
+        const subjArchivedAttempts = myArchivedAttempts.filter(att => (att.subject || 'General') === activeSubj);
+        subjArchivedAttempts.forEach(att => {
+          const syntheticTest = {
+            id: att.testId,
+            title: att.testTitle || 'Completed Test',
+            subject: att.subject || 'General',
+            targetClass: att.studentClass || u.studentClass || 'All Classes',
+            teacherName: att.teacherName || 'Teacher',
+            duration: 0,
+            questions: att.reviewItems || [],
+            createdAt: att.submittedTimestamp || 0,
+            scheduledAt: null
+          };
+          doneList.push({ test: syntheticTest, myAttempt: att });
+        });
+
         liveList.sort((a, b) => getEffectiveTestLiveTimestamp(b.test) - getEffectiveTestLiveTimestamp(a.test));
         upcomingList.sort((a, b) => Number(a.test.scheduledAt) - Number(b.test.scheduledAt));
         doneList.sort((a, b) => (Number(b.myAttempt.submittedTimestamp) || 0) - (Number(a.myAttempt.submittedTimestamp) || 0));
 
-        document.getElementById('subjectTotalTestsPill').textContent = `${subjTests.length} Test${subjTests.length === 1 ? '' : 's'}`;
+        const totalSubjCount = subjTests.length + subjArchivedAttempts.length;
+        document.getElementById('subjectTotalTestsPill').textContent = `${totalSubjCount} Test${totalSubjCount === 1 ? '' : 's'}`;
         document.getElementById('stuCardCountAvail').textContent = liveList.length;
         document.getElementById('stuCardCountUpcoming').textContent = upcomingList.length;
         document.getElementById('stuCardCountCompleted').textContent = doneList.length;
@@ -7521,7 +7611,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       if (!sub) return;
       const test = testsList.find(t => t.id === testId);
 
-      let reviewItems = sub.reviewItems || [];
+      let reviewItems = Array.isArray(sub.reviewItems) ? sub.reviewItems : [];
       if (reviewItems.length === 0 && test && test.questions) {
         reviewItems = test.questions.map((qItem) => ({
           q: qItem.q,
