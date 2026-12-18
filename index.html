@@ -4889,13 +4889,11 @@ window.setAdminStudentClassFilter = function(clsLabel) {
           { id: 'notes', label: t.notesMenu, icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', action: `switchStudentTab('notes')` },
           { id: 'notices', label: t.noticesMenu, badge: unreadNoticesCount, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', action: `switchStudentTab('notices')` },
           { id: 'doubts', label: t.doubtsMenu, badge: unreadRepliesCount, icon: 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', action: `switchStudentTab('doubts')` },
-          { id: 'leaderboard', label: t.leaderboardMenu, icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', action: `switchStudentTab('leaderboard')` }
         ];
         bottomItems = [
           { id: 'exams', label: t.bottomTests, icon: menuItems[0].icon, action: `switchStudentTab('exams')` },
           { id: 'myresults', label: t.bottomResults, icon: menuItems[1].icon, action: `switchStudentTab('myresults')` },
           { id: 'notes', label: t.bottomNotes, icon: menuItems[2].icon, action: `switchStudentTab('notes')` },
-          { id: 'leaderboard', label: t.bottomLeaderboard, icon: menuItems[5].icon, action: `switchStudentTab('leaderboard')` },
           { id: 'menu', label: t.bottomMenu, icon: 'M4 6h16M4 12h16M4 18h16', action: `openSideMenu()` }
         ];
       } else if (u.role === 'teacher') {
@@ -5366,16 +5364,18 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
     window.refreshPortalData = async function(showToast = false, forceRefresh = false) {
       const now = Date.now();
-      if (forceRefresh && showToast && now - lastManualSyncAt < SYNC_COOLDOWN_MS) {
-        const remSec = Math.ceil((SYNC_COOLDOWN_MS - (now - lastManualSyncAt)) / 1000);
+      const isStudentSession = Boolean(window.currentUser && window.currentUser.role === 'student' && !isMasterAdminSession);
+      const effectiveCooldownMs = isStudentSession ? (5 * 60 * 1000) : SYNC_COOLDOWN_MS;
+      if (forceRefresh && showToast && now - lastManualSyncAt < effectiveCooldownMs) {
+        const remSec = Math.ceil((effectiveCooldownMs - (now - lastManualSyncAt)) / 1000);
         const lbl = document.getElementById('syncStatusLabel');
-        if (lbl) lbl.textContent = `Wait ${remSec}s`;
+        if (lbl) lbl.textContent = remSec >= 60 ? `Wait ${Math.ceil(remSec / 60)}m` : `Wait ${remSec}s`;
         renderAllDashboards();
         setTimeout(() => {
           if (document.getElementById('syncStatusLabel')) {
             document.getElementById('syncStatusLabel').textContent = "Sync Now";
           }
-        }, 1200);
+        }, 1400);
         return;
       }
 
@@ -5385,7 +5385,8 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
       await fetchAccountsAndConfig(forceRefresh);
       await fetchNonRealtimeCollections(forceRefresh);
-      if (forceRefresh && window.currentUser) {
+      // For students, skip fetching 300 leaderboard docs on Sync Now to save reads
+      if (forceRefresh && window.currentUser && !isStudentSession) {
         await startLimitedResultsListener(true);
       }
       renderAllDashboards();
@@ -5577,12 +5578,14 @@ window.setAdminStudentClassFilter = function(clsLabel) {
             return;
           }
         } else if (selectedRole === 'student') {
+          const cleanMob = (val) => String(val || '').replace(/\D/g, '').slice(-10);
           const matchStudent = (list) => list.find(s => {
             const dbId = String(s.loginId || '').trim().toLowerCase();
             const dbPass = String(s.password || '').trim();
-            const dbMob = String(s.mobile || '').trim();
+            const dbMob = cleanMob(s.mobile);
             const inputId = idVal.toLowerCase();
-            const idOk = (dbId === inputId) || (dbMob && dbMob === idVal);
+            const inputMob = cleanMob(idVal);
+            const idOk = (dbId === inputId) || (inputMob.length === 10 && dbMob && dbMob === inputMob);
             const passOk = (dbPass === passVal) || (dbPass.toLowerCase() === passVal.toLowerCase());
             return idOk && passOk;
           });
@@ -7403,7 +7406,9 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         renderStudentDoubtsView();
         if (!skipHistory) pushNavState({ screen: 'student_tab', tab });
       } else if (tab === 'leaderboard') {
-        startLimitedResultsListener();
+        if (window.preferredLeaderboardTestId) {
+          await fetchResultsForSingleTest(window.preferredLeaderboardTestId);
+        }
         const filterSel = document.getElementById('leaderboardTestFilter');
         if (filterSel && window.preferredLeaderboardTestId && Array.from(filterSel.options).some(o => o.value === window.preferredLeaderboardTestId)) {
           filterSel.value = window.preferredLeaderboardTestId;
@@ -8515,15 +8520,30 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
     window.preferredLeaderboardTestId = null;
 
+    const fetchedSingleTestLbIds = new Set();
+    async function fetchResultsForSingleTest(testId, forceFetch = false) {
+      if (!testId) return;
+      if (fetchedSingleTestLbIds.has(testId) && !forceFetch) return;
+      try {
+        await ensureAuthReady();
+        const qOne = query(collection(db, "portal_results"), where("testId", "==", testId));
+        const oneDocs = await safeGetDocs(qOne);
+        fetchedSingleTestLbIds.add(testId);
+        if (oneDocs.length > 0) {
+          resultsList = mergeResultsPreservingStudentAttempts([...resultsList, ...oneDocs]);
+        }
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    }
+
     window.openLeaderboardForSubmittedTest = async function() {
       const targetId = lastSubmissionData?.testId || null;
       window.preferredLeaderboardTestId = targetId;
-      await switchStudentTab('leaderboard');
-      const filterSel = document.getElementById('leaderboardTestFilter');
-      if (filterSel && targetId && Array.from(filterSel.options).some(o => o.value === targetId)) {
-        filterSel.value = targetId;
-        renderStudentLeaderboard();
+      if (targetId) {
+        await fetchResultsForSingleTest(targetId, true);
       }
+      switchStudentTab('leaderboard');
     };
 
     window.renderStudentLeaderboard = function() {
