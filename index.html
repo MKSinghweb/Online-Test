@@ -5546,10 +5546,11 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         }
 
         if (selectedRole === 'teacher') {
-          let found = teachersList.find(t =>
+          const matchTeacher = (list) => list.find(t =>
             String(t.loginId || '').trim().toLowerCase() === idVal.toLowerCase() &&
-            String(t.password || '').trim() === passVal
+            (String(t.password || '').trim() === passVal || String(t.password || '').trim().toLowerCase() === passVal.toLowerCase())
           );
+          let found = matchTeacher(teachersList);
           if (!found) {
             await fetchAccountsAndConfig(true);
             found = teachersList.find(t =>
@@ -5576,12 +5577,27 @@ window.setAdminStudentClassFilter = function(clsLabel) {
             return;
           }
         } else if (selectedRole === 'student') {
-          let found = studentsList.find(s =>
-            String(s.loginId || '').trim().toLowerCase() === idVal.toLowerCase() &&
-            String(s.password || '').trim() === passVal
-          );
+          const matchStudent = (list) => list.find(s => {
+            const dbId = String(s.loginId || '').trim().toLowerCase();
+            const dbPass = String(s.password || '').trim();
+            const dbMob = String(s.mobile || '').trim();
+            const inputId = idVal.toLowerCase();
+            const idOk = (dbId === inputId) || (dbMob && dbMob === idVal);
+            const passOk = (dbPass === passVal) || (dbPass.toLowerCase() === passVal.toLowerCase());
+            return idOk && passOk;
+          });
+
+          let found = matchStudent(studentsList);
           if (!found) {
-            // Re-fetch students collection directly when not matched in current list/cache
+            // 1. Direct lightweight query by loginId / mobile first
+            try {
+              const qById = query(collection(db, "portal_students"), where("loginId", "==", idVal));
+              const idDocs = await safeGetDocs(qById);
+              found = matchStudent(idDocs);
+            } catch (e1) { handleFirestoreError(e1); }
+          }
+          if (!found) {
+            // 2. Re-fetch students collection directly when not matched in current list/cache
             try {
               const freshStudents = await safeGetDocs(collection(db, "portal_students"));
               if (freshStudents.length > 0) {
@@ -5591,10 +5607,19 @@ window.setAdminStudentClassFilter = function(clsLabel) {
             } catch (stuFetchErr) {
               handleFirestoreError(stuFetchErr);
             }
-            found = studentsList.find(s =>
-              String(s.loginId || '').trim().toLowerCase() === idVal.toLowerCase() &&
-              String(s.password || '').trim() === passVal
+            found = matchStudent(studentsList);
+          }
+          if (!found) {
+            // Provide a helpful message instead of generic error
+            const idExistsOnly = studentsList.find(s =>
+              String(s.loginId || '').trim().toLowerCase() === idVal.toLowerCase() ||
+              String(s.mobile || '').trim() === idVal
             );
+            if (idExistsOnly) {
+              errBox.textContent = "Login ID mil gayi hai, lekin Password galat hai. Kripya sahi Password dalein ya Admin/Teacher se check karein.";
+              errBox.classList.remove('hidden');
+              return;
+            }
           }
           if (found) {
             isMasterAdminSession = false;
