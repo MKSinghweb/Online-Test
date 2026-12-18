@@ -5120,20 +5120,23 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       }
     }
 
-    function startLimitedResultsListener() {
-      if (resultsListenerStarted) return;
+    async function startLimitedResultsListener(forceFetch = false) {
+      if (resultsListenerStarted && !forceFetch) return;
+      if (!window.currentUser) return;
       resultsListenerStarted = true;
-      onSnapshot(
-        query(collection(db, "portal_results"), orderBy("submittedTimestamp", "desc"), limit(120)),
-        (snap) => {
-          const freshRows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          resultsList = mergeResultsPreservingStudentAttempts(freshRows);
-          renderAllDashboards();
-        },
-        (err) => {
-          handleFirestoreError(err);
-        }
-      );
+      try {
+        await ensureAuthReady();
+        const qRes = query(
+          collection(db, "portal_results"),
+          orderBy("submittedTimestamp", "desc"),
+          limit(60)
+        );
+        const freshRows = await safeGetDocs(qRes);
+        resultsList = mergeResultsPreservingStudentAttempts(freshRows);
+        renderAllDashboards();
+      } catch (err) {
+        handleFirestoreError(err);
+      }
     }
 
     const PORTAL_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
@@ -5307,6 +5310,9 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
       await fetchAccountsAndConfig(forceRefresh);
       await fetchNonRealtimeCollections(forceRefresh);
+      if (forceRefresh && window.currentUser) {
+        await startLimitedResultsListener(true);
+      }
       renderAllDashboards();
       if (showToast) {
         const lbl = document.getElementById('syncStatusLabel');
@@ -5323,7 +5329,6 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       applyLanguageUI();
       try {
         await ensureAuthReady();
-        startLimitedResultsListener();
 
         const savedSess = readValidSavedSession();
         if (savedSess) {
@@ -5575,10 +5580,12 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
       if (window.currentUser.role === 'admin') {
         switchMasterPreviewRole('admin');
+        startLimitedResultsListener();
       } else if (window.currentUser.role === 'teacher') {
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('teacherView').classList.remove('hidden');
         switchTeacherTab('create', true);
+        startLimitedResultsListener();
       } else {
         document.getElementById('headerUserName').textContent = window.currentUser.name;
         document.getElementById('studentView').classList.remove('hidden');
@@ -7201,6 +7208,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         renderStudentDoubtsView();
         if (!skipHistory) pushNavState({ screen: 'student_tab', tab });
       } else if (tab === 'leaderboard') {
+        startLimitedResultsListener();
         const filterSel = document.getElementById('leaderboardTestFilter');
         if (filterSel && window.preferredLeaderboardTestId && Array.from(filterSel.options).some(o => o.value === window.preferredLeaderboardTestId)) {
           filterSel.value = window.preferredLeaderboardTestId;
