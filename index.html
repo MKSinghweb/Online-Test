@@ -1332,7 +1332,7 @@
           <h3 class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
           <form onsubmit="publishNoticeItem(event, 'Master Admin')" class="space-y-3">
             <input type="text" id="adminNoticeTitle" required placeholder="Notice Title (e.g. Sunday Mega Test Schedule)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-3 gap-2">
               <select id="adminNoticeClass" class="px-3 py-2 rounded-xl input-dark text-xs">
                 <option value="All Classes">All Classes</option>
                 <option value="Class 10">Class 10</option>
@@ -1350,6 +1350,7 @@
                 <option value="Important Notice">Important Notice</option>
                 <option value="Holiday / Timing">Holiday / Timing</option>
               </select>
+              <input type="text" id="adminNoticePeriod" placeholder="Valid till (e.g. 25 Dec)" class="px-3 py-2 rounded-xl input-dark text-xs" />
             </div>
             <textarea id="adminNoticeBody" rows="3" required placeholder="Write full notice details..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
             <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">Publish Notice</button>
@@ -1844,6 +1845,20 @@
               </div>
               <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
+
+            <button type="button" onclick="openTeacherResourcesSection('board')"
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">All Notice Board</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">View all teachers' notices, reactions &amp; comments</div>
+                </div>
+              </div>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
+            </button>
           </div>
         </div>
 
@@ -1862,7 +1877,7 @@
               <h3 data-i18n="tPostNoticeTitle" class="text-base font-bold text-white">Post Notice / Upcoming Test</h3>
               <form onsubmit="publishNoticeItem(event, currentUser.name)" class="space-y-3">
                 <input type="text" id="teacherNoticeTitle" required placeholder="Notice Title (e.g. Tomorrow Science Test)" class="w-full px-3 py-2 rounded-xl input-dark text-xs" />
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-3 gap-2">
                   <select id="teacherNoticeClass" class="px-3 py-2 rounded-xl input-dark text-xs font-bold text-amber-300">
                     <option value="">-- Select Class --</option>
                     <option value="Class 10">Class 10</option>
@@ -1881,6 +1896,7 @@
                     <option value="Important Notice">Important Notice</option>
                     <option value="Homework / Info">Homework / Info</option>
                   </select>
+                  <input type="text" id="teacherNoticePeriod" placeholder="Valid till (e.g. 25 Dec)" class="px-3 py-2 rounded-xl input-dark text-xs" />
                 </div>
                 <textarea id="teacherNoticeBody" rows="3" required placeholder="Write announcement details..." class="w-full px-3 py-2 rounded-xl input-dark text-xs"></textarea>
                 <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold text-white">Post Notice to Students</button>
@@ -1968,6 +1984,24 @@
               </div>
               <div id="teacherNotesList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- Inside All Notice Board Card: View all notices across teachers + reactions & comments -->
+        <div id="teacherResourcesSection-board" class="hidden space-y-5 min-w-0">
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2 border border-amber-500/30">
+            <button type="button" onclick="openTeacherResourcesSection('menu')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+              &larr; Back to Cards
+            </button>
+            <span class="text-xs font-extrabold text-amber-300">Coaching Notice Board</span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">Notice Board &amp; Teacher Announcements</h3>
+              <p class="text-xs text-slate-400">View notices posted by you and fellow teachers, react, or reply to student comments.</p>
+            </div>
+            <div id="teacherAllNoticesGrid" class="space-y-4"></div>
           </div>
         </div>
       </div>
@@ -6628,11 +6662,12 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
     window.publishNoticeItem = async function(e, authorName) {
       e.preventDefault();
-      const isAdmin = authorName === 'Master Admin';
-      const prefix = isAdmin ? 'adminNotice' : 'teacherNotice';
+      const isAdmin = authorName === 'Master Admin' || isMasterAdminSession;
+      const prefix = (authorName === 'Master Admin') ? 'adminNotice' : 'teacherNotice';
       const title = document.getElementById(prefix + 'Title').value.trim();
       const targetClass = document.getElementById(prefix + 'Class').value;
       const tag = document.getElementById(prefix + 'Tag').value;
+      const noticePeriod = (document.getElementById(prefix + 'Period')?.value || '').trim();
       const body = document.getElementById(prefix + 'Body').value.trim();
       if (!title || !body) return;
       if (!targetClass) {
@@ -6640,14 +6675,20 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         return;
       }
 
+      const publicAuthorName = isAdmin ? 'Lakshya Coaching' : (window.currentUser?.name || authorName);
+      const publicAuthorId = isAdmin ? 'lakshya_official' : (window.currentUser?.id || '');
+
       const payload = {
         title,
         targetClass,
         tag,
+        noticePeriod,
         body,
-        authorName,
-        authorId: isAdmin ? 'admin' : window.currentUser.id,
+        authorName: publicAuthorName,
+        authorId: publicAuthorId,
         readReceipts: [],
+        reactions: { like: [], love: [], clap: [] },
+        comments: [],
         createdAt: Date.now(),
         dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
       };
@@ -7130,10 +7171,16 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       const menuCards = document.getElementById('teacherResourcesMenuCards');
       const noticeSec = document.getElementById('teacherResourcesSection-notice');
       const notesSec = document.getElementById('teacherResourcesSection-notes');
+      const boardSec = document.getElementById('teacherResourcesSection-board');
 
       if (menuCards) menuCards.classList.toggle('hidden', teacherResourcesActiveSection !== 'menu');
       if (noticeSec) noticeSec.classList.toggle('hidden', teacherResourcesActiveSection !== 'notice');
       if (notesSec) notesSec.classList.toggle('hidden', teacherResourcesActiveSection !== 'notes');
+      if (boardSec) boardSec.classList.toggle('hidden', teacherResourcesActiveSection !== 'board');
+
+      if (teacherResourcesActiveSection === 'board') {
+        renderTeacherAllNoticesBoard();
+      }
 
       if (!skipHistory && teacherResourcesActiveSection !== 'menu') {
         pushNavState({ screen: 'teacher_resources_sec', sec: teacherResourcesActiveSection });
@@ -8232,6 +8279,263 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       `).join('');
     };
 
+    const openNoticeCommentBoxes = new Set();
+
+    function getNoticeActorKey() {
+      if (!window.currentUser || isMasterAdminSession || window.currentUser.role === 'admin') return null;
+      const rolePrefix = window.currentUser.role === 'teacher' ? 'T' : 'S';
+      const uid = window.currentUser.loginId || window.currentUser.id || '';
+      return uid ? `${rolePrefix}:${uid}` : null;
+    }
+
+    function normalizeNoticeReactions(n) {
+      const raw = (n && typeof n.reactions === 'object' && n.reactions) ? n.reactions : {};
+      return {
+        like: Array.isArray(raw.like) ? raw.like : [],
+        love: Array.isArray(raw.love) ? raw.love : [],
+        clap: Array.isArray(raw.clap) ? raw.clap : []
+      };
+    }
+
+    function buildInteractiveNoticeCardHtml(n, isUnread, viewerRole) {
+      const rawAuthor = String(n.authorName || 'Teacher');
+      const displayAuthor = rawAuthor.toLowerCase().includes('master admin') ? 'Lakshya Coaching' : rawAuthor;
+      const authorDisplay = escapeHtml(displayAuthor);
+      const teacherDpHtml = getTeacherAvatarHtml(n.authorId, displayAuthor, 'w-10 h-10 text-sm');
+      const reactions = normalizeNoticeReactions(n);
+      const actorKey = getNoticeActorKey();
+      const isStealthAdmin = Boolean(isMasterAdminSession || viewerRole === 'admin');
+      const comments = Array.isArray(n.comments) ? n.comments : [];
+      const isCommentsOpen = openNoticeCommentBoxes.has(n.id) || comments.length > 0;
+      const periodStr = (n.noticePeriod || '').trim();
+
+      const reactionDefs = [
+        { key: 'like', emoji: '👍', label: 'Like' },
+        { key: 'love', emoji: '❤️', label: 'Love' },
+        { key: 'clap', emoji: '👏', label: 'Clap' }
+      ];
+
+      const reactionsHtml = reactionDefs.map(r => {
+        const list = reactions[r.key] || [];
+        const active = actorKey ? list.includes(actorKey) : false;
+        const clickAttr = isStealthAdmin
+          ? `onclick="alert('Stealth Admin Mode: Reactions are disabled so Master Admin remains invisible.')"`
+          : `onclick="toggleNoticeReaction('${n.id}', '${r.key}')"`;
+        return `
+          <button type="button" ${clickAttr}
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 ${active
+              ? 'bg-amber-400/25 border-amber-400 text-amber-200 shadow-sm'
+              : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-amber-500/40 hover:text-white'}">
+            <span class="text-sm leading-none">${r.emoji}</span>
+            <span>${list.length}</span>
+          </button>
+        `;
+      }).join('');
+
+      const commentsListHtml = comments.length === 0
+        ? `<div class="text-[11px] text-slate-400 py-1">No comments yet. Be the first to comment!</div>`
+        : comments.map((c, cIdx) => {
+            const cNameRaw = String(c.authorName || 'Student');
+            const cName = cNameRaw.toLowerCase().includes('master admin') ? 'Lakshya Coaching' : cNameRaw;
+            const isTeacherComment = c.authorRole === 'teacher';
+            const badgeHtml = isTeacherComment
+              ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">Teacher</span>`
+              : (c.authorClass ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300">${escapeHtml(getStandardClassLabel(c.authorClass))}</span>` : '');
+            const canDeleteComment = isStealthAdmin || (actorKey && c.actorKey === actorKey) || (viewerRole === 'teacher' && n.authorId === window.currentUser?.id);
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-950/75 border ${isTeacherComment ? 'border-amber-500/30' : 'border-slate-800/90'} space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <span class="text-xs font-extrabold ${isTeacherComment ? 'text-amber-300' : 'text-white'} truncate">${escapeHtml(cName)}</span>
+                    ${badgeHtml}
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[10px] text-slate-400">${escapeHtml(c.timeStr || '')}</span>
+                    ${canDeleteComment ? `<button type="button" onclick="deleteNoticeComment('${n.id}', ${cIdx})" class="text-[10px] text-rose-400 hover:text-rose-300 font-bold">Del</button>` : ''}
+                  </div>
+                </div>
+                <p class="text-xs sm:text-[13px] text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(c.text || '')}</p>
+              </div>
+            `;
+          }).join('');
+
+      const commentComposerHtml = isStealthAdmin
+        ? `<div class="text-[11px] text-amber-300/80 italic">Stealth Admin Mode: Master Admin identity is hidden from public comments.</div>`
+        : `
+          <form onsubmit="submitNoticeComment(event, '${n.id}')" class="flex items-center gap-2 pt-1">
+            <input type="text" id="noticeCommentInput_${n.id}" maxlength="350" required
+              placeholder="${viewerRole === 'teacher' ? 'Write a teacher reply or note...' : 'Write a comment or question...'}"
+              class="flex-1 px-3 py-2 rounded-xl input-dark text-xs" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-extrabold shrink-0">
+              Post
+            </button>
+          </form>
+        `;
+
+      return `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border ${isUnread ? 'border-amber-400/75 shadow-lg shadow-amber-500/15' : 'border-amber-500/30'} space-y-3.5 relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-amber-500/15">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${isUnread ? `<span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 shadow-sm">New</span>` : ''}
+              <span class="text-[11px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">${escapeHtml(n.tag || 'Notice')}</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">${escapeHtml(n.targetClass || 'All Classes')}</span>
+              ${periodStr ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Valid Till: ${escapeHtml(periodStr)}</span>` : ''}
+            </div>
+            <span class="text-xs font-semibold text-amber-200/85">${escapeHtml(n.dateStr || '')}</span>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-base sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(n.title)}</h4>
+            <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>
+          </div>
+
+          <div class="pt-3 border-t border-amber-500/15 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${teacherDpHtml}
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Posted By</div>
+                <div class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${authorDisplay}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25 shrink-0">Official Notice</span>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${reactionsHtml}
+            </div>
+            <button type="button" onclick="toggleNoticeCommentDrawer('${n.id}')"
+              class="px-3 py-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-indigo-300 flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+              <span>Comments (${comments.length})</span>
+            </button>
+          </div>
+
+          <div id="noticeCommentsSection_${n.id}" class="${isCommentsOpen ? '' : 'hidden'} pt-2.5 border-t border-slate-800/70 space-y-2.5">
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              ${commentsListHtml}
+            </div>
+            ${commentComposerHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleNoticeCommentDrawer = function(noticeId) {
+      if (openNoticeCommentBoxes.has(noticeId)) {
+        openNoticeCommentBoxes.delete(noticeId);
+      } else {
+        openNoticeCommentBoxes.add(noticeId);
+      }
+      const sec = document.getElementById(`noticeCommentsSection_${noticeId}`);
+      if (sec) sec.classList.toggle('hidden', !openNoticeCommentBoxes.has(noticeId));
+    };
+
+    window.toggleNoticeReaction = async function(noticeId, reactionKey) {
+      if (!window.currentUser || isMasterAdminSession || window.currentUser.role === 'admin') return;
+      const actorKey = getNoticeActorKey();
+      if (!actorKey) return;
+
+      const notice = noticesList.find(n => n.id === noticeId);
+      if (!notice) return;
+
+      const reactions = normalizeNoticeReactions(notice);
+      const list = [...(reactions[reactionKey] || [])];
+      const idx = list.indexOf(actorKey);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        list.push(actorKey);
+      }
+      reactions[reactionKey] = list;
+      notice.reactions = reactions;
+
+      savePortalCache(NON_REALTIME_CACHE_KEY, { testsList, notesList, noticesList, doubtsList, auditLogsList });
+      if (window.currentUser.role === 'student') renderStudentNoticesView(false);
+      else if (window.currentUser.role === 'teacher') renderTeacherAllNoticesBoard();
+
+      try {
+        await updateDoc(doc(db, "portal_notices", noticeId), { reactions });
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    };
+
+    window.submitNoticeComment = async function(e, noticeId) {
+      e.preventDefault();
+      if (!window.currentUser || isMasterAdminSession || window.currentUser.role === 'admin') return;
+      const actorKey = getNoticeActorKey();
+      if (!actorKey) return;
+
+      const inputEl = document.getElementById(`noticeCommentInput_${noticeId}`);
+      if (!inputEl) return;
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      const notice = noticesList.find(n => n.id === noticeId);
+      if (!notice) return;
+
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) +
+        ' • ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+      const newComment = {
+        actorKey,
+        authorName: window.currentUser.name || (window.currentUser.role === 'teacher' ? 'Teacher' : 'Student'),
+        authorRole: window.currentUser.role,
+        authorClass: window.currentUser.role === 'student' ? (window.currentUser.studentClass || '') : '',
+        text,
+        createdAt: Date.now(),
+        timeStr
+      };
+
+      const updatedComments = [...(Array.isArray(notice.comments) ? notice.comments : []), newComment];
+      notice.comments = updatedComments;
+      openNoticeCommentBoxes.add(noticeId);
+      inputEl.value = '';
+
+      savePortalCache(NON_REALTIME_CACHE_KEY, { testsList, notesList, noticesList, doubtsList, auditLogsList });
+      if (window.currentUser.role === 'student') renderStudentNoticesView(false);
+      else if (window.currentUser.role === 'teacher') renderTeacherAllNoticesBoard();
+
+      try {
+        await updateDoc(doc(db, "portal_notices", noticeId), { comments: updatedComments });
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    };
+
+    window.deleteNoticeComment = async function(noticeId, commentIdx) {
+      if (!confirm("Delete this comment?")) return;
+      const notice = noticesList.find(n => n.id === noticeId);
+      if (!notice || !Array.isArray(notice.comments)) return;
+
+      const updatedComments = notice.comments.filter((_, i) => i !== commentIdx);
+      notice.comments = updatedComments;
+      savePortalCache(NON_REALTIME_CACHE_KEY, { testsList, notesList, noticesList, doubtsList, auditLogsList });
+
+      if (window.currentUser?.role === 'student') renderStudentNoticesView(false);
+      else if (window.currentUser?.role === 'teacher') renderTeacherAllNoticesBoard();
+
+      try {
+        await updateDoc(doc(db, "portal_notices", noticeId), { comments: updatedComments });
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    };
+
+    window.renderTeacherAllNoticesBoard = function() {
+      const grid = document.getElementById('teacherAllNoticesGrid');
+      if (!grid) return;
+      if (noticesList.length === 0) {
+        grid.innerHTML = `<div class="p-8 text-center text-sm text-slate-400 border border-dashed border-amber-500/30 rounded-2xl">No notices posted on the notice board yet.</div>`;
+        return;
+      }
+      grid.innerHTML = noticesList.map(n => buildInteractiveNoticeCardHtml(n, false, 'teacher')).join('');
+    };
+
     window.renderStudentNoticesView = function(markReadNow = false) {
       if (!window.currentUser || window.currentUser.role !== 'student') return;
       const u = window.currentUser;
@@ -8244,41 +8548,12 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       } else {
         grid.className = "space-y-4";
         grid.innerHTML = matchedNotices.map(n => {
-          const isUnread = !seenBeforeSet.has(n.id);
-          const authorDisplay = escapeHtml(n.authorName || 'Teacher');
-          const teacherDpHtml = getTeacherAvatarHtml(n.authorId, n.authorName, 'w-10 h-10 text-sm');
-          return `
-            <div class="glass-card rounded-2xl p-4 sm:p-5 border ${isUnread ? 'border-amber-400/75 shadow-lg shadow-amber-500/15' : 'border-amber-500/30'} space-y-3.5 relative overflow-hidden">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-amber-500/15">
-                <div class="flex items-center gap-2 flex-wrap">
-                  ${isUnread ? `<span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 shadow-sm">New</span>` : ''}
-                  <span class="text-[11px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">${escapeHtml(n.tag || 'Notice')}</span>
-                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">${escapeHtml(n.targetClass || 'All Classes')}</span>
-                </div>
-                <span class="text-xs font-semibold text-amber-200/85">${escapeHtml(n.dateStr || '')}</span>
-              </div>
-
-              <div class="space-y-2">
-                <h4 class="text-base sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(n.title)}</h4>
-                <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>
-              </div>
-
-              <div class="pt-3 border-t border-amber-500/15 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  ${teacherDpHtml}
-                  <div class="min-w-0">
-                    <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Posted By</div>
-                    <div class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${authorDisplay}</div>
-                  </div>
-                </div>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25 shrink-0">Official Notice</span>
-              </div>
-            </div>
-          `;
+          const isUnread = !isMasterAdminSession && !seenBeforeSet.has(n.id);
+          return buildInteractiveNoticeCardHtml(n, isUnread, 'student');
         }).join('');
       }
 
-      if (markReadNow) {
+      if (markReadNow && !isMasterAdminSession) {
         beginNoticeBoardSession(u, matchedNotices);
         markNoticesAsReadForStudent(u, matchedNotices);
         renderRoleNavigationMenu(currentStudentTab);
@@ -9405,6 +9680,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         const myNotices = isMasterAdminSession ? noticesList : noticesList.filter(n => n.authorId === window.currentUser.id);
         document.getElementById('teacherNoticesList').innerHTML = myNotices.map(n => buildStaffNoticeCardHtml(n)).join('')
           || `<div class="text-xs text-slate-500 text-center py-2">No notices posted by you yet.</div>`;
+        renderTeacherAllNoticesBoard();
 
         const myNotes = isMasterAdminSession ? notesList : notesList.filter(n => n.authorId === window.currentUser.id);
         document.getElementById('teacherNotesList').innerHTML = myNotes.map(n => `
