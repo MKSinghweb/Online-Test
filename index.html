@@ -8240,23 +8240,39 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       const grid = document.getElementById('studentNoticesGrid');
 
       if (matchedNotices.length === 0) {
-        grid.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-2xl">No active announcements on the notice board right now.</div>`;
+        grid.innerHTML = `<div class="p-8 text-center text-sm text-slate-400 border border-dashed border-amber-500/30 rounded-2xl">No active announcements on the notice board right now.</div>`;
       } else {
+        grid.className = "space-y-4";
         grid.innerHTML = matchedNotices.map(n => {
           const isUnread = !seenBeforeSet.has(n.id);
+          const authorDisplay = escapeHtml(n.authorName || 'Teacher');
+          const teacherDpHtml = getTeacherAvatarHtml(n.authorId, n.authorName, 'w-10 h-10 text-sm');
           return `
-            <div class="p-4 rounded-2xl bg-slate-900/80 border ${isUnread ? 'border-amber-400/60 shadow-md shadow-amber-500/10' : 'border-slate-800'} space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  ${isUnread ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">New</span>` : ''}
-                  <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">${n.tag || 'Notice'}</span>
-                  <span class="text-[10px] font-semibold text-slate-400">${n.targetClass}</span>
+            <div class="glass-card rounded-2xl p-4 sm:p-5 border ${isUnread ? 'border-amber-400/75 shadow-lg shadow-amber-500/15' : 'border-amber-500/30'} space-y-3.5 relative overflow-hidden">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-amber-500/15">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${isUnread ? `<span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 shadow-sm">New</span>` : ''}
+                  <span class="text-[11px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">${escapeHtml(n.tag || 'Notice')}</span>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">${escapeHtml(n.targetClass || 'All Classes')}</span>
                 </div>
-                <span class="text-[11px] text-slate-400">${n.dateStr || ''}</span>
+                <span class="text-xs font-semibold text-amber-200/85">${escapeHtml(n.dateStr || '')}</span>
               </div>
-              <h4 class="text-sm font-extrabold text-white">${escapeHtml(n.title)}</h4>
-              <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>
-              <div class="text-[10px] text-indigo-300 pt-1">Posted by: ${escapeHtml(n.authorName)}</div>
+
+              <div class="space-y-2">
+                <h4 class="text-base sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(n.title)}</h4>
+                <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>
+              </div>
+
+              <div class="pt-3 border-t border-amber-500/15 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${teacherDpHtml}
+                  <div class="min-w-0">
+                    <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Posted By</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${authorDisplay}</div>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25 shrink-0">Official Notice</span>
+              </div>
             </div>
           `;
         }).join('');
