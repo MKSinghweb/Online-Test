@@ -5580,7 +5580,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       renderAllDashboards();
     };
 
-    function getTeacherAvatarHtml(teacherId, teacherName, sizeClass = 'w-6 h-6 text-[10px]') {
+    function getTeacherAvatarHtml(teacherId, teacherName, sizeClass = 'w-9 h-9 text-xs') {
       const cleanName = String(teacherName || 'Teacher').trim();
       const teacherObj = (teacherId && teachersList.find(t => t.id === teacherId || t.loginId === teacherId))
         || teachersList.find(t => String(t.name || '').trim().toLowerCase() === cleanName.toLowerCase())
@@ -7831,7 +7831,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
             </div>
             <h4 class="text-base font-extrabold text-white">${test.title || 'Untitled Test'}</h4>
             <div class="flex items-center gap-2 text-xs text-slate-400 mt-1.5">
-              ${getTeacherAvatarHtml(test.teacherId, test.teacherName, 'w-6 h-6 text-[10px]')}
+              ${getTeacherAvatarHtml(test.teacherId, test.teacherName, 'w-9 h-9 text-xs')}
               <span>By <strong class="text-slate-200 font-semibold">${escapeHtml(test.teacherName || 'Teacher')}</strong> &bull; ${qCount} Questions</span>
             </div>
             <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] text-slate-300 font-medium">
@@ -8161,9 +8161,9 @@ window.setAdminStudentClassFilter = function(clsLabel) {
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${sub.subject}</span>
-                <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-950/75 border border-amber-500/25">
-                  ${getTeacherAvatarHtml(sub.teacherId, sub.teacherName, 'w-5 h-5 text-[9px]')}
-                  <span class="text-[10px] font-bold text-amber-300 max-w-[110px] truncate">${escapeHtml(sub.teacherName || 'Teacher')}</span>
+                <div class="flex items-center gap-2 pl-1 pr-2.5 py-0.5 rounded-full bg-slate-950/75 border border-amber-500/30">
+                  ${getTeacherAvatarHtml(sub.teacherId, sub.teacherName, 'w-8 h-8 text-xs')}
+                  <span class="text-[11px] font-bold text-amber-300 max-w-[125px] truncate">${escapeHtml(sub.teacherName || 'Teacher')}</span>
                 </div>
               </div>
               <h4 class="text-sm font-extrabold text-white">${sub.testTitle}</h4>
@@ -8444,7 +8444,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       document.getElementById('resAccuracy').textContent = `${sub.accuracy}%`;
       const resTeacherEl = document.getElementById('resTeacherBox');
       if (resTeacherEl) {
-        resTeacherEl.innerHTML = `${getTeacherAvatarHtml(sub.teacherId, sub.teacherName, 'w-6 h-6 text-[10px]')}<span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${escapeHtml(sub.teacherName || 'Teacher')}</span>`;
+        resTeacherEl.innerHTML = `${getTeacherAvatarHtml(sub.teacherId, sub.teacherName, 'w-8 h-8 text-xs')}<span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${escapeHtml(sub.teacherName || 'Teacher')}</span>`;
       }
 
       pushNavState({ screen: 'student_result' });
@@ -8683,7 +8683,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       document.getElementById('resAccuracy').textContent = `${accuracy}%`;
       const resTeacherEl = document.getElementById('resTeacherBox');
       if (resTeacherEl) {
-        resTeacherEl.innerHTML = `${getTeacherAvatarHtml(submissionPayload.teacherId, submissionPayload.teacherName, 'w-6 h-6 text-[10px]')}<span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${escapeHtml(submissionPayload.teacherName || 'Teacher')}</span>`;
+        resTeacherEl.innerHTML = `${getTeacherAvatarHtml(submissionPayload.teacherId, submissionPayload.teacherName, 'w-8 h-8 text-xs')}<span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${escapeHtml(submissionPayload.teacherName || 'Teacher')}</span>`;
       }
 
       pushNavState({ screen: 'student_result' });

@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'lakshya-coaching-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v16`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v17`;
 const APP_SHELL = [
   './',
   './index.html',
