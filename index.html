@@ -1,19 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-brand="lakshya-coaching">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Lakshya Coaching — online tests, study notes, live rankings and student support." />
   <title>Lakshya Coaching Classes Online Test</title>
-  <meta name="theme-color" id="metaThemeColor" content="#131826" />
+  <meta name="theme-color" id="metaThemeColor" content="#0b0d13" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Lakshya Test" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M51 28.5C51.6 30.8 52 33.3 52 36C52 47.0457 43.0457 56 32 56C20.9543 56 12 47.0457 12 36C12 24.9543 20.9543 16 32 16C34.7 16 37.2 16.5 39.5 17.5' stroke='%23F59E0B' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M27 25V41H40' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M35 33L53 15M44 14H54V24' stroke='%23F59E0B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script>
+    (function(){
+      const loaded = {};
+      window.loadExternalScriptOnce = function(src, globalCheck) {
+        if (globalCheck && window[globalCheck]) return Promise.resolve(window[globalCheck]);
+        if (loaded[src]) return loaded[src];
+        loaded[src] = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve(globalCheck ? window[globalCheck] : true);
+          s.onerror = () => {
+            delete loaded[src];
+            reject(new Error('Failed to load ' + src));
+          };
+          document.head.appendChild(s);
+        });
+        return loaded[src];
+      };
+      window.ensurePdfJsLoaded = function() {
+        return window.loadExternalScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'pdfjsLib');
+      };
+      window.ensureTesseractLoaded = function() {
+        return window.loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'Tesseract');
+      };
+      window.ensureHtml2PdfLoaded = function() {
+        return window.loadExternalScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', 'html2pdf');
+      };
+      window.escapeHtml = function(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      };
+      window.safeExternalUrl = function(url) {
+        const raw = String(url || '').trim();
+        if (!raw) return '';
+        try {
+          const parsed = new URL(raw, window.location.origin);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
+        } catch (e) {}
+        return '';
+      };
+    })();
+  </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
     /* Calm & Soft Dark Mode (Default - Low Eye Strain) */
@@ -209,7 +258,601 @@
       user-select: none;
       -webkit-touch-callout: none;
     }
+    /* Lakshya Premium Dark-Gold Design System (upgrade layer; existing component classes retained) */
+    :root { color-scheme: dark; --lk-gold:#e8b84b; --lk-gold-bright:#ffd978; --lk-line:rgba(232,184,75,.22); }
+    html { scroll-behavior:smooth; }
+    body { background:radial-gradient(ellipse at 88% -12%,rgba(168,119,28,.19),transparent 38%),radial-gradient(ellipse at 0% 28%,rgba(232,184,75,.055),transparent 32%),linear-gradient(145deg,#101116 0%,#0b0d13 55%,#111018 100%); color:#f7f4ec; accent-color:var(--lk-gold); }
+    .glass-card { background:linear-gradient(145deg,rgba(26,27,34,.96),rgba(16,17,23,.94)); border:1px solid var(--lk-line); box-shadow:0 18px 48px -24px rgba(0,0,0,.9),inset 0 1px rgba(255,255,255,.025); backdrop-filter:blur(16px); }
+    .input-dark { background:rgba(12,14,20,.88); border-color:rgba(232,184,75,.20); color:#fffaf0; }
+    .input-dark:focus,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible { outline:2px solid var(--lk-gold-bright); outline-offset:2px; border-color:var(--lk-gold); box-shadow:0 0 0 4px rgba(232,184,75,.13); }
+    .btn-primary { background:linear-gradient(135deg,#a8791d 0%,#e8b84b 48%,#ffdc83 100%); color:#17120a!important; font-weight:800; box-shadow:0 8px 22px rgba(180,128,30,.18),inset 0 1px rgba(255,255,255,.28); }
+    .btn-primary:hover { filter:brightness(1.06); transform:translateY(-1px); }
+    .nav-card-tile { border-color:rgba(232,184,75,.17); box-shadow:0 8px 24px rgba(0,0,0,.16); }
+    .nav-card-tile:hover { border-color:rgba(255,217,120,.52); box-shadow:0 14px 30px rgba(0,0,0,.30),0 0 0 1px rgba(232,184,75,.08); }
+    button,.glass-card,.nav-card-tile { -webkit-tap-highlight-color:transparent; }
+    button { transition:filter .18s ease,transform .18s ease,border-color .18s ease,background .18s ease; }
+    button:active { transform:scale(.985); }
+    ::selection { background:rgba(232,184,75,.32); color:#fff; }
+    ::-webkit-scrollbar { width:9px;height:9px; } ::-webkit-scrollbar-track { background:#0b0d13; } ::-webkit-scrollbar-thumb { background:#51401d;border:2px solid #0b0d13;border-radius:20px; }
+    #sideMenuDrawer { background:rgba(10,11,16,.98);border-left-color:var(--lk-line); }
+    .text-amber-300,.text-amber-400 { color:var(--lk-gold-bright); }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+    @media(max-width:640px){body{padding-bottom:max(5rem,env(safe-area-inset-bottom));}.glass-card{border-radius:1.1rem;}input,select,textarea{font-size:max(16px,.875rem);}}
+    body.light-theme { color-scheme:light; --lk-gold:#9a6a12;--lk-gold-bright:#81580c;background:radial-gradient(circle at top right,#fff5d9,#f6f3eb 55%,#ebe6d9); }
+    body.light-theme .glass-card { background:rgba(255,253,247,.96);border-color:rgba(154,106,18,.22); }
+    body.light-theme .input-dark { background:#fffdf7;border-color:rgba(154,106,18,.25);color:#201a10; }
+    body.light-theme .btn-primary { color:#17120a!important; }
+
   </style>
+
+    <style id="lakshya-pro-ui-v3">
+      :root {
+        --lk-bg-0: #0b0e17;
+        --lk-bg-1: #111624;
+        --lk-surface: #151b2c;
+        --lk-surface-2: #1c243a;
+        --lk-border: rgba(148, 163, 184, 0.18);
+        --lk-gold: #f5b942;
+        --lk-gold-soft: rgba(245, 185, 66, 0.16);
+        --lk-accent: #6366f1;
+        --lk-radius-card: 18px;
+        --lk-radius-btn: 12px;
+      }
+
+      /* Clean, modern, non-cluttered surface hierarchy */
+      body {
+        background:
+          radial-gradient(900px 420px at 85% -10%, rgba(245, 185, 66, 0.12), transparent 55%),
+          radial-gradient(760px 380px at 10% 0%, rgba(99, 102, 241, 0.12), transparent 55%),
+          var(--lk-bg-0) !important;
+        color: #f1f5f9;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* Header: crisp, spacious, single-row without cramped micro-chips */
+      header.glass-card {
+        backdrop-filter: blur(12px) !important;
+        background: rgba(11, 14, 23, 0.90) !important;
+        border-bottom: 1px solid rgba(245, 185, 66, 0.18) !important;
+      }
+
+      /* Cards: crisp elevation, no heavy neon glow */
+      .glass-card {
+        background: linear-gradient(180deg, rgba(24, 31, 49, 0.96), rgba(16, 21, 34, 0.96)) !important;
+        border: 1px solid var(--lk-border) !important;
+        border-radius: var(--lk-radius-card) !important;
+        box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55) !important;
+        backdrop-filter: blur(8px);
+      }
+
+      /* Inputs & Selects: comfortable height, clear focus ring */
+      .input-dark,
+      input[type="text"],
+      input[type="password"],
+      input[type="tel"],
+      input[type="number"],
+      input[type="url"],
+      input[type="date"],
+      input[type="datetime-local"],
+      select,
+      textarea {
+        min-height: 44px;
+        border-radius: var(--lk-radius-btn) !important;
+        font-size: 0.9rem;
+        line-height: 1.35;
+      }
+
+      /* Standardize buttons across dashboards so nothing feels like a tiny/cramped icon */
+      button,
+      a[role="button"],
+      .role-tab {
+        min-height: 42px;
+        border-radius: var(--lk-radius-btn);
+        font-weight: 700;
+        letter-spacing: -0.005em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+      }
+
+      /* Keep text-left on large dashboard/card buttons */
+      .nav-card-tile,
+      #drawerMenuLinks button {
+        justify-content: flex-start;
+        text-align: left;
+      }
+
+      /* Keep tiny inline badge/close/DP camera exceptions clean without accidental mis-taps */
+      #sideMenuDrawer button[onclick="closeSideMenu()"],
+      #noticeReadersModal button[onclick="closeNoticeReadersModal()"],
+      #dpLightboxModal button[onclick="closeDpLightboxModal()"],
+      #dpCropModal button[onclick="closeDpCropModal()"],
+      #viewTestQuestionsModal button[onclick="closeViewTestModal()"],
+      #editPublishedTestModal button[onclick="closeEditPublishedTestModal()"],
+      #editStudentModal button[onclick="closeEditStudentModal()"],
+      #editDraftModal button[onclick="closeEditDraftModal()"],
+      #adminLoginModal button[onclick="closeAdminModal()"],
+      #inAppPassModal button[onclick="closeInAppPasswordModal()"],
+      #otpModal button[onclick="closeOtpModal()"] {
+        min-width: 40px;
+        min-height: 40px;
+        border-radius: 10px;
+        font-size: 1.25rem;
+      }
+
+      /* Primary CTA: refined gold-amber gradient with dark high-contrast text */
+      .btn-primary {
+        background: linear-gradient(135deg, #d99b26 0%, #f5b942 55%, #ffd479 100%) !important;
+        color: #11131a !important;
+        font-weight: 800 !important;
+        box-shadow: 0 6px 18px -6px rgba(245, 185, 66, 0.45) !important;
+      }
+      .btn-primary:hover {
+        filter: brightness(1.04);
+        transform: translateY(-1px);
+      }
+
+      /* Topbar action buttons: neat pill/rounded labels */
+      #headerThemeToggleBtn,
+      #manualRefreshBtn,
+      #headerInstallAppBtn,
+      #secretAdminBtn,
+      #userProfileChip {
+        min-height: 38px;
+        padding-left: 0.7rem !important;
+        padding-right: 0.75rem !important;
+        border-radius: 11px !important;
+        font-size: 0.75rem !important;
+        opacity: 1 !important;
+      }
+
+      /* Bottom navigation: spacious, clear touch zones */
+      #mobileBottomNav {
+        padding-top: 0.35rem !important;
+        padding-bottom: max(0.45rem, env(safe-area-inset-bottom)) !important;
+        background: rgba(11, 14, 23, 0.96) !important;
+        border-top: 1px solid rgba(148, 163, 184, 0.2) !important;
+      }
+      #bottomNavItems button {
+        flex-direction: column !important;
+        min-width: 60px;
+        min-height: 48px;
+        padding: 0.25rem 0.4rem !important;
+        gap: 0.15rem !important;
+      }
+
+      /* Tablet & Desktop refinements */
+      @media (min-width: 768px) {
+        main {
+          padding-top: 2rem !important;
+          padding-bottom: 2.5rem !important;
+        }
+        .glass-card {
+          border-radius: 20px !important;
+        }
+      }
+
+      /* Mobile ergonomics */
+      @media (max-width: 640px) {
+        header h1 {
+          font-size: 0.85rem !important;
+        }
+        #headerThemeLabel,
+        #manualRefreshBtn #syncStatusLabel {
+          display: inline !important;
+        }
+        #manualRefreshBtn {
+          padding-left: 0.55rem !important;
+          padding-right: 0.6rem !important;
+        }
+        .nav-card-tile {
+          padding: 0.95rem !important;
+        }
+      }
+
+      /* Light theme harmony */
+      body.light-theme {
+        background: radial-gradient(900px 420px at 85% -10%, rgba(217, 155, 38, 0.14), transparent 55%), #f6f4ee !important;
+      }
+      body.light-theme header.glass-card,
+      body.light-theme #mobileBottomNav {
+        background: rgba(250, 248, 242, 0.95) !important;
+      }
+      body.light-theme .glass-card {
+        background: linear-gradient(180deg, rgba(255, 254, 250, 0.98), rgba(247, 244, 236, 0.98)) !important;
+        box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.14) !important;
+      }
+    </style>
+
+
+    <style id="lakshya-standard-sizing-v6">
+      /* Standard cross-device sizing */
+      .nav-card-tile.btn-primary {
+        min-height: 56px !important;
+      }
+      .nav-card-tile.btn-primary .text-sm,
+      .nav-card-tile.btn-primary .sm\:text-base {
+        font-size: 0.9rem !important;
+        line-height: 1.25 !important;
+      }
+      .nav-card-tile.btn-primary .text-xs {
+        font-size: 0.72rem !important;
+        line-height: 1.25 !important;
+      }
+      /* Fix active/selected state contrast on teacher hub cards (1. Build Test & 2. Draft & Publish) */
+      #tHubCard-builder,
+      #tHubCard-preview {
+        background: linear-gradient(135deg, #d99b26 0%, #f5b942 55%, #ffd479 100%) !important;
+        color: #11131a !important;
+        border-color: rgba(253, 224, 71, 0.75) !important;
+      }
+      #tHubCard-builder *,
+      #tHubCard-preview * {
+        color: #11131a !important;
+      }
+      #teacherHubDraftBadge {
+        background: rgba(15, 23, 42, 0.92) !important;
+        color: #ffd978 !important;
+      }
+      @media (min-width: 768px) {
+        #teacherStepHub .flex.flex-col.gap-3,
+        #teacherStudentsMenuCards .flex.flex-col.gap-3,
+        #teacherResourcesMenuCards .flex.flex-col.gap-3,
+        #teacherResultsMenuCards .flex.flex-col.gap-3 {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 0.75rem !important;
+        }
+      }
+    </style>
+
+
+    <style id="lakshya-final-theme-v7">
+      /* Unified Golden CTA & Icon Badge Contrast (Dark & Light) */
+      .nav-card-tile.btn-primary,
+      #tHubCard-builder,
+      #tHubCard-preview {
+        background: linear-gradient(135deg, #c98d1e 0%, #eab33d 52%, #ffd778 100%) !important;
+        color: #12141b !important;
+        border: 1px solid rgba(255, 226, 140, 0.72) !important;
+        box-shadow: 0 8px 22px -8px rgba(180, 128, 30, 0.35) !important;
+      }
+      .nav-card-tile.btn-primary span,
+      .nav-card-tile.btn-primary div,
+      #tHubCard-builder span,
+      #tHubCard-builder div,
+      #tHubCard-preview span,
+      #tHubCard-preview div {
+        color: #12141b !important;
+      }
+      /* Keep icon badge dark with bright gold SVG stroke in BOTH Dark & Light mode */
+      .nav-card-tile.btn-primary > div > span:first-child,
+      #tHubCard-builder > div > span:first-child,
+      #tHubCard-preview > div > span:first-child {
+        background: #0f172a !important;
+        color: #ffd778 !important;
+        border: 1px solid rgba(255, 215, 120, 0.35) !important;
+      }
+      .nav-card-tile.btn-primary > div > span:first-child svg,
+      #tHubCard-builder > div > span:first-child svg,
+      #tHubCard-preview > div > span:first-child svg {
+        stroke: #ffd778 !important;
+        color: #ffd778 !important;
+      }
+      #tHubCard-preview #teacherHubDraftBadge,
+      #teacherHubDraftBadge {
+        background: #0f172a !important;
+        color: #ffd778 !important;
+        border: 1px solid rgba(255, 215, 120, 0.45) !important;
+      }
+
+      /* Fix Light Mode header/text/card bleed */
+      body.light-theme {
+        background: radial-gradient(900px 420px at 85% -10%, rgba(217, 155, 38, 0.14), transparent 55%), #f6f4ee !important;
+        color: #0f172a !important;
+      }
+      body.light-theme header.glass-card,
+      body.light-theme #mobileBottomNav {
+        background: rgba(252, 250, 245, 0.97) !important;
+        border-color: rgba(148, 163, 184, 0.3) !important;
+      }
+      body.light-theme header h1,
+      body.light-theme #headerUserName {
+        color: #0f172a !important;
+      }
+      body.light-theme #headerThemeToggleBtn {
+        background: #efeae0 !important;
+        color: #92400e !important;
+        border-color: rgba(180, 83, 9, 0.35) !important;
+      }
+      body.light-theme #manualRefreshBtn {
+        background: rgba(16, 185, 129, 0.14) !important;
+        color: #065f46 !important;
+        border-color: rgba(5, 150, 105, 0.35) !important;
+      }
+      body.light-theme #userProfileChip {
+        background: #efeae0 !important;
+        border-color: rgba(100, 116, 139, 0.35) !important;
+      }
+      body.light-theme .glass-card {
+        background: linear-gradient(180deg, #fffefb 0%, #f7f4ec 100%) !important;
+        border-color: rgba(148, 163, 184, 0.28) !important;
+        box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.14) !important;
+      }
+      body.light-theme #mobileBottomNav button {
+        color: #475569 !important;
+      }
+      body.light-theme #mobileBottomNav button.text-indigo-400 {
+        color: #92400e !important;
+        font-weight: 800 !important;
+      }
+      /* Keep Master Admin secret button completely hidden in both themes */
+      #secretAdminBtn {
+        opacity: 0 !important;
+        color: transparent !important;
+        background: transparent !important;
+        border: 0 !important;
+        pointer-events: auto;
+      }
+    </style>
+
+
+    <style id="lakshya-clean-student-cards-v9">
+      body.light-theme #teacherStudentsGroupedContainer .bg-slate-950\/75 {
+        background: #ffffff !important;
+        border-color: rgba(100, 116, 139, 0.25) !important;
+      }
+      body.light-theme #teacherStudentsGroupedContainer .bg-slate-900\/95 {
+        background: #f4f1e8 !important;
+        border-color: rgba(100, 116, 139, 0.22) !important;
+      }
+    </style>
+
+
+    <style id="lakshya-student-topbar-polish-v10">
+      /* Mobile topbar breathing room & zero congestion */
+      @media (max-width: 640px) {
+        header h1 {
+          display: none !important;
+        }
+        header .max-w-7xl {
+          gap: 0.65rem !important;
+        }
+        #headerThemeToggleBtn,
+        #manualRefreshBtn,
+        #userProfileChip {
+          min-height: 36px !important;
+          padding-top: 0.35rem !important;
+          padding-bottom: 0.35rem !important;
+        }
+        #headerThemeToggleBtn {
+          padding-left: 0.65rem !important;
+          padding-right: 0.7rem !important;
+          gap: 0.35rem !important;
+        }
+        #manualRefreshBtn {
+          padding-left: 0.65rem !important;
+          padding-right: 0.7rem !important;
+          gap: 0.35rem !important;
+        }
+        #userProfileChip {
+          padding-left: 0.25rem !important;
+          padding-right: 0.65rem !important;
+          gap: 0.4rem !important;
+          max-width: 138px;
+        }
+        #headerUserName {
+          max-width: 96px !important;
+        }
+      }
+
+      /* Student Dashboard Ask Doubt & Notice Board icon harmony */
+      #studentStepHome .nav-card-tile .w-9.h-9 {
+        width: 2.5rem !important;
+        height: 2.5rem !important;
+        border-radius: 0.75rem !important;
+      }
+
+      /* Dark mode polish for Student Home cards */
+      #studentStepHome .glass-card {
+        border-color: rgba(232, 184, 75, 0.22) !important;
+      }
+
+      /* Light mode contrast polish for Student Dashboard & topbar */
+      body.light-theme #studentStepHome p.text-amber-300\/90,
+      body.light-theme #studentStepHome p.text-amber-300\/90 strong {
+        color: #78350f !important;
+      }
+      body.light-theme #studentStepHome .bg-indigo-500\/15 {
+        background-color: rgba(79, 70, 229, 0.10) !important;
+        border-color: rgba(79, 70, 229, 0.28) !important;
+      }
+      body.light-theme #studentStepHome .bg-amber-500\/15 {
+        background-color: rgba(217, 119, 6, 0.10) !important;
+        border-color: rgba(217, 119, 6, 0.30) !important;
+      }
+      body.light-theme #studentStepHome .bg-indigo-600\/25 {
+        background-color: rgba(79, 70, 229, 0.16) !important;
+        color: #3730a3 !important;
+      }
+      body.light-theme #studentStepHome .bg-amber-500\/25 {
+        background-color: rgba(217, 119, 6, 0.16) !important;
+        color: #92400e !important;
+      }
+      body.light-theme #studentStepHome .from-indigo-600.to-violet-600 {
+        background: linear-gradient(135deg, #0f172a, #1e293b) !important;
+        color: #ffd778 !important;
+        border: 1px solid rgba(255, 215, 120, 0.4) !important;
+      }
+      body.light-theme #studentStepHome .from-indigo-600.to-violet-600 svg {
+        stroke: #ffd778 !important;
+      }
+    </style>
+
+
+    <style id="lakshya-dark-badge-fix-v11">
+      /* Dark mode: make '10 Tests' pill inside Go to Test Series crisp gold-on-dark */
+      body:not(.light-theme) #homeTestSeriesCountBadge,
+      #homeTestSeriesCountBadge {
+        background: #0f172a !important;
+        color: #ffd778 !important;
+        border: 1px solid rgba(255, 215, 120, 0.55) !important;
+        opacity: 1 !important;
+      }
+      /* Also give the right arrow pill inside Go to Test Series a clean dark-gold look in Dark mode */
+      body:not(.light-theme) #studentStepHome .btn-primary .w-9.h-9.rounded-xl {
+        background: #0f172a !important;
+        color: #ffd778 !important;
+        border: 1px solid rgba(255, 215, 120, 0.45) !important;
+      }
+    </style>
+
+
+    <style id="lakshya-premium-subject-palette-v12">
+      /* Premium Dark-Gold Subject Cards (Step 2) */
+      .subj-premium-card {
+        background: linear-gradient(155deg, rgba(28, 32, 48, 0.96) 0%, rgba(16, 19, 30, 0.98) 100%) !important;
+        border: 1px solid rgba(232, 184, 75, 0.32) !important;
+        box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 224, 140, 0.12) !important;
+      }
+      .subj-premium-card:hover {
+        border-color: rgba(255, 215, 120, 0.72) !important;
+        box-shadow: 0 16px 34px -12px rgba(217, 155, 38, 0.24), inset 0 1px 0 rgba(255, 224, 140, 0.2) !important;
+      }
+      .subj-badge-pill {
+        background: rgba(232, 184, 75, 0.15) !important;
+        color: #ffd778 !important;
+        border: 1px solid rgba(232, 184, 75, 0.35) !important;
+      }
+      .subj-total-pill {
+        background: linear-gradient(135deg, #c98d1e 0%, #eab33d 55%, #ffd778 100%) !important;
+        color: #12141b !important;
+        box-shadow: 0 3px 10px -3px rgba(234, 179, 61, 0.45);
+      }
+      .subj-arrow-chip {
+        background: rgba(232, 184, 75, 0.14) !important;
+        color: #ffd778 !important;
+        border: 1px solid rgba(232, 184, 75, 0.32) !important;
+      }
+      .stat-pill-live {
+        background: rgba(56, 189, 248, 0.12) !important;
+        border: 1px solid rgba(56, 189, 248, 0.32) !important;
+        color: #7dd3fc !important;
+      }
+      .stat-pill-upcoming {
+        background: rgba(245, 185, 66, 0.13) !important;
+        border: 1px solid rgba(245, 185, 66, 0.36) !important;
+        color: #ffd778 !important;
+      }
+      .stat-pill-done {
+        background: rgba(52, 211, 153, 0.12) !important;
+        border: 1px solid rgba(52, 211, 153, 0.32) !important;
+        color: #6ee7b7 !important;
+      }
+
+      /* Light Theme Harmony for Subject Cards */
+      body.light-theme .subj-premium-card {
+        background: linear-gradient(160deg, #fffefb 0%, #f6f2e7 100%) !important;
+        border: 1px solid rgba(180, 128, 30, 0.32) !important;
+        box-shadow: 0 10px 24px -14px rgba(120, 80, 15, 0.18) !important;
+      }
+      body.light-theme .subj-badge-pill {
+        background: rgba(180, 128, 30, 0.12) !important;
+        color: #92400e !important;
+        border-color: rgba(180, 128, 30, 0.3) !important;
+      }
+      body.light-theme .subj-arrow-chip {
+        background: #0f172a !important;
+        color: #ffd778 !important;
+      }
+      body.light-theme .stat-pill-live {
+        background: rgba(14, 116, 144, 0.10) !important;
+        border-color: rgba(14, 116, 144, 0.28) !important;
+        color: #0e7490 !important;
+      }
+      body.light-theme .stat-pill-upcoming {
+        background: rgba(180, 83, 9, 0.10) !important;
+        border-color: rgba(180, 83, 9, 0.30) !important;
+        color: #b45309 !important;
+      }
+      body.light-theme .stat-pill-done {
+        background: rgba(4, 120, 87, 0.10) !important;
+        border-color: rgba(4, 120, 87, 0.28) !important;
+        color: #047857 !important;
+      }
+
+      /* Step 3 (Inside Subject: Live / Upcoming / Done tabs & test cards) */
+      #studentStepSubjectDetail .glass-card {
+        border-color: rgba(232, 184, 75, 0.28) !important;
+      }
+      #subjectTotalTestsPill {
+        background: linear-gradient(135deg, #c98d1e 0%, #eab33d 55%, #ffd778 100%) !important;
+        color: #12141b !important;
+        font-weight: 800 !important;
+        border: none !important;
+      }
+    </style>
+
+
+    <style id="lakshya-premium-teacher-panels-v13">
+      /* === Premium Dark-Gold Styling for Teacher Students, Published Tests & Live Leaderboard === */
+      #teacherStudentsSection-list,
+      #teacherResultsSection-tests,
+      #teacherResultsSection-leaderboard {
+        border-color: rgba(232, 184, 75, 0.30) !important;
+      }
+
+      /* Student List Cards inside a Class */
+      #teacherStudentsGroupedContainer > div {
+        border-color: rgba(232, 184, 75, 0.28) !important;
+        box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.65) !important;
+      }
+      #teacherStudentsGroupedContainer .sm\:hidden > div {
+        background: linear-gradient(160deg, rgba(26, 31, 46, 0.96), rgba(14, 18, 28, 0.98)) !important;
+        border-color: rgba(232, 184, 75, 0.22) !important;
+      }
+      #teacherStudentsGroupedContainer .grid.grid-cols-2 > div {
+        border-color: rgba(148, 163, 184, 0.20) !important;
+      }
+
+      /* My Published Subject Tests — Subject Sections & Action Buttons */
+      #teacherMyTestsGroupedContainer > div {
+        border-color: rgba(232, 184, 75, 0.30) !important;
+      }
+      #teacherMyTestsGroupedContainer .rounded-xl.bg-slate-950\/55 {
+        background: rgba(15, 20, 32, 0.85) !important;
+        border-color: rgba(232, 184, 75, 0.20) !important;
+      }
+
+      /* My Tests Live Leaderboard — Premium Rank Medals & Score Pills */
+      #teacherLeaderboardGroupedContainer > div {
+        border-color: rgba(232, 184, 75, 0.30) !important;
+        box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.7) !important;
+      }
+      #teacherLeaderboardGroupedContainer .sm\:hidden > div.flex.items-center.justify-between {
+        transition: background 0.15s ease;
+      }
+      #teacherLeaderboardGroupedContainer .sm\:hidden > div.flex.items-center.justify-between:hover {
+        background: rgba(232, 184, 75, 0.06);
+      }
+
+      /* Light Mode Harmony for all 3 Teacher Panels */
+      body.light-theme #teacherStudentsGroupedContainer .sm\:hidden > div {
+        background: #ffffff !important;
+        border-color: rgba(180, 128, 30, 0.25) !important;
+      }
+      body.light-theme #teacherMyTestsGroupedContainer .rounded-xl.bg-slate-950\/55 {
+        background: #ffffff !important;
+        border-color: rgba(180, 128, 30, 0.22) !important;
+      }
+      body.light-theme #teacherLeaderboardGroupedContainer > div {
+        background: #fffefb !important;
+        border-color: rgba(180, 128, 30, 0.28) !important;
+      }
+    </style>
+
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden pb-20">
 
@@ -355,7 +998,7 @@
 
   <!-- TOP NAVBAR -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-slate-900 via-[#172554] to-slate-950 border border-amber-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.22)] shrink-0 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_65%)]"></div>
@@ -382,7 +1025,7 @@
         <h1 class="text-xs sm:text-base lg:text-lg font-extrabold tracking-tight text-white truncate">Lakshya Coaching Classes Online Test</h1>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <!-- PWA Install Chip (Auto-appears when Chrome supports install) -->
         <button id="headerInstallAppBtn" type="button" onclick="triggerPwaInstallPrompt()" title="Install App" class="hidden items-center gap-1 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full bg-indigo-600 text-white shadow hover:opacity-95 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -397,16 +1040,12 @@
           <span id="headerThemeLabel" class="hidden md:inline">Light</span>
         </button>
 
-        <button id="manualRefreshBtn" type="button" onclick="refreshPortalData(true, true)" title="Sync Latest Data" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition">
+        <button id="manualRefreshBtn" type="button" onclick="refreshPortalData(true, true)" title="Sync Latest Data" class="hidden items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="syncStatusLabel">Sync Now</span>
         </button>
 
-        <button id="secretAdminBtn" onclick="openAdminModal()" aria-label="System Access" class="p-2 rounded-lg text-slate-600 hover:text-slate-400 transition opacity-35 hover:opacity-90">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </button>
+        <button id="secretAdminBtn" onclick="openAdminModal()" aria-label="System Access" style="opacity:0;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border:0;background:transparent;position:relative;overflow:hidden;color:transparent;" tabindex="-1"></button>
 
         <button id="userProfileChip" type="button" onclick="openSideMenu()" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-800/85 hover:bg-slate-700/90 border border-slate-700/80 transition shrink-0 relative">
           <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-indigo-600 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center overflow-hidden shrink-0">
@@ -878,42 +1517,54 @@
       <div id="teacherPanel-create" class="space-y-5">
         <!-- Teacher Clean Step-by-Step Hub Card -->
         <div id="teacherStepHub" class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 border border-indigo-500/25">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Teacher Workspace</span>
-              <h3 class="text-base sm:text-lg font-extrabold text-white">Select Action Card</h3>
-            </div>
-            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Clean Step Mode
-            </span>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Teacher Workspace</h3>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          <div class="flex flex-col gap-3">
             <button type="button" id="tHubCard-builder" onclick="setTeacherHomeSubStep('builder')"
-              class="nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-400/50 text-left flex flex-col justify-between gap-1.5 transition">
-              <div class="text-xs sm:text-sm font-extrabold text-white">1. Build Test</div>
-              <div class="text-[10px] text-slate-300">Create &amp; schedule MCQ</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">1. Build Test</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">Create &amp; schedule MCQ</div>
+                </div>
+              </div>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
 
             <button type="button" id="tHubCard-preview" onclick="setTeacherHomeSubStep('preview')"
-              class="nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-400/50 text-left flex flex-col justify-between gap-1.5 transition">
-              <div class="flex items-center justify-between">
-                <span class="text-xs sm:text-sm font-extrabold text-white">2. Draft &amp; Publish</span>
-                <span id="teacherHubDraftBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0 Qs</span>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm sm:text-base font-extrabold text-slate-950">2. Draft &amp; Publish</span>
+                    <span id="teacherHubDraftBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-950/90 text-amber-300">0 Qs</span>
+                  </div>
+                  <div class="text-xs text-slate-900/80 font-semibold">Review &amp; go live</div>
+                </div>
               </div>
-              <div class="text-[10px] text-slate-400">Review &amp; go live</div>
-            </button>
-
-            <button type="button" onclick="switchTeacherTab('results')"
-              class="nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-400/50 text-left flex flex-col justify-between gap-1.5 transition">
-              <div class="text-xs sm:text-sm font-extrabold text-white">3. My Tests &amp; Rank</div>
-              <div class="text-[10px] text-slate-400">Class tests &amp; leaderboard</div>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
 
             <button type="button" onclick="switchTeacherTab('doubts')"
-              class="nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-400/50 text-left flex flex-col justify-between gap-1.5 transition">
-              <div class="text-xs sm:text-sm font-extrabold text-white">4. Student Doubts</div>
-              <div class="text-[10px] text-slate-400">Reply to questions</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">3. Student Doubts</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">Reply to questions</div>
+                </div>
+              </div>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
           </div>
         </div>
@@ -1074,23 +1725,33 @@
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Student Management</span>
             <h3 class="text-base sm:text-lg font-extrabold text-white">Choose a Card</h3>
           </div>
-          <div class="grid sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-3">
             <button type="button" onclick="openTeacherStudentsSection('add')"
-              class="nav-card-tile p-4 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-400/50 text-left flex items-center justify-between gap-3 transition">
-              <div>
-                <div class="text-sm font-extrabold text-white">Add Student</div>
-                <div class="text-[11px] text-slate-300 mt-0.5">Register new student with Login ID &amp; 4-digit PIN</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">Add Student</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">Register new student with Login ID &amp; 4-digit PIN</div>
+                </div>
               </div>
-              <span class="text-indigo-300 font-extrabold text-base">&rarr;</span>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
 
             <button type="button" onclick="openTeacherStudentsSection('list')"
-              class="nav-card-tile p-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/50 text-left flex items-center justify-between gap-3 transition">
-              <div>
-                <div class="text-sm font-extrabold text-white">My Registered Students</div>
-                <div class="text-[11px] text-slate-300 mt-0.5">Open class card to view students of one class</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">My Registered Students</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">Open class card to view students of one class</div>
+                </div>
               </div>
-              <span class="text-emerald-300 font-extrabold text-base">&rarr;</span>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
           </div>
         </div>
@@ -1129,19 +1790,21 @@
           </form>
         </div>
 
-        <!-- Section B: My Registered Students -> Class Cards -> Selected Class Only -->
+        <!-- Section B: My Registered Students -> Golden Class Cards -> Selected Class Only -->
         <div id="teacherStudentsSection-list" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
             <div>
               <h3 data-i18n="tMyStudentsTitle" class="text-base font-bold text-white">My Registered Students (Class-Wise)</h3>
-              <p class="text-[11px] text-slate-400">Tap a class card to view only that class's students</p>
+              <p id="teacherStuSubHint" class="text-[11px] text-slate-400">Tap a class card to view its students</p>
             </div>
-            <button type="button" onclick="openTeacherStudentsSection('menu')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+            <button type="button" id="teacherStuBackBtn" onclick="handleTeacherStudentsBackBtn()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
               &larr; Back to Cards
             </button>
           </div>
-          <input type="text" id="teacherStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search name, mobile or ID..." class="px-3 py-1.5 rounded-xl input-dark text-xs w-full sm:w-64" />
-          <div id="teacherStudentClassPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
+          <div id="teacherStuSearchWrap" class="hidden">
+            <input type="text" id="teacherStudentSearchInput" oninput="renderAllDashboards()" placeholder="Search student name, mobile or ID..." class="px-3 py-2 rounded-xl input-dark text-xs w-full sm:w-72" />
+          </div>
+          <div id="teacherStudentClassPills" class="flex flex-col gap-3"></div>
           <div id="teacherStudentsGroupedContainer" class="space-y-4"></div>
         </div>
       </div>
@@ -1153,23 +1816,33 @@
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Notices &amp; Study Material</span>
             <h3 class="text-base sm:text-lg font-extrabold text-white">Choose a Card</h3>
           </div>
-          <div class="grid sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-3">
             <button type="button" onclick="openTeacherResourcesSection('notice')"
-              class="nav-card-tile p-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-left flex items-center justify-between gap-3 transition">
-              <div>
-                <div class="text-sm font-extrabold text-white">Notice</div>
-                <div class="text-[11px] text-slate-300 mt-0.5">Write notice &amp; view published notices</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">Notice</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">Write notice &amp; view published notices</div>
+                </div>
               </div>
-              <span class="text-amber-300 font-extrabold text-base">&rarr;</span>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
 
             <button type="button" onclick="openTeacherResourcesSection('notes')"
-              class="nav-card-tile p-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/50 text-left flex items-center justify-between gap-3 transition">
-              <div>
-                <div class="text-sm font-extrabold text-white">Notes</div>
-                <div class="text-[11px] text-slate-300 mt-0.5">Upload PDF/study notes &amp; view shared notes</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">Notes</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">Upload PDF/study notes &amp; view shared notes</div>
+                </div>
               </div>
-              <span class="text-emerald-300 font-extrabold text-base">&rarr;</span>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
           </div>
         </div>
@@ -1305,23 +1978,33 @@
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Tests &amp; Rankings</span>
             <h3 class="text-base sm:text-lg font-extrabold text-white">Choose a Card</h3>
           </div>
-          <div class="grid sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-3">
             <button type="button" onclick="openTeacherResultsSection('tests')"
-              class="nav-card-tile p-4 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-400/50 text-left flex items-center justify-between gap-3 transition">
-              <div>
-                <div class="text-sm font-extrabold text-white">My Published Subject Tests</div>
-                <div class="text-[11px] text-slate-300 mt-0.5">Class cards, subjects, edit, view &amp; schedule</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">My Published Subject Tests</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">Class cards, subjects, edit, view &amp; schedule</div>
+                </div>
               </div>
-              <span class="text-indigo-300 font-extrabold text-base">&rarr;</span>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
 
             <button type="button" onclick="openTeacherResultsSection('leaderboard')"
-              class="nav-card-tile p-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/50 text-left flex items-center justify-between gap-3 transition">
-              <div>
-                <div class="text-sm font-extrabold text-white">My Tests Live Leaderboard</div>
-                <div class="text-[11px] text-slate-300 mt-0.5">Class-wise student scores &amp; ranks</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">My Tests Live Leaderboard</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">Class-wise student scores &amp; ranks</div>
+                </div>
               </div>
-              <span class="text-emerald-300 font-extrabold text-base">&rarr;</span>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
           </div>
         </div>
@@ -1427,7 +2110,7 @@
 
           <!-- 2nd Card: Go to Test Series -->
           <button type="button" onclick="openStudentTestSeriesSubjects()"
-            class="nav-card-tile w-full glass-card rounded-2xl p-5 sm:p-6 border border-emerald-500/35 hover:border-emerald-400 text-left flex items-center justify-between gap-4 transition group">
+            class="nav-card-tile w-full btn-primary rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 border border-amber-300/70 text-left flex items-center justify-between gap-3.5 transition group">
             <div class="flex items-center gap-4 min-w-0">
               <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg shrink-0">
                 <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1436,10 +2119,10 @@
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h3 data-i18n="goToTestSeriesTitle" class="text-base sm:text-lg font-extrabold text-white">Go to Test Series</h3>
-                  <span id="homeTestSeriesCountBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">0 Tests</span>
+                  <h3 data-i18n="goToTestSeriesTitle" class="text-base sm:text-lg font-extrabold text-slate-950">Go to Test Series</h3>
+                  <span id="homeTestSeriesCountBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-950/85 text-amber-300 border border-amber-300/40">0 Tests</span>
                 </div>
-                <p id="homeTestSeriesSubText" class="text-xs text-slate-400 mt-1">Tap to view published subjects, live tests, upcoming schedules &amp; answer keys</p>
+                <p id="homeTestSeriesSubText" class="text-xs text-slate-900/85 font-semibold mt-1">Tap to view published subjects, live tests, upcoming schedules &amp; answer keys</p>
               </div>
             </div>
             <div class="w-9 h-9 rounded-xl bg-slate-800/90 text-indigo-300 flex items-center justify-center font-extrabold text-base shrink-0 group-hover:translate-x-1 transition">
@@ -2313,16 +2996,9 @@
         previewCol.classList.toggle('hidden', subStep !== 'preview');
       }
 
-      if (hubCardB) {
-        hubCardB.className = subStep === 'builder'
-          ? "nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-indigo-600/30 border border-indigo-400 text-left flex flex-col justify-between gap-1.5 shadow transition"
-          : "nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-indigo-600/15 hover:bg-indigo-600/25 border border-indigo-500/35 text-left flex flex-col justify-between gap-1.5 transition";
-      }
-      if (hubCardP) {
-        hubCardP.className = subStep === 'preview'
-          ? "nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-emerald-600/25 border border-emerald-400 text-left flex flex-col justify-between gap-1.5 shadow transition"
-          : "nav-card-tile p-3.5 sm:p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-400/50 text-left flex flex-col justify-between gap-1.5 transition";
-      }
+      const goldenTileBase = "nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition";
+      if (hubCardB) hubCardB.className = goldenTileBase;
+      if (hubCardP) hubCardP.className = goldenTileBase;
 
       if (!skipHistory) {
         if (subStep === 'builder') {
@@ -3230,13 +3906,13 @@ Switch 1-Click to ${otherProj.label} now?`)) {
           </div>
           ${d.testTitle ? `<div class="text-[11px] text-indigo-300 font-semibold">Test: ${d.testTitle}</div>` : ''}
           <div class="text-xs text-white leading-relaxed whitespace-pre-line bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
-            <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Your Question (${d.dateStr || ''}):</span>
-            ${d.questionText}
+            <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Your Question (${escapeHtml(d.dateStr || '')}):</span>
+            ${escapeHtml(d.questionText)}
           </div>
           ${d.replyText ? `
             <div class="text-xs text-emerald-100 leading-relaxed whitespace-pre-line bg-emerald-950/35 p-3 rounded-xl border border-emerald-500/35">
-              <span class="text-[10px] font-extrabold uppercase text-emerald-300 block mb-1">Reply by ${d.repliedBy || d.teacherName}:</span>
-              ${d.replyText}
+              <span class="text-[10px] font-extrabold uppercase text-emerald-300 block mb-1">Reply by ${escapeHtml(d.repliedBy || d.teacherName)}:</span>
+              ${escapeHtml(d.replyText)}
             </div>
           ` : ''}
         </div>
@@ -3275,10 +3951,16 @@ Switch 1-Click to ${otherProj.label} now?`)) {
 
     window.deleteStudentDoubt = async function(doubtId) {
       if (!confirm("Delete this doubt thread?")) return;
-      await deleteDoc(doc(db, "portal_doubts", doubtId));
-      doubtsList = doubtsList.filter(d => d.id !== doubtId);
-      renderAdminDoubtsPanel();
-      renderTeacherDoubtsPanel();
+      try {
+        await deleteDoc(doc(db, "portal_doubts", doubtId));
+        doubtsList = doubtsList.filter(d => d.id !== doubtId);
+        renderAdminDoubtsPanel();
+        renderTeacherDoubtsPanel();
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        alert("Failed to delete doubt thread. Please try again.");
+      }
     };
 
     function buildDoubtCardForStaff(d, inputPrefix) {
@@ -3298,12 +3980,12 @@ Switch 1-Click to ${otherProj.label} now?`)) {
           </div>
           ${d.testTitle ? `<div class="text-[11px] text-indigo-300 font-semibold">Related Test: ${d.testTitle}</div>` : ''}
           <div class="text-xs text-slate-200 leading-relaxed whitespace-pre-line bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-            ${d.questionText}
+            ${escapeHtml(d.questionText)}
           </div>
           ${d.replyText ? `
             <div class="text-xs text-emerald-200 leading-relaxed whitespace-pre-line bg-emerald-950/30 p-3 rounded-xl border border-emerald-500/30">
-              <span class="text-[10px] font-extrabold uppercase text-emerald-400 block mb-0.5">Replied by ${d.repliedBy}:</span>
-              ${d.replyText}
+              <span class="text-[10px] font-extrabold uppercase text-emerald-400 block mb-0.5">Replied by ${escapeHtml(d.repliedBy)}:</span>
+              ${escapeHtml(d.replyText)}
             </div>
           ` : `
             <div class="flex flex-col sm:flex-row gap-2 pt-1">
@@ -4253,20 +4935,25 @@ Switch 1-Click to ${otherProj.label} now?`)) {
         selectedTeacherTestsOpenedClass = null;
       }
 
-      // If no class card is opened yet, show ONLY the Class Cards grid and keep detail hidden
+      // If no class card is opened yet, show ONLY the Golden Class Cards and keep subject tests hidden
       if (!selectedTeacherTestsOpenedClass) {
-        pillsEl.className = "grid sm:grid-cols-2 lg:grid-cols-3 gap-3";
+        pillsEl.className = "flex flex-col md:grid md:grid-cols-2 gap-3";
         pillsEl.innerHTML = sortedClassLabels.map(lbl => {
           const safeLbl = lbl.replace(/'/g, "\\'");
           const subjCount = new Set(classGroupsMap[lbl].map(x => x.subject || 'General')).size;
           return `
             <button type="button" onclick="openTeacherTestsClassDetail('${safeLbl}')"
-              class="nav-card-tile p-4 rounded-2xl bg-slate-900/90 hover:bg-indigo-600/20 border border-slate-800 hover:border-indigo-400 text-left flex items-center justify-between gap-3 transition group">
-              <div>
-                <div class="text-sm font-extrabold text-white group-hover:text-indigo-300 transition">${lbl}</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${subjCount} Subject${subjCount === 1 ? '' : 's'} &bull; ${classGroupsMap[lbl].length} Test${classGroupsMap[lbl].length === 1 ? '' : 's'}</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">${lbl}</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">${subjCount} Subject${subjCount === 1 ? '' : 's'} &bull; ${classGroupsMap[lbl].length} Test${classGroupsMap[lbl].length === 1 ? '' : 's'}</div>
+                </div>
               </div>
-              <span class="text-indigo-300 font-extrabold text-base">&rarr;</span>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
           `;
         }).join('');
@@ -4300,7 +4987,7 @@ Switch 1-Click to ${otherProj.label} now?`)) {
           const isSched = isTestScheduledForFuture(t);
           const safeTitle = (t.title || '').replace(/'/g, "\\'");
           return `
-            <div class="p-3 flex items-center justify-between gap-2">
+            <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs font-bold text-white">${t.title}</span>
@@ -4431,17 +5118,23 @@ Switch 1-Click to ${otherProj.label} now?`)) {
       }
 
       if (!selectedTeacherLbOpenedClass) {
-        pillsEl.className = "grid sm:grid-cols-2 lg:grid-cols-3 gap-3";
+        pillsEl.className = "flex flex-col md:grid md:grid-cols-2 gap-3";
         pillsEl.innerHTML = sortedClassLabels.map(lbl => {
           const safeLbl = lbl.replace(/'/g, "\\'");
+          const subjCount = new Set(classGroupsMap[lbl].map(x => x.subject || 'General')).size;
           return `
             <button type="button" onclick="openTeacherLbClassDetail('${safeLbl}')"
-              class="nav-card-tile p-4 rounded-2xl bg-slate-900/90 hover:bg-emerald-600/20 border border-slate-800 hover:border-emerald-400 text-left flex items-center justify-between gap-3 transition group">
-              <div>
-                <div class="text-sm font-extrabold text-white group-hover:text-emerald-300 transition">${lbl} Leaderboard</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${classGroupsMap[lbl].length} Submission${classGroupsMap[lbl].length === 1 ? '' : 's'}</div>
+              class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-950">${lbl}</div>
+                  <div class="text-xs text-slate-900/80 font-semibold">${subjCount} Subject${subjCount === 1 ? '' : 's'} &bull; ${classGroupsMap[lbl].length} Submission${classGroupsMap[lbl].length === 1 ? '' : 's'}</div>
+                </div>
               </div>
-              <span class="text-emerald-300 font-extrabold text-base">&rarr;</span>
+              <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
             </button>
           `;
         }).join('');
@@ -4580,9 +5273,44 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       renderAllDashboards();
     };
 
-    window.setTeacherStudentClassFilter = function(clsLabel) {
-      selectedTeacherStudentClassFilter = clsLabel;
+    let selectedTeacherStudentsOpenedClass = null;
+
+    window.openTeacherStudentsClassDetail = function(clsLabel, skipHistory) {
+      selectedTeacherStudentsOpenedClass = clsLabel || null;
+      selectedTeacherStudentClassFilter = clsLabel || 'ALL';
+      const searchInp = document.getElementById('teacherStudentSearchInput');
+      if (searchInp) searchInp.value = '';
       renderAllDashboards();
+      if (!skipHistory && clsLabel) {
+        pushNavState({ screen: 'teacher_stu_class', cls: clsLabel });
+      }
+    };
+
+    window.backToTeacherStudentsClassCards = function(skipHistory) {
+      selectedTeacherStudentsOpenedClass = null;
+      selectedTeacherStudentClassFilter = 'ALL';
+      const searchInp = document.getElementById('teacherStudentSearchInput');
+      if (searchInp) searchInp.value = '';
+      renderAllDashboards();
+      if (!skipHistory) {
+        pushNavState({ screen: 'teacher_stu_cards' });
+      }
+    };
+
+    window.handleTeacherStudentsBackBtn = function() {
+      if (selectedTeacherStudentsOpenedClass) {
+        backToTeacherStudentsClassCards();
+      } else {
+        openTeacherStudentsSection('menu');
+      }
+    };
+
+    window.setTeacherStudentClassFilter = function(clsLabel) {
+      if (clsLabel === 'ALL') {
+        backToTeacherStudentsClassCards();
+      } else {
+        openTeacherStudentsClassDetail(clsLabel);
+      }
     };
 
     function renderClassWiseStudentsUI({ students, isAdminView, activeFilter, onFilterFnName, pillsContainerId, groupedContainerId, searchText }) {
@@ -4590,49 +5318,121 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       const containerEl = document.getElementById(groupedContainerId);
       if (!pillsEl || !containerEl) return;
 
-      const needle = (searchText || '').trim().toLowerCase();
-      const searchedStudents = needle
-        ? students.filter(s =>
-            (s.name || '').toLowerCase().includes(needle) ||
-            (s.mobile || '').toLowerCase().includes(needle) ||
-            (s.loginId || '').toLowerCase().includes(needle) ||
-            (s.studentClass || '').toLowerCase().includes(needle)
-          )
-        : students;
-
-      const classGroupsMap = {};
-      searchedStudents.forEach(s => {
+      const allClassGroupsMap = {};
+      students.forEach(s => {
         const label = getStandardClassLabel(s.studentClass);
-        if (!classGroupsMap[label]) classGroupsMap[label] = [];
-        classGroupsMap[label].push(s);
+        if (!allClassGroupsMap[label]) allClassGroupsMap[label] = [];
+        allClassGroupsMap[label].push(s);
       });
+      const allSortedClasses = Object.keys(allClassGroupsMap).sort((a, b) => getClassSortWeight(b) - getClassSortWeight(a));
 
-      const sortedClassLabels = Object.keys(classGroupsMap).sort((a, b) => getClassSortWeight(b) - getClassSortWeight(a));
+      let classGroupsMap = {};
+      let visibleLabels = [];
 
-      if (activeFilter !== 'ALL' && !classGroupsMap[activeFilter]) {
-        activeFilter = 'ALL';
+      if (!isAdminView) {
+        const searchWrap = document.getElementById('teacherStuSearchWrap');
+        const subHint = document.getElementById('teacherStuSubHint');
+        const backBtn = document.getElementById('teacherStuBackBtn');
+
+        if (selectedTeacherStudentsOpenedClass && !allClassGroupsMap[selectedTeacherStudentsOpenedClass]) {
+          selectedTeacherStudentsOpenedClass = null;
+        }
+
+        if (!selectedTeacherStudentsOpenedClass) {
+          if (searchWrap) searchWrap.classList.add('hidden');
+          if (subHint) subHint.textContent = "Tap a class card to view its students";
+          if (backBtn) backBtn.innerHTML = "&larr; Back to Cards";
+          pillsEl.className = "flex flex-col md:grid md:grid-cols-2 gap-3";
+          if (allSortedClasses.length === 0) {
+            pillsEl.innerHTML = '';
+            containerEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No students registered yet.</div>`;
+            return;
+          }
+          pillsEl.innerHTML = allSortedClasses.map(lbl => {
+            const safeLbl = lbl.replace(/'/g, "\'");
+            const cnt = allClassGroupsMap[lbl].length;
+            return `
+              <button type="button" onclick="openTeacherStudentsClassDetail('${safeLbl}')"
+                class="nav-card-tile btn-primary w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-amber-300/70 text-left flex items-center justify-between gap-3 transition">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <span class="w-9 h-9 rounded-lg bg-slate-950/90 text-amber-300 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-sm sm:text-base font-extrabold text-slate-950">${lbl}</div>
+                    <div class="text-xs text-slate-900/80 font-semibold">${cnt} Registered Student${cnt === 1 ? '' : 's'}</div>
+                  </div>
+                </div>
+                <span class="text-slate-950 font-extrabold text-lg shrink-0">&rarr;</span>
+              </button>
+            `;
+          }).join('');
+          containerEl.innerHTML = '';
+          return;
+        }
+
+        if (searchWrap) searchWrap.classList.remove('hidden');
+        if (subHint) subHint.textContent = `Showing students of ${selectedTeacherStudentsOpenedClass}`;
+        if (backBtn) backBtn.innerHTML = "&larr; Back to Class Cards";
+        pillsEl.className = "hidden";
+        pillsEl.innerHTML = '';
+
+        const needle = (searchText || '').trim().toLowerCase();
+        const classStudentsRaw = allClassGroupsMap[selectedTeacherStudentsOpenedClass] || [];
+        const filteredClassStudents = needle
+          ? classStudentsRaw.filter(s =>
+              (s.name || '').toLowerCase().includes(needle) ||
+              (s.mobile || '').toLowerCase().includes(needle) ||
+              (s.loginId || '').toLowerCase().includes(needle)
+            )
+          : classStudentsRaw;
+
+        classGroupsMap = { [selectedTeacherStudentsOpenedClass]: filteredClassStudents };
+        visibleLabels = [selectedTeacherStudentsOpenedClass];
+      } else {
+        const needle = (searchText || '').trim().toLowerCase();
+        const searchedStudents = needle
+          ? students.filter(s =>
+              (s.name || '').toLowerCase().includes(needle) ||
+              (s.mobile || '').toLowerCase().includes(needle) ||
+              (s.loginId || '').toLowerCase().includes(needle) ||
+              (s.studentClass || '').toLowerCase().includes(needle)
+            )
+          : students;
+
+        searchedStudents.forEach(s => {
+          const label = getStandardClassLabel(s.studentClass);
+          if (!classGroupsMap[label]) classGroupsMap[label] = [];
+          classGroupsMap[label].push(s);
+        });
+
+        const sortedClassLabels = Object.keys(classGroupsMap).sort((a, b) => getClassSortWeight(b) - getClassSortWeight(a));
+
+        if (activeFilter !== 'ALL' && !classGroupsMap[activeFilter]) {
+          activeFilter = 'ALL';
+        }
+
+        const effectiveStuFilter = (activeFilter === 'ALL' || !classGroupsMap[activeFilter])
+          ? sortedClassLabels[0]
+          : activeFilter;
+
+        const classCardsRow = sortedClassLabels.map(lbl => {
+          const isSel = effectiveStuFilter === lbl;
+          const safeLbl = lbl.replace(/'/g, "\'");
+          return `
+            <button type="button" onclick="${onFilterFnName}('${safeLbl}')"
+              class="nav-card-tile px-3.5 py-2.5 rounded-2xl text-left whitespace-nowrap transition border shrink-0 flex flex-col gap-0.5 ${isSel
+                ? 'bg-indigo-600/25 border-indigo-400 text-white shadow-md'
+                : 'bg-slate-900/85 border-slate-800 text-slate-300 hover:border-indigo-400/50 hover:text-white'}">
+              <span class="text-xs font-extrabold">${lbl} Card</span>
+              <span class="text-[10px] font-semibold ${isSel ? 'text-indigo-200' : 'text-slate-400'}">${classGroupsMap[lbl].length} Student${classGroupsMap[lbl].length === 1 ? '' : 's'}</span>
+            </button>
+          `;
+        }).join('');
+        pillsEl.innerHTML = sortedClassLabels.length > 0 ? classCardsRow : '';
+
+        visibleLabels = effectiveStuFilter ? sortedClassLabels.filter(l => l === effectiveStuFilter) : [];
       }
-
-      const effectiveStuFilter = (activeFilter === 'ALL' || !classGroupsMap[activeFilter])
-        ? sortedClassLabels[0]
-        : activeFilter;
-
-      const classCardsRow = sortedClassLabels.map(lbl => {
-        const isSel = effectiveStuFilter === lbl;
-        const safeLbl = lbl.replace(/'/g, "\\'");
-        return `
-          <button type="button" onclick="${onFilterFnName}('${safeLbl}')"
-            class="nav-card-tile px-3.5 py-2.5 rounded-2xl text-left whitespace-nowrap transition border shrink-0 flex flex-col gap-0.5 ${isSel
-              ? 'bg-indigo-600/25 border-indigo-400 text-white shadow-md'
-              : 'bg-slate-900/85 border-slate-800 text-slate-300 hover:border-indigo-400/50 hover:text-white'}">
-            <span class="text-xs font-extrabold">${lbl} Card</span>
-            <span class="text-[10px] font-semibold ${isSel ? 'text-indigo-200' : 'text-slate-400'}">${classGroupsMap[lbl].length} Student${classGroupsMap[lbl].length === 1 ? '' : 's'}</span>
-          </button>
-        `;
-      }).join('');
-      pillsEl.innerHTML = sortedClassLabels.length > 0 ? classCardsRow : '';
-
-      const visibleLabels = effectiveStuFilter ? sortedClassLabels.filter(l => l === effectiveStuFilter) : [];
 
       if (visibleLabels.length === 0) {
         containerEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No students found for this selection.</div>`;
@@ -5074,9 +5874,15 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         }
 
         if (window.currentUser.role === 'teacher') {
-          if (!document.getElementById('teacherPanel-students').classList.contains('hidden') && teacherStudentsActiveSection !== 'menu') {
-            openTeacherStudentsSection('menu', true);
-            return;
+          if (!document.getElementById('teacherPanel-students').classList.contains('hidden')) {
+            if (teacherStudentsActiveSection === 'list' && selectedTeacherStudentsOpenedClass) {
+              backToTeacherStudentsClassCards(true);
+              return;
+            }
+            if (teacherStudentsActiveSection !== 'menu') {
+              openTeacherStudentsSection('menu', true);
+              return;
+            }
           }
           if (!document.getElementById('teacherPanel-resources').classList.contains('hidden') && teacherResourcesActiveSection !== 'menu') {
             openTeacherResourcesSection('menu', true);
@@ -5202,7 +6008,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         const qRes = query(
           collection(db, "portal_results"),
           orderBy("submittedTimestamp", "desc"),
-          limit(300)
+          limit(1000)
         );
         const freshRows = await safeGetDocs(qRes);
         resultsList = mergeResultsPreservingStudentAttempts(freshRows);
@@ -5322,7 +6128,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       try {
         const isStudentSession = Boolean(window.currentUser && window.currentUser.role === 'student' && !isMasterAdminSession);
         const queriesToRun = [
-          safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(20))),
+          safeGetDocs(query(collection(db, "portal_tests"), orderBy("createdAt", "desc"), limit(100))),
           safeGetDocs(query(collection(db, "portal_notes"), orderBy("createdAt", "desc"), limit(20))),
           safeGetDocs(query(collection(db, "portal_notices"), orderBy("createdAt", "desc"), limit(15))),
           safeGetDocs(query(collection(db, "portal_doubts"), orderBy("createdAt", "desc"), limit(30))),
@@ -5831,17 +6637,31 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
       };
 
-      const docRef = await addDoc(collection(db, "portal_notices"), payload);
-      noticesList.unshift({ id: docRef.id, ...payload });
-      e.target.reset();
-      renderAllDashboards();
+      try {
+        const docRef = await addDoc(collection(db, "portal_notices"), payload);
+        noticesList.unshift({ id: docRef.id, ...payload });
+        savePortalCache(NON_REALTIME_CACHE_KEY, { testsList, notesList, noticesList, doubtsList, auditLogsList });
+        e.target.reset();
+        renderAllDashboards();
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        alert("Failed to publish notice. Please check connection or quota.");
+      }
     };
 
     window.deleteNoticeItem = async function(id) {
       if (!confirm("Delete this notice?")) return;
-      await deleteDoc(doc(db, "portal_notices", id));
-      noticesList = noticesList.filter(n => n.id !== id);
-      renderAllDashboards();
+      try {
+        await deleteDoc(doc(db, "portal_notices", id));
+        noticesList = noticesList.filter(n => n.id !== id);
+        savePortalCache(NON_REALTIME_CACHE_KEY, { testsList, notesList, noticesList, doubtsList, auditLogsList });
+        renderAllDashboards();
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        alert("Failed to delete notice. Please try again.");
+      }
     };
 
     window.publishNoteItem = async function(e, authorName) {
@@ -5903,9 +6723,16 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
     window.deleteNoteItem = async function(id) {
       if (!confirm("Delete this study note?")) return;
-      await deleteDoc(doc(db, "portal_notes", id));
-      notesList = notesList.filter(n => n.id !== id);
-      renderAllDashboards();
+      try {
+        await deleteDoc(doc(db, "portal_notes", id));
+        notesList = notesList.filter(n => n.id !== id);
+        savePortalCache(NON_REALTIME_CACHE_KEY, { testsList, notesList, noticesList, doubtsList, auditLogsList });
+        renderAllDashboards();
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        alert("Failed to delete study note. Please try again.");
+      }
     };
 
     window.openInAppPasswordModal = function() {
@@ -6030,31 +6857,51 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       }
 
       const payload = { name, mobile, loginId, password, securityPin, photoUrl: '' };
-      const docRef = await addDoc(collection(db, "portal_teachers"), payload);
-      teachersList.push({ id: docRef.id, ...payload });
-      e.target.reset();
-      renderAllDashboards();
+      try {
+        const docRef = await addDoc(collection(db, "portal_teachers"), payload);
+        teachersList.push({ id: docRef.id, ...payload });
+        savePortalCache(ACCOUNTS_CACHE_KEY, { teachersList, studentsList });
+        e.target.reset();
+        renderAllDashboards();
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        alert("Failed to add teacher. Please check connection or quota.");
+      }
     };
 
     window.deleteTeacher = async function(id, name) {
       if (!confirm(`Remove teacher ${name}?`)) return;
-      await deleteDoc(doc(db, "portal_teachers", id));
-      teachersList = teachersList.filter(t => t.id !== id);
-      renderAllDashboards();
+      try {
+        await deleteDoc(doc(db, "portal_teachers", id));
+        teachersList = teachersList.filter(t => t.id !== id);
+        savePortalCache(ACCOUNTS_CACHE_KEY, { teachersList, studentsList });
+        renderAllDashboards();
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        alert("Failed to remove teacher. Please try again.");
+      }
     };
 
     window.updateMasterCredentials = async function(e) {
       e.preventDefault();
       const newId = document.getElementById('newMasterId').value.trim();
       const newPass = document.getElementById('newMasterPass').value.trim();
-      await setDoc(doc(db, "portal_settings", "master_admin"), {
-        loginId: newId,
-        password: newPass,
-        photoUrl: masterConfig.photoUrl || ''
-      });
-      masterConfig.loginId = newId;
-      masterConfig.password = newPass;
-      alert("Master Admin Login ID & Password updated successfully!");
+      try {
+        await setDoc(doc(db, "portal_settings", "master_admin"), {
+          loginId: newId,
+          password: newPass,
+          photoUrl: masterConfig.photoUrl || ''
+        });
+        masterConfig.loginId = newId;
+        masterConfig.password = newPass;
+        alert("Master Admin Login ID & Password updated successfully!");
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        alert("Could not update Master Admin credentials. Please try again.");
+      }
     };
 
     window.addStudentRecord = async function(e, addedByLabel) {
@@ -6103,10 +6950,17 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         addedById: isAdmin ? 'admin' : window.currentUser.id
       };
 
-      const docRef = await addDoc(collection(db, "portal_students"), payload);
-      studentsList.push({ id: docRef.id, ...payload });
-      e.target.reset();
-      renderAllDashboards();
+      try {
+        const docRef = await addDoc(collection(db, "portal_students"), payload);
+        studentsList.push({ id: docRef.id, ...payload });
+        savePortalCache(ACCOUNTS_CACHE_KEY, { teachersList, studentsList });
+        e.target.reset();
+        renderAllDashboards();
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        alert("Failed to add student. Please check connection or quota.");
+      }
     };
 
     window.openEditStudentModal = function(docId) {
@@ -6203,9 +7057,16 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
     window.deleteStudentRecord = async function(id, name, loginId) {
       if (!confirm(`Delete student ${name}?`)) return;
-      await deleteDoc(doc(db, "portal_students", id));
-      studentsList = studentsList.filter(s => s.id !== id);
-      renderAllDashboards();
+      try {
+        await deleteDoc(doc(db, "portal_students", id));
+        studentsList = studentsList.filter(s => s.id !== id);
+        savePortalCache(ACCOUNTS_CACHE_KEY, { teachersList, studentsList });
+        renderAllDashboards();
+      } catch (err) {
+        console.error(err);
+        handleFirestoreError(err);
+        alert("Failed to delete student record. Please try again.");
+      }
     };
 
     let teacherResultsActiveSection = 'menu';
@@ -6230,6 +7091,10 @@ window.setAdminStudentClassFilter = function(clsLabel) {
 
     window.openTeacherStudentsSection = function(secName, skipHistory) {
       teacherStudentsActiveSection = secName || 'menu';
+      if (teacherStudentsActiveSection === 'list') {
+        selectedTeacherStudentsOpenedClass = null;
+        selectedTeacherStudentClassFilter = 'ALL';
+      }
       const menuCards = document.getElementById('teacherStudentsMenuCards');
       const addSec = document.getElementById('teacherStudentsSection-add');
       const listSec = document.getElementById('teacherStudentsSection-list');
@@ -6237,6 +7102,8 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       if (menuCards) menuCards.classList.toggle('hidden', teacherStudentsActiveSection !== 'menu');
       if (addSec) addSec.classList.toggle('hidden', teacherStudentsActiveSection !== 'add');
       if (listSec) listSec.classList.toggle('hidden', teacherStudentsActiveSection !== 'list');
+
+      if (teacherStudentsActiveSection === 'list') renderAllDashboards();
 
       if (!skipHistory && teacherStudentsActiveSection !== 'menu') {
         pushNavState({ screen: 'teacher_students_sec', sec: teacherStudentsActiveSection });
@@ -6313,6 +7180,8 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       try {
         if (file.name.toLowerCase().endsWith('.pdf')) {
           uploadBtn.disabled = true;
+          statusEl.textContent = "Loading PDF reader...";
+          await window.ensurePdfJsLoaded();
           statusEl.textContent = "Extracting questions from PDF...";
           const buffer = await file.arrayBuffer();
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -6342,6 +7211,10 @@ window.setAdminStudentClassFilter = function(clsLabel) {
             });
           }
 
+          if (text.trim().length < 40) {
+            statusEl.textContent = "Loading OCR engine for scanned PDF...";
+            await window.ensureTesseractLoaded();
+          }
           if (text.trim().length < 40 && window.Tesseract) {
             for (let i = 1; i <= pdf.numPages; i++) {
               statusEl.textContent = `Scanning Image Page ${i} of ${pdf.numPages}...`;
@@ -6881,16 +7754,14 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         }
       }
 
-      // Also query Firestore directly for any result docs matching testId (in case of custom IDs or uncached docs)
+      // Query Firestore directly only for result docs matching this testId (avoids full collection read)
       try {
-        const allResDocs = await safeGetDocs(collection(db, "portal_results"));
-        for (const dRow of allResDocs) {
-          if (dRow.testId === testId) {
-            resultsList = resultsList.filter(r => r.id !== dRow.id);
-            try {
-              await deleteDoc(doc(db, "portal_results", dRow.id));
-            } catch (e2) {}
-          }
+        const matchingResDocs = await safeGetDocs(query(collection(db, "portal_results"), where("testId", "==", testId)));
+        for (const dRow of matchingResDocs) {
+          resultsList = resultsList.filter(r => r.id !== dRow.id);
+          try {
+            await deleteDoc(doc(db, "portal_results", dRow.id));
+          } catch (e2) {}
         }
       } catch (qErr) {
         console.warn("Result cleanup query warning:", qErr);
@@ -7109,30 +7980,35 @@ window.setAdminStudentClassFilter = function(clsLabel) {
             : '';
           return `
             <button type="button" onclick="openSubjectTestDetail('${safeSubj}')"
-              class="nav-card-tile glass-card rounded-2xl p-5 border border-slate-800 hover:border-indigo-400/70 text-left flex flex-col justify-between gap-4 transition group">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              class="nav-card-tile subj-premium-card rounded-2xl p-5 text-left flex flex-col justify-between gap-4 transition group relative overflow-hidden">
+              <div class="w-full">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="subj-badge-pill text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
                     Subject
                   </span>
-                  <span class="text-xs font-extrabold text-amber-400">${st.total} Test${st.total === 1 ? '' : 's'}</span>
+                  <span class="subj-total-pill text-xs font-extrabold px-2.5 py-0.5 rounded-full">${st.total} Test${st.total === 1 ? '' : 's'}</span>
                 </div>
-                <h4 class="text-lg font-extrabold text-white group-hover:text-indigo-300 transition">${st.subject}</h4>
-                ${lastDateStr ? `<p class="text-[11px] text-slate-400 mt-1">Latest Published: <strong class="text-slate-200">${lastDateStr}</strong></p>` : ''}
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-lg sm:text-xl font-extrabold text-white group-hover:text-amber-300 transition">${st.subject}</h4>
+                    ${lastDateStr ? `<p class="text-[11px] text-slate-400 mt-1">Latest Published: <strong class="text-slate-200">${lastDateStr}</strong></p>` : ''}
+                  </div>
+                  <span class="subj-arrow-chip w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-base shrink-0 group-hover:translate-x-1 transition">&rarr;</span>
+                </div>
               </div>
 
-              <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-800/80 text-center text-[11px]">
-                <div class="px-2 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-500/25">
-                  <div class="font-extrabold text-indigo-300">${st.live}</div>
-                  <div class="text-[9px] uppercase text-slate-400 font-bold">Live</div>
+              <div class="grid grid-cols-3 gap-2 pt-3 border-t border-amber-500/15 text-center text-xs w-full">
+                <div class="stat-pill-live px-2 py-2 rounded-xl">
+                  <div class="text-sm font-extrabold">${st.live}</div>
+                  <div class="text-[9px] uppercase tracking-wider font-bold opacity-85 mt-0.5">Live</div>
                 </div>
-                <div class="px-2 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/25">
-                  <div class="font-extrabold text-amber-300">${st.upcoming}</div>
-                  <div class="text-[9px] uppercase text-slate-400 font-bold">Upcoming</div>
+                <div class="stat-pill-upcoming px-2 py-2 rounded-xl">
+                  <div class="text-sm font-extrabold">${st.upcoming}</div>
+                  <div class="text-[9px] uppercase tracking-wider font-bold opacity-85 mt-0.5">Upcoming</div>
                 </div>
-                <div class="px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/25">
-                  <div class="font-extrabold text-emerald-300">${st.done}</div>
-                  <div class="text-[9px] uppercase text-slate-400 font-bold">Done</div>
+                <div class="stat-pill-done px-2 py-2 rounded-xl">
+                  <div class="text-sm font-extrabold">${st.done}</div>
+                  <div class="text-[9px] uppercase tracking-wider font-bold opacity-85 mt-0.5">Done</div>
                 </div>
               </div>
             </button>
@@ -7316,9 +8192,9 @@ window.setAdminStudentClassFilter = function(clsLabel) {
               <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">${n.subject}</span>
               <span class="text-[10px] text-slate-400">${n.dateStr || ''}</span>
             </div>
-            <h4 class="text-sm font-extrabold text-white">${n.title}</h4>
-            <p class="text-[11px] text-indigo-300 mt-0.5">By ${n.authorName} (${n.targetClass})</p>
-            <p class="text-xs text-slate-300 mt-2.5 leading-relaxed whitespace-pre-line">${n.summary}</p>
+            <h4 class="text-sm font-extrabold text-white">${escapeHtml(n.title)}</h4>
+            <p class="text-[11px] text-indigo-300 mt-0.5">By ${escapeHtml(n.authorName)} (${escapeHtml(n.targetClass)})</p>
+            <p class="text-xs text-slate-300 mt-2.5 leading-relaxed whitespace-pre-line">${escapeHtml(n.summary)}</p>
           </div>
           <div class="space-y-2 pt-1">
             ${n.pdfDataUrl ? `
@@ -7329,8 +8205,8 @@ window.setAdminStudentClassFilter = function(clsLabel) {
                 <span>Download PDF (${n.pdfFileSizeKb || ''} KB)</span>
               </button>
             ` : ''}
-            ${n.link ? `
-              <a href="${n.link}" target="_blank" rel="noopener noreferrer" class="block w-full py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 text-xs font-bold text-center transition">
+            ${safeExternalUrl(n.link) ? `
+              <a href="${escapeHtml(safeExternalUrl(n.link))}" target="_blank" rel="noopener noreferrer" class="block w-full py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 text-xs font-bold text-center transition">
                 Open External Link &nearr;
               </a>
             ` : ''}
@@ -7361,9 +8237,9 @@ window.setAdminStudentClassFilter = function(clsLabel) {
                 </div>
                 <span class="text-[11px] text-slate-400">${n.dateStr || ''}</span>
               </div>
-              <h4 class="text-sm font-extrabold text-white">${n.title}</h4>
-              <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${n.body}</p>
-              <div class="text-[10px] text-indigo-300 pt-1">Posted by: ${n.authorName}</div>
+              <h4 class="text-sm font-extrabold text-white">${escapeHtml(n.title)}</h4>
+              <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>
+              <div class="text-[10px] text-indigo-300 pt-1">Posted by: ${escapeHtml(n.authorName)}</div>
             </div>
           `;
         }).join('');
@@ -7791,37 +8667,54 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       renderAnswerReviewList(reviewItems);
     };
 
-    window.downloadResultPdf = function() {
+    window.downloadResultPdf = async function() {
       if (!lastSubmissionData) return;
       const d = lastSubmissionData;
-      document.getElementById('pdfDateStr').textContent = `Date: ${d.submittedAt}`;
-      document.getElementById('pdfStudentName').textContent = d.studentName;
-      document.getElementById('pdfStudentClass').textContent = d.studentClass || 'N/A';
-      document.getElementById('pdfTestTitle').textContent = d.testTitle;
-      document.getElementById('pdfSubjectTeacher').textContent = `${d.subject} — By ${d.teacherName}`;
-      document.getElementById('pdfMarks').textContent = `${d.score} / ${d.total}`;
-      document.getElementById('pdfAccuracyTime').textContent = `${d.accuracy}% (${d.timeFormatted})`;
+      const pdfBtn = document.getElementById('downloadPdfBtn');
+      const origHtml = pdfBtn ? pdfBtn.innerHTML : '';
+      try {
+        if (pdfBtn) {
+          pdfBtn.disabled = true;
+          pdfBtn.textContent = 'Preparing PDF...';
+        }
+        await window.ensureHtml2PdfLoaded();
+        document.getElementById('pdfDateStr').textContent = `Date: ${d.submittedAt}`;
+        document.getElementById('pdfStudentName').textContent = d.studentName;
+        document.getElementById('pdfStudentClass').textContent = d.studentClass || 'N/A';
+        document.getElementById('pdfTestTitle').textContent = d.testTitle;
+        document.getElementById('pdfSubjectTeacher').textContent = `${d.subject} — By ${d.teacherName}`;
+        document.getElementById('pdfMarks').textContent = `${d.score} / ${d.total}`;
+        document.getElementById('pdfAccuracyTime').textContent = `${d.accuracy}% (${d.timeFormatted})`;
 
-      document.getElementById('pdfQuestionsContainer').innerHTML = (d.reviewItems || []).map((item, idx) => {
-        const userAns = item.chosenIdx >= 0 ? `${['A', 'B', 'C', 'D'][item.chosenIdx]}. ${item.options[item.chosenIdx]}` : "Not Attempted";
-        const corrAns = `${['A', 'B', 'C', 'D'][item.correctIdx]}. ${item.options[item.correctIdx]}`;
-        return `
-          <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-bottom: 8px; background: ${item.isCorrect ? '#f0fdf4' : '#fef2f2'};">
-            <div style="font-weight: 700; margin-bottom: 4px;">Q${idx + 1}. ${item.q} [${item.isCorrect ? 'CORRECT' : 'WRONG'}]</div>
-            <div>Your Response: <strong>${userAns}</strong></div>
-            <div>Correct Answer: <strong>${corrAns}</strong></div>
-          </div>
-        `;
-      }).join('');
+        document.getElementById('pdfQuestionsContainer').innerHTML = (d.reviewItems || []).map((item, idx) => {
+          const userAns = item.chosenIdx >= 0 ? `${['A', 'B', 'C', 'D'][item.chosenIdx]}. ${escapeHtml(item.options[item.chosenIdx])}` : "Not Attempted";
+          const corrAns = `${['A', 'B', 'C', 'D'][item.correctIdx]}. ${escapeHtml(item.options[item.correctIdx])}`;
+          return `
+            <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-bottom: 8px; background: ${item.isCorrect ? '#f0fdf4' : '#fef2f2'};">
+              <div style="font-weight: 700; margin-bottom: 4px;">Q${idx + 1}. ${escapeHtml(item.q)} [${item.isCorrect ? 'CORRECT' : 'WRONG'}]</div>
+              <div>Your Response: <strong>${userAns}</strong></div>
+              <div>Correct Answer: <strong>${corrAns}</strong></div>
+            </div>
+          `;
+        }).join('');
 
-      const element = document.getElementById('pdfReportTemplate');
-      html2pdf().set({
-        margin: 10,
-        filename: `${d.studentName.replace(/\s+/g, '_')}_${d.testTitle.replace(/\s+/g, '_')}_Report.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(element).save();
+        const element = document.getElementById('pdfReportTemplate');
+        await html2pdf().set({
+          margin: 10,
+          filename: `${d.studentName.replace(/\s+/g, '_')}_${d.testTitle.replace(/\s+/g, '_')}_Report.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(element).save();
+      } catch (err) {
+        console.error('PDF export failed:', err);
+        alert('Could not generate PDF. Please check your internet connection and try again.');
+      } finally {
+        if (pdfBtn) {
+          pdfBtn.disabled = false;
+          pdfBtn.innerHTML = origHtml;
+        }
+      }
     };
 
     window.openOtpModal = function() {
@@ -8731,6 +9624,10 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         </div>
       `;
     };
+  </script>
+
+  <script>
+    (function(){if(window.__lakshyaDiagnosticsInstalled)return;window.__lakshyaDiagnosticsInstalled=true;window.addEventListener('error',function(e){console.error('[Lakshya] UI error:',e&&e.message?e.message:'Unknown error');});window.addEventListener('unhandledrejection',function(e){console.error('[Lakshya] Async operation failed:',e&&e.reason?e.reason:'Unknown rejection');});})();
   </script>
 </body>
 </html>

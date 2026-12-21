@@ -1,24 +1,24 @@
 {
-  "name": "Lakshya Coaching Classes Online Test",
-  "short_name": "Lakshya Test",
-  "description": "Online Test Series, Live Rankings, Study Notes & Doubt Portal for Lakshya Coaching Classes",
+  "name": "Lakshya Coaching",
+  "short_name": "Lakshya",
+  "description": "Lakshya Coaching — online tests, study notes, live rankings and student support.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#131826",
-  "theme_color": "#131826",
+  "background_color": "#0b0d13",
+  "theme_color": "#0b0d13",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23131826'/%3E%3Cpath d='M408 228C412.8 246.4 416 266.4 416 288C416 376.366 344.366 448 256 448C167.634 448 96 376.366 96 288C96 199.634 167.634 128 256 128C277.6 128 297.6 132 316 140' stroke='%23F59E0B' stroke-width='36' stroke-linecap='round' fill='none'/%3E%3Cpath d='M216 200V328H320' stroke='%23FFFFFF' stroke-width='36' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M280 264L424 120M352 112H432V192' stroke='%23F59E0B' stroke-width='32' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      "src": "./icons/lakshya-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23131826'/%3E%3Cpath d='M408 228C412.8 246.4 416 266.4 416 288C416 376.366 344.366 448 256 448C167.634 448 96 376.366 96 288C96 199.634 167.634 128 256 128C277.6 128 297.6 132 316 140' stroke='%23F59E0B' stroke-width='36' stroke-linecap='round' fill='none'/%3E%3Cpath d='M216 200V328H320' stroke='%23FFFFFF' stroke-width='36' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M280 264L424 120M352 112H432V192' stroke='%23F59E0B' stroke-width='32' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      "src": "./icons/lakshya-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
