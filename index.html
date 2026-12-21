@@ -2393,9 +2393,11 @@
               <div class="text-[10px] sm:text-[11px] text-slate-400 uppercase font-bold">Accuracy</div>
               <div id="resAccuracy" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">0%</div>
             </div>
-            <div class="p-3 sm:p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
-              <div class="text-[10px] sm:text-[11px] text-slate-400 uppercase font-bold">Live Rank</div>
-              <div id="resRank" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">#1</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col items-center justify-center">
+              <div class="text-[10px] sm:text-[11px] text-slate-400 uppercase font-bold">Conducted By</div>
+              <div id="resTeacherBox" class="mt-1 flex items-center justify-center gap-1.5 max-w-full">
+                <span class="text-xs font-extrabold text-amber-300 truncate">Teacher</span>
+              </div>
             </div>
           </div>
 
@@ -5578,6 +5580,19 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       renderAllDashboards();
     };
 
+    function getTeacherAvatarHtml(teacherId, teacherName, sizeClass = 'w-6 h-6 text-[10px]') {
+      const cleanName = String(teacherName || 'Teacher').trim();
+      const teacherObj = (teacherId && teachersList.find(t => t.id === teacherId || t.loginId === teacherId))
+        || teachersList.find(t => String(t.name || '').trim().toLowerCase() === cleanName.toLowerCase())
+        || null;
+      const photo = (teacherObj && teacherObj.photoUrl) ? teacherObj.photoUrl : '';
+      const initial = (cleanName || 'T').charAt(0).toUpperCase();
+      if (photo) {
+        return `<span class="${sizeClass} rounded-full overflow-hidden border border-amber-400/60 bg-slate-900 shrink-0 inline-flex items-center justify-center shadow-sm"><img src="${photo}" alt="${escapeHtml(cleanName)}" class="w-full h-full object-cover" /></span>`;
+      }
+      return `<span class="${sizeClass} rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold shrink-0 inline-flex items-center justify-center">${escapeHtml(initial)}</span>`;
+    }
+
     function getStudentAvatarHtml(studentLoginId, studentName, fallbackPhoto) {
       const studentObj = (fallbackPhoto !== undefined && fallbackPhoto !== null)
         ? null
@@ -7815,7 +7830,10 @@ window.setAdminStudentClassFilter = function(clsLabel) {
               <span class="text-[11px] font-semibold text-slate-400">${test.duration || 15} Mins</span>
             </div>
             <h4 class="text-base font-extrabold text-white">${test.title || 'Untitled Test'}</h4>
-            <p class="text-xs text-slate-400 mt-1">By ${test.teacherName || 'Teacher'} &bull; ${qCount} Questions</p>
+            <div class="flex items-center gap-2 text-xs text-slate-400 mt-1.5">
+              ${getTeacherAvatarHtml(test.teacherId, test.teacherName, 'w-6 h-6 text-[10px]')}
+              <span>By <strong class="text-slate-200 font-semibold">${escapeHtml(test.teacherName || 'Teacher')}</strong> &bull; ${qCount} Questions</span>
+            </div>
             <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] text-slate-300 font-medium">
               <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -8137,20 +8155,19 @@ window.setAdminStudentClassFilter = function(clsLabel) {
         return;
       }
 
-      const classScopedSubs = getClassScopedResultsForStudent(u);
       container.innerHTML = mySubs.map(sub => {
-        const sameTestSubs = classScopedSubs.filter(r => r.testId === sub.testId)
-          .sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
-        const rank = sameTestSubs.findIndex(r => r.studentLoginId === u.loginId) + 1;
         return `
           <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${sub.subject}</span>
-                <span class="text-[11px] font-bold text-amber-400">Rank #${rank || 1}</span>
+                <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-950/75 border border-amber-500/25">
+                  ${getTeacherAvatarHtml(sub.teacherId, sub.teacherName, 'w-5 h-5 text-[9px]')}
+                  <span class="text-[10px] font-bold text-amber-300 max-w-[110px] truncate">${escapeHtml(sub.teacherName || 'Teacher')}</span>
+                </div>
               </div>
               <h4 class="text-sm font-extrabold text-white">${sub.testTitle}</h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">By ${sub.teacherName || 'Teacher'} &bull; ${sub.submittedAt}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${sub.submittedAt}</p>
             </div>
             <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80 text-center text-xs">
               <div>
@@ -8425,7 +8442,10 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       document.getElementById('resultTestSubtitle').textContent = `${sub.testTitle} • Subject: ${sub.subject} • Conducted By: ${sub.teacherName}`;
       document.getElementById('resScore').textContent = `${sub.score}/${sub.total}`;
       document.getElementById('resAccuracy').textContent = `${sub.accuracy}%`;
-      document.getElementById('resRank').textContent = `#${myRank || 1}`;
+      const resTeacherEl = document.getElementById('resTeacherBox');
+      if (resTeacherEl) {
+        resTeacherEl.innerHTML = `${getTeacherAvatarHtml(sub.teacherId, sub.teacherName, 'w-6 h-6 text-[10px]')}<span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${escapeHtml(sub.teacherName || 'Teacher')}</span>`;
+      }
 
       pushNavState({ screen: 'student_result' });
       renderAnswerReviewList(reviewItems);
@@ -8661,7 +8681,10 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       document.getElementById('resultTestSubtitle').textContent = `${submissionPayload.testTitle} • Subject: ${submissionPayload.subject} • Conducted By: ${submissionPayload.teacherName}`;
       document.getElementById('resScore').textContent = `${correctCount}/${totalQ}`;
       document.getElementById('resAccuracy').textContent = `${accuracy}%`;
-      document.getElementById('resRank').textContent = `#${myRank || 1}`;
+      const resTeacherEl = document.getElementById('resTeacherBox');
+      if (resTeacherEl) {
+        resTeacherEl.innerHTML = `${getTeacherAvatarHtml(submissionPayload.teacherId, submissionPayload.teacherName, 'w-6 h-6 text-[10px]')}<span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">${escapeHtml(submissionPayload.teacherName || 'Teacher')}</span>`;
+      }
 
       pushNavState({ screen: 'student_result' });
       renderAnswerReviewList(reviewItems);
