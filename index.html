@@ -7953,12 +7953,87 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       }
     };
 
+    function getVideoViewsMap(videoObj) {
+      if (!videoObj || !videoObj.viewsByActor || typeof videoObj.viewsByActor !== 'object') return {};
+      return videoObj.viewsByActor;
+    }
+
+    window.openMasterAdminVideoInsightsModal = function(videoDocId) {
+      if (!isMasterAdminSession) return;
+      const v = videosList.find(item => item.id === videoDocId);
+      if (!v) return;
+
+      const likesArr = Array.isArray(v.likes) ? v.likes : [];
+      const viewsMap = getVideoViewsMap(v);
+      const viewEntries = Object.values(viewsMap).sort((a, b) => (Number(b.lastViewedAt) || 0) - (Number(a.lastViewedAt) || 0));
+
+      const likersHtml = likesArr.length === 0
+        ? `<div class="py-4 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">No likes on this video yet.</div>`
+        : likesArr.map((actorKey, i) => {
+            const info = resolveNoticeActorDisplay(actorKey);
+            return `
+              <div class="px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-800 flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white truncate">${i + 1}. ${escapeHtml(info.name)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${info.isTeacher ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-indigo-500/20 text-indigo-300'}">${escapeHtml(info.badge)}</span>
+              </div>
+            `;
+          }).join('');
+
+      const viewersHtml = viewEntries.length === 0
+        ? `<div class="py-4 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">No student has watched this video yet.</div>`
+        : viewEntries.map((entry, i) => {
+            const clsBadge = entry.role === 'teacher' ? 'Teacher' : getStandardClassLabel(entry.studentClass || 'Student');
+            const watchCnt = Number(entry.watchCount) || 1;
+            const lastTime = entry.lastViewedAt ? `${new Date(Number(entry.lastViewedAt)).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} • ${formatTimeOnly(entry.lastViewedAt)}` : '-';
+            return `
+              <div class="px-3 py-2.5 rounded-xl bg-slate-950/75 border border-slate-800 flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-white truncate">${i + 1}. ${escapeHtml(entry.name || 'Student')}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${entry.role === 'teacher' ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-indigo-500/20 text-indigo-300'}">${escapeHtml(clsBadge)}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">Last seen: ${escapeHtml(lastTime)}</div>
+                </div>
+                <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">${watchCnt}x Seen</span>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('noticeReactionsModalTitle').textContent = `Video Insights • ${v.title}`;
+      document.getElementById('noticeReactionsModalMeta').textContent = `${getStandardClassLabel(v.targetClass)} • ${v.subject} • ${likesArr.length} Likes • ${viewEntries.length} Seen`;
+      document.getElementById('noticeReactionsModalBody').innerHTML = `
+        <div class="space-y-4">
+          <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-300">👍 Liked By</span>
+              <span class="text-[11px] font-bold text-slate-400">${likesArr.length}</span>
+            </div>
+            <div class="space-y-1.5">${likersHtml}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-emerald-300">👁️ Seen / Watched By</span>
+              <span class="text-[11px] font-bold text-slate-400">${viewEntries.length}</span>
+            </div>
+            <div class="space-y-1.5">${viewersHtml}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('noticeReactionsModal').classList.remove('hidden');
+      pushNavState({ screen: 'modal_notice_reactions' });
+    };
+
     window.openTeacherVideoPreviewModal = function(videoDocId) {
       const v = videosList.find(item => item.id === videoDocId);
       if (!v || !v.videoId) return;
       activeTeacherPreviewVideoId = videoDocId;
       document.getElementById('teacherPreviewVideoTitle').textContent = v.title;
-      document.getElementById('teacherPreviewVideoMeta').textContent = `${getStandardClassLabel(v.targetClass)} • ${v.subject} • ${v.dateStr || ''}`;
+      const likesCnt = Array.isArray(v.likes) ? v.likes.length : 0;
+      const viewsCnt = Object.keys(getVideoViewsMap(v)).length;
+      const masterInsightBtn = isMasterAdminSession
+        ? ` • <button type="button" onclick="openMasterAdminVideoInsightsModal('${v.id}')" class="underline text-amber-300 font-extrabold ml-1">View Likes &amp; Seen List (${likesCnt} / ${viewsCnt})</button>`
+        : '';
+      document.getElementById('teacherPreviewVideoMeta').innerHTML = `${getStandardClassLabel(v.targetClass)} • ${v.subject} • ${v.dateStr || ''}${masterInsightBtn}`;
       const tWrap = document.getElementById('teacherPreviewVideoWrapper');
       const isVertPreview = Boolean(v.isVertical) || isYouTubeShortUrl(v.youtubeUrl || '');
       if (tWrap) {
@@ -8047,7 +8122,7 @@ window.setAdminStudentClassFilter = function(clsLabel) {
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" onclick="openTeacherVideoPreviewModal('${v.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/35 text-[10px] font-bold">Play</button>
-                  <button type="button" onclick="deleteVideoLectureItem('${v.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[10px] font-bold">Del</button>
+                  <button type="button" onclick="deleteVideoLectureItem('${v.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[10px] font-bold">Del</button>${isMasterAdminSession ? `<button type="button" onclick="openMasterAdminVideoInsightsModal('${v.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 text-[10px] font-bold">Likes &amp; Seen (${Array.isArray(v.likes) ? v.likes.length : 0}/${Object.keys(getVideoViewsMap(v)).length})</button>` : ''}
                 </div>
               </div>
             `;
@@ -9053,6 +9128,30 @@ window.setAdminStudentClassFilter = function(clsLabel) {
       if (card) {
         card.classList.remove('hidden');
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      if (window.currentUser && !isMasterAdminSession && window.currentUser.role !== 'admin') {
+        const actorKey = getNoticeActorKey();
+        const sessionKey = `${videoDocId}_${actorKey}`;
+        if (!window.__lkRecordedVideoViews) window.__lkRecordedVideoViews = new Set();
+        if (actorKey && !window.__lkRecordedVideoViews.has(sessionKey)) {
+          window.__lkRecordedVideoViews.add(sessionKey);
+
+          const prevMap = getVideoViewsMap(v);
+          const existing = prevMap[actorKey] || { watchCount: 0 };
+          const updatedEntry = {
+            name: window.currentUser.name || 'Student',
+            role: window.currentUser.role || 'student',
+            loginId: window.currentUser.loginId || '',
+            studentClass: window.currentUser.studentClass || '',
+            watchCount: (Number(existing.watchCount) || 0) + 1,
+            lastViewedAt: Date.now()
+          };
+          const nextMap = { ...prevMap, [actorKey]: updatedEntry };
+          v.viewsByActor = nextMap;
+          savePortalCache(NON_REALTIME_CACHE_KEY, { testsList, notesList, noticesList, videosList, doubtsList, auditLogsList });
+          updateDoc(doc(db, "portal_videos", videoDocId), { viewsByActor: nextMap }).catch(err => handleFirestoreError(err));
+        }
       }
     };
 
